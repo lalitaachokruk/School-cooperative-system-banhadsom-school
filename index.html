@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-firestore-compat.js"></script>
@@ -620,6 +621,7 @@
                         <h4 style="color: var(--primary-blue); margin-bottom: 15px;">🖥️ รายการพรีวิวก่อนส่งออก</h4>
                         <div id="barcode-preview-container" style="display: flex; flex-wrap: wrap; gap: 15px; padding: 20px; border: 2px dashed #CBD5E0; border-radius: 8px; min-height: 150px; background: #F8FAFC;"></div>
                         <div style="text-align: center; margin-top: 25px; display: flex; justify-content: center; gap: 10px;">
+                            <button class="btn-red" style="font-size: 1.1rem; padding: 12px 30px;" onclick="clearAllPrintItems()">🗑️ ล้างคิวทั้งหมด</button>
                             <button class="btn-blue" style="font-size: 1.1rem; padding: 12px 40px; background: #2D3748;" onclick="printAllActiveBarcodes()">🖨️ สั่งพิมพ์รายการทั้งหมดพร้อมกัน</button>
                         </div>
                     </div>
@@ -911,19 +913,10 @@
             }
         };
         
-        window.exitAdmin = async function() { 
-    try {
-        // ✅ ไม่ต้อง signOut Firebase แล้ว แค่ปิด/ซ่อน UI ฝั่งแอดมินเท่านั้น
-        // เพื่อไม่ให้ Session ของหน้า POS หลุดหรือพังชั่วคราว
-        adminSection.style.display = 'none'; 
-        posSection.style.display = 'flex'; 
-        resetPOS(); 
-
-        Swal.fire({ title: 'ออกจากระบบเรียบร้อย', icon: 'success', timer: 1000, showConfirmButton: false });
-    } catch (error) {
-        console.error("Exit Admin Error:", error);
-    }
-}
+        window.exitAdmin = async function() {
+    await firebase.auth().signOut();
+    location.reload();
+};
 
         window.switchAdminTab = function(tabId, element) {
             document.querySelectorAll('.tab-pane').forEach(tab => tab.classList.remove('active'));
@@ -2402,11 +2395,23 @@ let rowHtml = `<tr>
             salesChartInstance = new Chart(ctxEl.getContext('2d'), { type: 'bar', data: { labels: labels, datasets: [{ label: 'ยอดขายรายวัน (บาท)', data: data, backgroundColor: '#3182CE', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
 
             const ctxWeeklyEl = document.getElementById('weeklyChart'); if (!ctxWeeklyEl) return;
-            let weekLabels = []; let weeklyData = []; let currentWeekSum = 0; let weekCount = 1;
-            labels.forEach((date, index) => {
-                currentWeekSum += data[index];
-                if ((index + 1) % 7 === 0 || (index + 1) === labels.length) { weekLabels.push("สัปดาห์ที่ " + weekCount); weeklyData.push(currentWeekSum); currentWeekSum = 0; weekCount++; }
-            });
+            function getMondayKey(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    const diff = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() - diff);
+    return d.toLocaleDateString('en-CA');
+}
+
+let weekMap = {};
+labels.forEach((date, index) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return; // ข้าม placeholder ตอนยังไม่มีข้อมูล
+    const key = getMondayKey(date);
+    weekMap[key] = (weekMap[key] || 0) + data[index];
+});
+
+const weekKeys = Object.keys(weekMap).sort();
+let weekLabels = weekKeys.map(k => "สัปดาห์ " + formatDisplayDate(k));
+let weeklyData = weekKeys.map(k => weekMap[k]);
             if(weeklyChartInstance) weeklyChartInstance.destroy();
             weeklyChartInstance = new Chart(ctxWeeklyEl.getContext('2d'), { type: 'bar', data: { labels: weekLabels, datasets: [{ label: 'ยอดรายสัปดาห์', data: weeklyData, backgroundColor: '#319795', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
         }

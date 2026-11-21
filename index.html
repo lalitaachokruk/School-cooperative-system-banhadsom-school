@@ -440,6 +440,8 @@
                         <div class="stat-box"><p>ยอดขายรวม</p><h3 id="dash-sales">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: var(--accent-red);"><p>รายจ่ายอื่นๆ</p><h3 id="dash-expenses">0.00</h3></div>
                         <div class="stat-box"><p>กำไรสุทธิ</p><h3 id="dash-net" style="color: #38A169;">0.00</h3></div>
+                        <div class="stat-box" style="border-left-color: #DD6B20;"><p>ต้นทุนสินค้าที่ซื้อเข้า</p><h3 id="dash-cost" style="color: #DD6B20;">0.00</h3></div>
+                        <div class="stat-box" style="border-left-color: #319795;"><p>ยอดขายหลังหักต้นทุนสินค้า</p><h3 id="dash-sales-after-cost" style="color: #319795;">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: #805AD5;"><p>มูลค่าหุ้นรวม (บาท)</p><h3 id="dash-shares-value" style="color: #805AD5;">0.00</h3></div>
                         <div class="stat-box"><p>สมาชิกทั้งหมด</p><h3 id="dash-total-members">-</h3></div>
                     </div>
@@ -524,7 +526,11 @@
                         <h3 style="color: var(--primary-blue); margin-bottom: 20px;">💸 บันทึกรายจ่ายอื่นๆ (หักลบกำไร)</h3>
                         <div class="form-row">
                             <input type="date" id="exp-date" style="width: 150px;">
-                            <input type="text" id="exp-name" placeholder="ชื่อรายการ (เช่น ค่าอุปกรณ์)" style="flex: 1;">
+                            <select id="exp-category" style="width: 220px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: 'Kanit';">
+                            <option value="general">💸 รายจ่ายทั่วไป</option>
+                            <option value="cost">📦 ซื้อสินค้าเข้าร้าน (ต้นทุน)</option>
+                   </select>
+                   <input type="text" id="exp-name" placeholder="ชื่อรายการ (เช่น ซื้อไอศครีม)" style="flex: 1;">
                             <input type="number" id="exp-amount" placeholder="จำนวนเงิน" style="width: 150px;">
                             <button class="btn-blue" onclick="addExpense(event)">บันทึกรายจ่าย</button>
                         </div>
@@ -1834,7 +1840,8 @@ contentHtml += `<div class="student-badge"><div class="badge-title">บัตร
             }
             
             try {
-                await db.collection("expenses").add({ date: date, name: name, amount: amount, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+                const category = document.getElementById('exp-category').value || 'general';
+                await db.collection("expenses").add({ date: date, name: name, amount: amount, category: category, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
                 sendToGoogleSheets("Expenses", [date, new Date().toLocaleTimeString('th-TH'), name, amount]);
                 Swal.fire({ icon: 'success', title: 'บันทึกรายจ่ายสำเร็จ', timer: 1000, showConfirmButton: false});
                 document.getElementById('exp-name').value = ''; document.getElementById('exp-amount').value = '';
@@ -2130,7 +2137,7 @@ contentHtml += `<div class="student-badge"><div class="badge-title">บัตร
         // ==========================================
         // 7. สถาปัตยกรรม Real-time Listeners
         // ==========================================
-        let salesChartInstance = null; let weeklyChartInstance = null; let gSales = 0; let gExp = 0;
+        let salesChartInstance = null; let weeklyChartInstance = null; let gSales = 0; let gExp = 0; let gCost = 0;
 
                 function initRealtimeListeners() {
             try {
@@ -2260,11 +2267,12 @@ html += `<tr>
 
             try {
                 db.collection("expenses").onSnapshot((snapshot) => {
-                    const tb = document.getElementById('admin-expenses-list'); let html = ''; gExp = 0; let items = [];
-                    snapshot.forEach(doc => { const d = doc.data(); let timestamp = d.timestamp ? d.timestamp.toDate() : new Date(); items.push({ id: doc.id, date: d.date, name: d.name, amount: d.amount, timestamp: timestamp }); });
-                    items.sort((a, b) => b.timestamp - a.timestamp);
-                    items.forEach(d => {
-    gExp += (d.amount || 0);
+                    const tb = document.getElementById('admin-expenses-list'); let html = ''; gExp = 0; gCost = 0; let items = [];
+                    snapshot.forEach(doc => { const d = doc.data(); let timestamp = d.timestamp ? d.timestamp.toDate() : new Date(); items.push({ id: doc.id, date: d.date, name: d.name, amount: d.amount, category: d.category || 'general', timestamp: timestamp }); });
+                items.sort((a, b) => b.timestamp - a.timestamp);
+                items.forEach(d => {
+                gExp += (d.amount || 0);
+    if (d.category === 'cost') gCost += (d.amount || 0);
     let safeName = escapeForHtml(d.name);      // 🌟 เพิ่มใหม่ สำหรับแสดงผลในตาราง
     let safeJsName = escapeForJs(d.name);      // 🌟 เพิ่มใหม่ สำหรับใส่ใน onclick
     html += `<tr><td>${d.date}</td><td>${safeName}</td><td style="color:var(--accent-red); font-weight:500;">- ฿${(d.amount||0).toFixed(2)}</td><td><button class="btn-red" onclick="confirmDelete('expenses', '${d.id}', 'รายจ่าย ${safeJsName}')">ลบ</button></td></tr>`;
@@ -2383,8 +2391,14 @@ let rowHtml = `<tr>
         }
 
         function updateNet() { 
-            const dashNet = document.getElementById('dash-net');
-            if (dashNet) dashNet.innerText = (gSales - gExp).toLocaleString(undefined, {minimumFractionDigits: 2}); 
+           const dashNet = document.getElementById('dash-net');
+        if (dashNet) dashNet.innerText = (gSales - gExp).toLocaleString(undefined, {minimumFractionDigits: 2}); 
+
+           const dashCost = document.getElementById('dash-cost');
+        if (dashCost) dashCost.innerText = gCost.toLocaleString(undefined, {minimumFractionDigits: 2});
+
+           const dashSalesAfterCost = document.getElementById('dash-sales-after-cost');
+        if (dashSalesAfterCost) dashSalesAfterCost.innerText = (gSales - gCost).toLocaleString(undefined, {minimumFractionDigits: 2});
         }
         
         function updateChart(dateGroups) {

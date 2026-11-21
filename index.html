@@ -14,9 +14,9 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     
     <style>
@@ -793,15 +793,14 @@
         // 🌟 2. เชื่อมต่อฐานข้อมูล
         const db = firebase.firestore();
 
-        // 🌟 3. เปิดระบบทำงานออฟไลน์ (Offline Persistence)
-        db.enablePersistence()
-          .catch(function(err) {
-              if (err.code == 'failed-precondition') {
-                  console.warn("เปิดแท็บซ้อนกันหลายอัน โหมดออฟไลน์ทำงานได้แท็บเดียวนะคะ");
-              } else if (err.code == 'unimplemented') {
-                  console.warn("เบราว์เซอร์นี้ไม่รองรับโหมดออฟไลน์ค่ะ");
-              }
-          });
+       // 🌟 3. เปิดระบบทำงานออฟไลน์ (รูปแบบใหม่ ไม่ใช้ enablePersistence แล้ว)
+       // หมายเหตุ: ถ้า Console ขึ้นว่า unknown setting หรือ cache ไม่ทำงาน ให้กลับไปใช้โค้ดเดิม
+       // และไม่ต้องทำขั้นตอนนี้ต่อ
+       try {
+          db.settings({ cache: { kind: 'persistent' } });
+       } catch (e) {
+       console.warn("ตั้งค่า cache ใหม่ไม่สำเร็จ ระบบจะใช้ memory cache แทน", e);
+       }
 
         // ==========================================
         // UI & คู่มือการใช้งานฉบับสมบูรณ์ (อัปเดตล่าสุด)

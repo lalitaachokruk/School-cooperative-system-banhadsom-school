@@ -44,6 +44,8 @@
 
         .date-selector { background: #F8FAFC; border: 1px solid var(--border-color); padding: 12px 15px; border-radius: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
         .date-selector input { font-family: 'Kanit'; padding: 8px 12px; border: 1px solid #CBD5E0; border-radius: 6px; outline: none; color: var(--primary-blue); font-weight: 500; font-size: 1.1rem;}
+        .pos-clock { font-family: 'Kanit', sans-serif; color: var(--primary-blue); font-weight: 500; font-size: 1.1rem; white-space: nowrap; }
+        .pos-clock small { color: var(--text-muted); font-size: 0.9rem; margin-left: 6px; }
 
         .input-group { margin-bottom: 20px; }
         .input-group label { display: block; font-size: 1.1rem; font-weight: 500; color: var(--primary-blue); margin-bottom: 8px; }
@@ -296,6 +298,7 @@
                 <div class="date-selector">
                     <label>📅 วันที่บันทึกรายการ:</label>
                     <input type="date" id="transaction-date">
+                    <span id="pos-clock" class="pos-clock"></span>
                 </div>
 
                 <div class="input-group">
@@ -967,6 +970,23 @@
         const btnCredit = document.getElementById('btn-credit'); 
 
         if(dateIn) { dateIn.value = new Date().toLocaleDateString('en-CA'); }
+
+        // ⏰ นาฬิกาแสดงวันที่และเวลาปัจจุบันหน้า POS
+       (function startPosClock() {
+           const clockEl = document.getElementById('pos-clock');
+           if (!clockEl) return;
+
+        function updateClock() {
+           const now = new Date();
+           const dateText = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+           const timeText = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+           clockEl.innerHTML = `${timeText}<small>${dateText}</small>`;
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+        })();
+        
         const expDate = document.getElementById('exp-date');
         if(expDate && dateIn) { expDate.value = dateIn.value; }
         if(document.getElementById('cash-date')) { document.getElementById('cash-date').value = dateIn.value; }

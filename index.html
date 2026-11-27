@@ -440,10 +440,11 @@
             <div class="admin-content">
                 <div id="tab-dashboard" class="tab-pane active">
                     <div class="stats-grid">
-                        <div class="stat-box"><p>ยอดขายรวม</p><h3 id="dash-sales">0.00</h3></div>
+                        <div class="stat-box"><p>ยอดขายรวม (POS + รายรับอื่น)</p><h3 id="dash-sales">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: var(--accent-red);"><p>รายจ่ายอื่นๆ (ไม่รวมต้นทุนสินค้า)</p><h3 id="dash-expenses">0.00</h3></div>
                         <div class="stat-box"><p>กำไรสุทธิ (หลังหักทุกรายการ)</p><h3 id="dash-net" style="color: #38A169;">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: #DD6B20;"><p>ต้นทุนสินค้าที่ซื้อเข้า</p><h3 id="dash-cost" style="color: #DD6B20;">0.00</h3></div>
+                        <div class="stat-box" style="border-left-color: #38A169;"><p>รายรับอื่น (ยอดทบ)</p><h3 id="dash-other-income" style="color: #38A169;">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: #319795;"><p>ยอดขายหลังหักต้นทุนสินค้า</p><h3 id="dash-sales-after-cost" style="color: #319795;">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: #805AD5;"><p>มูลค่าหุ้นรวม (บาท)</p><h3 id="dash-shares-value" style="color: #805AD5;">0.00</h3></div>
                         <div class="stat-box"><p>สมาชิกทั้งหมด</p><h3 id="dash-total-members">-</h3></div>
@@ -2250,7 +2251,13 @@ html += `<tr>
                         let timestamp = d.timestamp ? d.timestamp.toDate() : new Date(); 
                         items.push({ id: doc.id, ...d, timestamp: timestamp }); 
                     });
-                    items.sort((a, b) => b.timestamp - a.timestamp);
+                    items.sort((a, b) => {
+                    // เรียงตามวันที่ที่ผู้ใช้เลือก (ใหม่ → เก่า)
+                    const dateCompare = (b.date || '').localeCompare(a.date || '');
+                       if (dateCompare !== 0) return dateCompare;
+                    // ถ้าวันที่เท่ากัน ให้รายการที่บันทึกทีหลังอยู่บน
+                    return b.timestamp - a.timestamp;
+                   });
 
                     items.forEach(d => {
                         let timeStr = d.timestamp.toLocaleTimeString('th-TH');
@@ -2291,7 +2298,6 @@ html += `<tr>
                     if (tbHistory) tbHistory.innerHTML = items.length === 0 ? '<tr><td colspan="6" align="center">ไม่มีประวัติ</td></tr>' : htmlHistory;
                     if (tbDebts) tbDebts.innerHTML = htmlDebts === '' ? '<tr><td colspan="6" align="center" style="color:#38A169;">ไม่มีรายการค้างชำระ 🎉</td></tr>' : htmlDebts;
                     
-                    let dashSalesEl = document.getElementById('dash-sales'); if (dashSalesEl) dashSalesEl.innerText = gSales.toLocaleString(undefined, {minimumFractionDigits: 2}); 
                     let totalDebtEl = document.getElementById('total-debt-amount'); if (totalDebtEl) totalDebtEl.innerText = totalDebt.toLocaleString(undefined, {minimumFractionDigits: 2});
                     
                     updateNet(); updateChart(dateGroups);
@@ -2314,6 +2320,7 @@ html += `<tr>
                             date: d.date,
                             name: d.name,
                             amount: d.amount || 0,
+                            type: d.type || 'expense',          // 🌟 เพิ่มบรรทัดนี้
                             category: d.category || 'general',
                             timestamp: time
                         });
@@ -2471,10 +2478,15 @@ let rowHtml = `<tr>
         }
 
         function updateNet() {
-    const salesAfterCost = gSales - gCost;                  // ยอดขาย − ต้นทุน
-    const netProfit = salesAfterCost + gOtherIncome - gGeneral;   // + รายรับอื่น − รายจ่ายทั่วไป
+    const salesAfterCost = gSales + gOtherIncome - gCost;
+    const netProfit = salesAfterCost - gGeneral;
     const fmt = (n) => n.toLocaleString(undefined, {minimumFractionDigits: 2});
 
+
+    // 🌟 เพิ่ม: ยอดขายรวม = POS + รายรับอื่น
+    const dashSales = document.getElementById('dash-sales');
+    if (dashSales) dashSales.innerText = fmt(gSales + gOtherIncome);
+    
     const dashExp = document.getElementById('dash-expenses');
     if (dashExp) dashExp.innerText = fmt(gGeneral);
 
@@ -2486,6 +2498,10 @@ let rowHtml = `<tr>
 
     const dashCost = document.getElementById('dash-cost');
     if (dashCost) dashCost.innerText = fmt(gCost);
+
+    // 🌟 เพิ่มใหม่: การ์ดรายรับอื่น
+    const dashOther = document.getElementById('dash-other-income');
+    if (dashOther) dashOther.innerText = fmt(gOtherIncome);
 }
         
         function updateChart(dateGroups) {

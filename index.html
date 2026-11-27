@@ -2287,25 +2287,57 @@ html += `<tr>
                 });
             } catch(e) { console.error("Transactions error:", e); }
 
-            try {
+                try {
                 db.collection("expenses").onSnapshot((snapshot) => {
-                    const tb = document.getElementById('admin-expenses-list'); let html = '';
-                    gExp = 0; gCost = 0; gGeneral = 0; gDividend = 0; let items = [];
+                    const tb = document.getElementById('admin-expenses-list');
+                    let html = '';
+                    gExp = 0; gCost = 0; gGeneral = 0; gDividend = 0;
 
-           items.forEach(d => {
-                   const amt = d.amount || 0;
-                   gExp += amt;
-           if (d.category === 'cost') gCost += amt;
-                   else if (d.category === 'dividend') gDividend += amt;
-                   else gGeneral += amt;   // กล้องวงจร, ค่าน้ำครูจอย ฯลฯ
+                    // 1) อ่านเอกสารทั้งหมดจาก Firestore ลงอาเรย์
+                    let items = [];
+                    snapshot.forEach(doc => {
+                        const d = doc.data();
+                        const time = d.timestamp ? d.timestamp.toDate() : new Date();
+                        items.push({
+                            id: doc.id,
+                            date: d.date,
+                            name: d.name,
+                            amount: d.amount || 0,
+                            category: d.category || 'general',
+                            timestamp: time
+                        });
+                    });
 
-                  let safeName = escapeForHtml(d.name);
-                  let safeJsName = escapeForJs(d.name);
-                  let catLabel = d.category === 'cost' ? '📦 ต้นทุน' : (d.category === 'dividend' ? '🎁 ปันผล' : '💸 ทั่วไป');
-           html += `<tr><td>${d.date}</td><td>${safeName}</td><td>${catLabel}</td><td style="color:var(--accent-red); font-weight:500;">- ฿${amt.toFixed(2)}</td><td><button class="btn-red" onclick="confirmDelete('expenses', '${d.id}', 'รายจ่าย ${safeJsName}')">ลบ</button></td></tr>`;
-            });
-                    if (tb) tb.innerHTML = items.length === 0 ? '<tr><td colspan="4" align="center">ไม่มีข้อมูลรายจ่าย</td></tr>' : html;
-                    let dashExpEl = document.getElementById('dash-expenses'); if (dashExpEl) dashExpEl.innerText = gExp.toLocaleString(undefined, {minimumFractionDigits: 2}); 
+                    // 2) เรียงจากรายการล่าสุดไปเก่าสุด
+                    items.sort((a, b) => b.timestamp - a.timestamp);
+
+                    // 3) คำนวณยอดแยกหมวด และสร้างแถวตาราง
+                    items.forEach(d => {
+                        const amt = d.amount;
+                        gExp += amt;
+                        if (d.category === 'cost') gCost += amt;
+                        else if (d.category === 'dividend') gDividend += amt;
+                        else gGeneral += amt;   // กล้องวงจร, ค่าน้ำ ฯลฯ
+
+                        const safeName = escapeForHtml(d.name);
+                        const safeJsName = escapeForJs(d.name);
+                        const catLabel = d.category === 'cost' ? '📦 ต้นทุน'
+                                       : (d.category === 'dividend' ? '🎁 ปันผล' : '💸 ทั่วไป');
+
+                        html += `<tr>
+                            <td>${d.date}</td>
+                            <td>${safeName}</td>
+                            <td>${catLabel}</td>
+                            <td style="color:var(--accent-red); font-weight:500;">- ฿${amt.toFixed(2)}</td>
+                            <td><button class="btn-red" onclick="confirmDelete('expenses', '${d.id}', 'รายจ่าย ${safeJsName}')">ลบ</button></td>
+                        </tr>`;
+                    });
+
+                    if (tb) tb.innerHTML = items.length === 0
+                        ? '<tr><td colspan="5" align="center">ไม่มีข้อมูลรายจ่าย</td></tr>'
+                        : html;
+
+                    // 4) อัปเดตการ์ดทั้งหมดในภาพรวม
                     updateNet();
                 });
             } catch(e) { console.error("Expenses error:", e); }

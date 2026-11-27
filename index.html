@@ -441,8 +441,8 @@
                 <div id="tab-dashboard" class="tab-pane active">
                     <div class="stats-grid">
                         <div class="stat-box"><p>ยอดขายรวม</p><h3 id="dash-sales">0.00</h3></div>
-                        <div class="stat-box" style="border-left-color: var(--accent-red);"><p>รายจ่ายอื่นๆ</p><h3 id="dash-expenses">0.00</h3></div>
-                        <div class="stat-box"><p>กำไรสุทธิ</p><h3 id="dash-net" style="color: #38A169;">0.00</h3></div>
+                        <div class="stat-box" style="border-left-color: var(--accent-red);"><p>รายจ่ายอื่นๆ (ไม่รวมต้นทุนสินค้า)</p><h3 id="dash-expenses">0.00</h3></div>
+                        <div class="stat-box"><p>กำไรสุทธิ (หลังหักทุกรายการ)</p><h3 id="dash-net" style="color: #38A169;">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: #DD6B20;"><p>ต้นทุนสินค้าที่ซื้อเข้า</p><h3 id="dash-cost" style="color: #DD6B20;">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: #319795;"><p>ยอดขายหลังหักต้นทุนสินค้า</p><h3 id="dash-sales-after-cost" style="color: #319795;">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: #805AD5;"><p>มูลค่าหุ้นรวม (บาท)</p><h3 id="dash-shares-value" style="color: #805AD5;">0.00</h3></div>
@@ -532,6 +532,7 @@
                             <select id="exp-category" style="width: 220px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: 'Kanit';">
                             <option value="general">💸 รายจ่ายทั่วไป</option>
                             <option value="cost">📦 ซื้อสินค้าเข้าร้าน (ต้นทุน)</option>
+                            <option value="dividend">🎁 จ่ายปันผล (ไม่หักกำไร)</option>
                    </select>
                    <input type="text" id="exp-name" placeholder="ชื่อรายการ (เช่น ซื้อไอศครีม)" style="flex: 1;">
                             <input type="number" id="exp-amount" placeholder="จำนวนเงิน" style="width: 150px;">
@@ -539,7 +540,7 @@
                         </div>
                         <div class="admin-table-container">
                             <table class="admin-table">
-                                <thead><tr><th>วันที่</th><th>รายการ</th><th>จำนวนเงิน (บาท)</th><th>จัดการ</th></tr></thead>
+                                <thead><tr><th>วันที่</th><th>รายการ</th><th>หมวด</th><th>จำนวนเงิน (บาท)</th><th>จัดการ</th></tr></thead>
                                 <tbody id="admin-expenses-list"></tbody>
                             </table>
                         </div>
@@ -1906,7 +1907,7 @@ contentHtml += `<div class="student-badge"><div class="badge-title">บัตร
         window.currentDividendResults = []; // ตัวแปรเก็บข้อมูลรอพิมพ์
 
         window.calculateDividend = async function() {
-            const netProfit = gSales - gExp;
+            const netProfit = gSales - gCost - gGeneral - gDividend;   // หักปันผลที่จ่ายไปแล้วออก
             const { value: formValues } = await Swal.fire({
                 title: 'คำนวณเงินปันผลประจำปี',
                 html: `
@@ -2157,6 +2158,8 @@ contentHtml += `<div class="student-badge"><div class="badge-title">บัตร
         // 7. สถาปัตยกรรม Real-time Listeners
         // ==========================================
         let salesChartInstance = null; let weeklyChartInstance = null; let gSales = 0; let gExp = 0; let gCost = 0;
+        let gGeneral = 0;   // รายจ่ายอื่นๆ (ไม่รวมต้นทุนสินค้า และไม่รวมปันผล)
+        let gDividend = 0;  // จ่ายปันผล (ไม่นับเป็นรายจ่ายที่หักกำไร)
 
                 function initRealtimeListeners() {
             try {
@@ -2286,16 +2289,21 @@ html += `<tr>
 
             try {
                 db.collection("expenses").onSnapshot((snapshot) => {
-                    const tb = document.getElementById('admin-expenses-list'); let html = ''; gExp = 0; gCost = 0; let items = [];
-                    snapshot.forEach(doc => { const d = doc.data(); let timestamp = d.timestamp ? d.timestamp.toDate() : new Date(); items.push({ id: doc.id, date: d.date, name: d.name, amount: d.amount, category: d.category || 'general', timestamp: timestamp }); });
-                items.sort((a, b) => b.timestamp - a.timestamp);
-                items.forEach(d => {
-                gExp += (d.amount || 0);
-    if (d.category === 'cost') gCost += (d.amount || 0);
-    let safeName = escapeForHtml(d.name);      // 🌟 เพิ่มใหม่ สำหรับแสดงผลในตาราง
-    let safeJsName = escapeForJs(d.name);      // 🌟 เพิ่มใหม่ สำหรับใส่ใน onclick
-    html += `<tr><td>${d.date}</td><td>${safeName}</td><td style="color:var(--accent-red); font-weight:500;">- ฿${(d.amount||0).toFixed(2)}</td><td><button class="btn-red" onclick="confirmDelete('expenses', '${d.id}', 'รายจ่าย ${safeJsName}')">ลบ</button></td></tr>`;
-});
+                    const tb = document.getElementById('admin-expenses-list'); let html = '';
+                    gExp = 0; gCost = 0; gGeneral = 0; gDividend = 0; let items = [];
+
+           items.forEach(d => {
+                   const amt = d.amount || 0;
+                   gExp += amt;
+           if (d.category === 'cost') gCost += amt;
+                   else if (d.category === 'dividend') gDividend += amt;
+                   else gGeneral += amt;   // กล้องวงจร, ค่าน้ำครูจอย ฯลฯ
+
+                  let safeName = escapeForHtml(d.name);
+                  let safeJsName = escapeForJs(d.name);
+                  let catLabel = d.category === 'cost' ? '📦 ต้นทุน' : (d.category === 'dividend' ? '🎁 ปันผล' : '💸 ทั่วไป');
+           html += `<tr><td>${d.date}</td><td>${safeName}</td><td>${catLabel}</td><td style="color:var(--accent-red); font-weight:500;">- ฿${amt.toFixed(2)}</td><td><button class="btn-red" onclick="confirmDelete('expenses', '${d.id}', 'รายจ่าย ${safeJsName}')">ลบ</button></td></tr>`;
+            });
                     if (tb) tb.innerHTML = items.length === 0 ? '<tr><td colspan="4" align="center">ไม่มีข้อมูลรายจ่าย</td></tr>' : html;
                     let dashExpEl = document.getElementById('dash-expenses'); if (dashExpEl) dashExpEl.innerText = gExp.toLocaleString(undefined, {minimumFractionDigits: 2}); 
                     updateNet();
@@ -2409,16 +2417,23 @@ let rowHtml = `<tr>
             } catch(e) { console.error("Cashbook listener error:", e); }
         }
 
-        function updateNet() { 
-           const dashNet = document.getElementById('dash-net');
-        if (dashNet) dashNet.innerText = (gSales - gExp).toLocaleString(undefined, {minimumFractionDigits: 2}); 
+        function updateNet() {
+    const salesAfterCost = gSales - gCost;          // 1) ยอดขาย − ต้นทุนสินค้า
+    const netProfit = salesAfterCost - gGeneral;    // 2) − รายจ่ายอื่นๆ = กำไรสุทธิ
+    const fmt = (n) => n.toLocaleString(undefined, {minimumFractionDigits: 2});
 
-           const dashCost = document.getElementById('dash-cost');
-        if (dashCost) dashCost.innerText = gCost.toLocaleString(undefined, {minimumFractionDigits: 2});
+    const dashExp = document.getElementById('dash-expenses');
+    if (dashExp) dashExp.innerText = fmt(gGeneral);
 
-           const dashSalesAfterCost = document.getElementById('dash-sales-after-cost');
-        if (dashSalesAfterCost) dashSalesAfterCost.innerText = (gSales - gCost).toLocaleString(undefined, {minimumFractionDigits: 2});
-        }
+    const dashSalesAfterCost = document.getElementById('dash-sales-after-cost');
+    if (dashSalesAfterCost) dashSalesAfterCost.innerText = fmt(salesAfterCost);
+
+    const dashNet = document.getElementById('dash-net');
+    if (dashNet) dashNet.innerText = fmt(netProfit);
+
+    const dashCost = document.getElementById('dash-cost');
+    if (dashCost) dashCost.innerText = fmt(gCost);
+}
         
         function updateChart(dateGroups) {
             const ctxEl = document.getElementById('salesChart'); if (!ctxEl) return;

@@ -450,10 +450,10 @@
             <div class="admin-content">
                 <div id="tab-dashboard" class="tab-pane active">
                     <div class="stats-grid">
-                        <div class="stat-box"><p>ยอดขายรวม (POS + รายรับอื่น)</p><h3 id="dash-sales">0.00</h3></div>
+                        <div class="stat-box"><p>ยอดขายรวม (POS + รายรับ (ยอดทบ))</p><h3 id="dash-sales">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: var(--accent-red);"><p>รายจ่าย</p><h3 id="dash-expenses">0.00</h3></div>
                         <div class="stat-box"><p>กำไรสุทธิ (หลังหักทุกรายการ)</p><h3 id="dash-net" style="color: #38A169;">0.00</h3></div>
-                        <div class="stat-box" style="border-left-color: #38A169;"><p>รายรับอื่น (ยอดทบ)</p><h3 id="dash-other-income" style="color: #38A169;">0.00</h3></div>
+                        <div class="stat-box" style="border-left-color: #38A169;"><p>รายรับ (ยอดทบ)</p><h3 id="dash-other-income" style="color: #38A169;">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: #805AD5;"><p>มูลค่าหุ้นรวม (บาท)</p><h3 id="dash-shares-value" style="color: #805AD5;">0.00</h3></div>
                         <div class="stat-box"><p>สมาชิกทั้งหมด</p><h3 id="dash-total-members">-</h3></div>
                     </div>
@@ -540,7 +540,7 @@
                    <input type="date" id="exp-date" style="width: 150px;">
                <select id="exp-type" style="width: 180px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: 'Kanit';">
                    <option value="expense">🔴 รายจ่าย (ลบกำไร)</option>
-                  <option value="income">🟢 รายรับอื่น (เพิ่มกำไร)</option>
+                  <option value="income">🟢 รายรับ (เพิ่มกำไร)</option>
                </select>
     <input type="text" id="exp-name" placeholder="ชื่อรายการ (เช่น ค่ากล้องวงจร / เงินบริจาค)" style="flex: 1;">
     <input type="number" id="exp-amount" placeholder="จำนวนเงิน" style="width: 150px;">
@@ -1889,7 +1889,7 @@ contentHtml += `<div class="student-badge"><div class="badge-title">บัตร
                     <label style="display:block; font-size:0.95rem; color:#1A365D; margin-bottom:5px; font-weight:500;">ประเภท:</label>
                     <select id="edit-exp-type" class="swal-input">
                         <option value="expense" ${oldType === 'expense' ? 'selected' : ''}>🔴 รายจ่าย (ลบกำไร)</option>
-                        <option value="income" ${oldType === 'income' ? 'selected' : ''}>🟢 รายรับอื่น (เพิ่มกำไร)</option>
+                        <option value="income" ${oldType === 'income' ? 'selected' : ''}>🟢 รายรับ (เพิ่มกำไร)</option>
                     </select>
                 </div>
                 <div style="text-align: left; margin-bottom: 12px;">
@@ -1923,7 +1923,7 @@ contentHtml += `<div class="student-badge"><div class="badge-title">บัตร
             }
 
             // ขั้นที่ 2: ยืนยันด้วยชื่อผู้ทำรายการ
-            const typeText = (t) => t === 'income' ? 'รายรับอื่น' : 'รายจ่าย';
+            const typeText = (t) => t === 'income' ? 'รายรับ' : 'รายจ่าย';
             const { value: adminName } = await Swal.fire({
                 title: '⚠️ ยืนยันแก้ไข',
                 html: `<div style="margin-bottom: 15px; font-size: 1rem; text-align: left; background:#FFFAF0; padding:12px; border-radius:8px; border:1px solid #FBD38D;">
@@ -2256,7 +2256,7 @@ contentHtml += `<div class="student-badge"><div class="badge-title">บัตร
         // ==========================================
         let salesChartInstance = null; let weeklyChartInstance = null; let gSales = 0; let gExp = 0;
         let gGeneral = 0;      // รายจ่ายทั่วไป (ไม่รวมต้นทุน)
-        let gOtherIncome = 0;  // รายรับอื่นที่ไม่ใช่ POS
+        let gOtherIncome = 0;  // รายรับที่ไม่ใช่ POS
 
                 function initRealtimeListeners() {
             try {
@@ -2415,7 +2415,7 @@ html += `<tr>
                     items.sort((a, b) => b.timestamp - a.timestamp);
 
                     // 3) คำนวณยอดแยกหมวด และสร้างแถวตาราง
-                    // ตัวแปรใหม่สำหรับรายรับอื่น (ประกาศเพิ่มใกล้ gGeneral/gDividend)
+                    // ตัวแปรใหม่สำหรับรายรับ (ประกาศเพิ่มใกล้ gGeneral/gDividend)
                     // let gOtherIncome = 0;
 
                     items.forEach(d => {
@@ -2431,7 +2431,7 @@ html += `<tr>
 
                         const safeName = escapeForHtml(d.name);
                         const safeJsName = escapeForJs(d.name);
-                        const catLabel = d.type === 'income' ? '🟢 รายรับอื่น' : '🔴 รายจ่าย';
+                        const catLabel = d.type === 'income' ? '🟢 รายรับ' : '🔴 รายจ่าย';
                         const amtColor = d.type === 'income' ? '#38A169' : 'var(--accent-red)';
                         const sign = d.type === 'income' ? '+' : '-';
 

@@ -794,6 +794,9 @@
         
         // 🌟 2. เชื่อมต่อฐานข้อมูล
         const db = firebase.firestore();
+        db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
+        console.warn("เปิดโหมดออฟไลน์ไม่สำเร็จ:", err.code);
+       });
 
        // 🌟 3. เปิดระบบทำงานออฟไลน์ (รูปแบบใหม่ ไม่ใช้ enablePersistence แล้ว)
        // หมายเหตุ: ถ้า Console ขึ้นว่า unknown setting หรือ cache ไม่ทำงาน ให้กลับไปใช้โค้ดเดิม
@@ -1267,7 +1270,7 @@ if (lbAmt)        { lbAmt.innerText = "2. สแกนบาร์โค้ด�
                 });
                 
                 // 🌟 สั่ง Commit ทีเดียวจบ ถ้าเน็ตหลุดกลางคัน ข้อมูลจะไม่เพี้ยน
-                await batch.commit();
+                batch.commit().catch((e) => console.error("Sync error:", e));
                 
                 let sheetStatusText = isCredit ? window.currentCashierName + " (ติดค้างชำระ)" : window.currentCashierName;
                 if (typeof sendToGoogleSheets === "function") {

@@ -526,18 +526,21 @@
 
                 <div id="tab-expenses" class="tab-pane">
                     <div class="admin-card">
-                        <h3 style="color: var(--primary-blue); margin-bottom: 20px;">💸 บันทึกรายจ่ายอื่นๆ (หักลบกำไร)</h3>
-                        <div class="form-row">
-                            <input type="date" id="exp-date" style="width: 150px;">
-                            <select id="exp-category" style="width: 220px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: 'Kanit';">
-                            <option value="general">💸 รายจ่ายทั่วไป</option>
-                            <option value="cost">📦 ซื้อสินค้าเข้าร้าน (ต้นทุน)</option>
-                            <option value="dividend">🎁 จ่ายปันผล (ไม่หักกำไร)</option>
-                   </select>
-                   <input type="text" id="exp-name" placeholder="ชื่อรายการ (เช่น ซื้อไอศครีม)" style="flex: 1;">
-                            <input type="number" id="exp-amount" placeholder="จำนวนเงิน" style="width: 150px;">
-                            <button class="btn-blue" onclick="addExpense(event)">บันทึกรายจ่าย</button>
-                        </div>
+                        <h3 style="color: var(--primary-blue); margin-bottom: 20px;">📒 บันทึกรายรับ-รายจ่ายอื่นๆ (มีผลต่อกำไร)</h3>
+               <div class="form-row">
+                   <input type="date" id="exp-date" style="width: 150px;">
+               <select id="exp-type" style="width: 180px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: 'Kanit';" onchange="onExpTypeChange()">
+                   <option value="expense">🔴 รายจ่าย (ลบกำไร)</option>
+                   <option value="income">🟢 รายรับอื่น (เพิ่มกำไร)</option>
+               </select>
+    <select id="exp-category" style="width: 220px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: 'Kanit';">
+        <option value="general">💸 รายจ่ายทั่วไป</option>
+        <option value="cost">📦 ต้นทุนสินค้าที่ซื้อมาขาย</option>
+    </select>
+    <input type="text" id="exp-name" placeholder="ชื่อรายการ (เช่น ค่ากล้องวงจร / เงินบริจาค)" style="flex: 1;">
+    <input type="number" id="exp-amount" placeholder="จำนวนเงิน" style="width: 150px;">
+    <button class="btn-blue" onclick="addExpense(event)">💾 บันทึก</button>
+</div>
                         <div class="admin-table-container">
                             <table class="admin-table">
                                 <thead><tr><th>วันที่</th><th>รายการ</th><th>หมวด</th><th>จำนวนเงิน (บาท)</th><th>จัดการ</th></tr></thead>
@@ -1846,34 +1849,42 @@ contentHtml += `<div class="student-badge"><div class="badge-title">บัตร
         // ==========================================
         // ระบบค่าใช้จ่าย และ ปันผล
         // ==========================================
-       // 🌟 เติมคำว่า event ลงในวงเล็บตรงนี้ค่ะ
         window.addExpense = async function(event) {
-            const date = document.getElementById('exp-date').value; const name = document.getElementById('exp-name').value.trim(); const amount = parseFloat(document.getElementById('exp-amount').value);
-            if(!name || isNaN(amount)) return Swal.fire('ข้อมูลไม่ครบ', '', 'warning');
-            
-            // ล็อกปุ่มกันกดเบิ้ล (ตอนนี้ระบบรู้จัก event แล้วค่ะ)
-            let btn = null;
-            if (event && event.target) {
-                btn = event.target; 
-                btn.disabled = true; 
-                btn.innerText = "กำลังบันทึก...";
-            }
-            
-            try {
-                const category = document.getElementById('exp-category').value || 'general';
-                await db.collection("expenses").add({ date: date, name: name, amount: amount, category: category, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
-                sendToGoogleSheets("Expenses", [date, new Date().toLocaleTimeString('th-TH'), name, amount]);
-                Swal.fire({ icon: 'success', title: 'บันทึกรายจ่ายสำเร็จ', timer: 1000, showConfirmButton: false});
-                document.getElementById('exp-name').value = ''; document.getElementById('exp-amount').value = '';
-            } catch(e) { Swal.fire('Error', 'บันทึกไม่สำเร็จ', 'error'); }
-            
-            // ปลดล็อกปุ่ม
-            if (btn) {
-                btn.disabled = false; 
-                btn.innerText = "บันทึกรายจ่าย"; 
-            }
-        }
+    const date = document.getElementById('exp-date').value;
+    const name = document.getElementById('exp-name').value.trim();
+    const amount = parseFloat(document.getElementById('exp-amount').value);
+    const type = document.getElementById('exp-type').value;         // 'expense' หรือ 'income'
+    const category = document.getElementById('exp-category').value;  // general / cost / other_income
+    if (!name || isNaN(amount) || amount <= 0) return Swal.fire('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อรายการและจำนวนเงิน', 'warning');
 
+    let btn = null;
+    if (event && event.target) { btn = event.target; btn.disabled = true; btn.innerText = "กำลังบันทึก..."; }
+
+    try {
+        await db.collection("expenses").add({
+            date: date, name: name, amount: amount,
+            type: type, category: category,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        sendToGoogleSheets("Expenses", [date, new Date().toLocaleTimeString('th-TH'), type, name, category, amount]);
+        Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', timer: 1000, showConfirmButton: false });
+        document.getElementById('exp-name').value = ''; document.getElementById('exp-amount').value = '';
+    } catch(e) { Swal.fire('Error', 'บันทึกไม่สำเร็จ', 'error'); }
+
+    if (btn) { btn.disabled = false; btn.innerText = "💾 บันทึก"; }
+}
+
+        // เมื่อเลือก "รายรับอื่น" ให้ซ่อนหมวดต้นทุน เพราะต้นทุนเป็นรายจ่ายเท่านั้น
+window.onExpTypeChange = function() {
+    const type = document.getElementById('exp-type').value;
+    const catSel = document.getElementById('exp-category');
+    if (type === 'income') {
+        catSel.innerHTML = '<option value="other_income">🟢 รายรับอื่น (บริจาค/ดอกเบี้ย ฯลฯ)</option>';
+    } else {
+        catSel.innerHTML = '<option value="general">💸 รายจ่ายทั่วไป</option>' +
+                           '<option value="cost">📦 ต้นทุนสินค้าที่ซื้อมาขาย</option>';
+    }
+}
         window.saveCurrentYear = async function() {
             let selectVal = document.getElementById('setting-current-year').value; let inputVal = document.getElementById('setting-new-year').value.trim();
             let finalYear = inputVal !== "" ? inputVal : selectVal;
@@ -1907,7 +1918,7 @@ contentHtml += `<div class="student-badge"><div class="badge-title">บัตร
         window.currentDividendResults = []; // ตัวแปรเก็บข้อมูลรอพิมพ์
 
         window.calculateDividend = async function() {
-            const netProfit = gSales - gCost - gGeneral - gDividend;   // หักปันผลที่จ่ายไปแล้วออก
+            const netProfit = gSales - gCost + gOtherIncome - gGeneral;   // กำไรสุทธิปีนี้
             const { value: formValues } = await Swal.fire({
                 title: 'คำนวณเงินปันผลประจำปี',
                 html: `
@@ -2158,8 +2169,8 @@ contentHtml += `<div class="student-badge"><div class="badge-title">บัตร
         // 7. สถาปัตยกรรม Real-time Listeners
         // ==========================================
         let salesChartInstance = null; let weeklyChartInstance = null; let gSales = 0; let gExp = 0; let gCost = 0;
-        let gGeneral = 0;   // รายจ่ายอื่นๆ (ไม่รวมต้นทุนสินค้า และไม่รวมปันผล)
-        let gDividend = 0;  // จ่ายปันผล (ไม่นับเป็นรายจ่ายที่หักกำไร)
+        let gGeneral = 0;      // รายจ่ายทั่วไป (ไม่รวมต้นทุน)
+        let gOtherIncome = 0;  // รายรับอื่นที่ไม่ใช่ POS
 
                 function initRealtimeListeners() {
             try {
@@ -2291,7 +2302,7 @@ html += `<tr>
                 db.collection("expenses").onSnapshot((snapshot) => {
                     const tb = document.getElementById('admin-expenses-list');
                     let html = '';
-                    gExp = 0; gCost = 0; gGeneral = 0; gDividend = 0;
+                    gExp = 0; gCost = 0; gGeneral = 0; gOtherIncome = 0;
 
                     // 1) อ่านเอกสารทั้งหมดจาก Firestore ลงอาเรย์
                     let items = [];
@@ -2312,23 +2323,33 @@ html += `<tr>
                     items.sort((a, b) => b.timestamp - a.timestamp);
 
                     // 3) คำนวณยอดแยกหมวด และสร้างแถวตาราง
+                    // ตัวแปรใหม่สำหรับรายรับอื่น (ประกาศเพิ่มใกล้ gGeneral/gDividend)
+                    // let gOtherIncome = 0;
+
                     items.forEach(d => {
                         const amt = d.amount;
+                        const isIncome = d.type === 'income';   // ข้อมูลเก่าไม่มี type จะเป็น false = รายจ่าย
+
+                    if (isIncome) {
+                        gOtherIncome += amt;
+                    } else {
                         gExp += amt;
-                        if (d.category === 'cost') gCost += amt;
-                        else if (d.category === 'dividend') gDividend += amt;
-                        else gGeneral += amt;   // กล้องวงจร, ค่าน้ำ ฯลฯ
+                    if (d.category === 'cost') gCost += amt;
+                       else gGeneral += amt;
+                    }
 
                         const safeName = escapeForHtml(d.name);
                         const safeJsName = escapeForJs(d.name);
-                        const catLabel = d.category === 'cost' ? '📦 ต้นทุน'
-                                       : (d.category === 'dividend' ? '🎁 ปันผล' : '💸 ทั่วไป');
+                        const catLabel = d.type === 'income' ? '🟢 รายรับอื่น'
+                            : (d.category === 'cost' ? '📦 ต้นทุน' : '💸 ทั่วไป');
+                       const amtColor = d.type === 'income' ? '#38A169' : 'var(--accent-red)';
+                       const sign = d.type === 'income' ? '+' : '-';
 
                         html += `<tr>
                             <td>${d.date}</td>
                             <td>${safeName}</td>
                             <td>${catLabel}</td>
-                            <td style="color:var(--accent-red); font-weight:500;">- ฿${amt.toFixed(2)}</td>
+                            <td style="color:${amtColor}; font-weight:500;">${sign} ฿${amt.toFixed(2)}</td>
                             <td><button class="btn-red" onclick="confirmDelete('expenses', '${d.id}', 'รายจ่าย ${safeJsName}')">ลบ</button></td>
                         </tr>`;
                     });
@@ -2450,8 +2471,8 @@ let rowHtml = `<tr>
         }
 
         function updateNet() {
-    const salesAfterCost = gSales - gCost;          // 1) ยอดขาย − ต้นทุนสินค้า
-    const netProfit = salesAfterCost - gGeneral;    // 2) − รายจ่ายอื่นๆ = กำไรสุทธิ
+    const salesAfterCost = gSales - gCost;                  // ยอดขาย − ต้นทุน
+    const netProfit = salesAfterCost + gOtherIncome - gGeneral;   // + รายรับอื่น − รายจ่ายทั่วไป
     const fmt = (n) => n.toLocaleString(undefined, {minimumFractionDigits: 2});
 
     const dashExp = document.getElementById('dash-expenses');

@@ -647,10 +647,10 @@
 
                 <div id="tab-audit" class="tab-pane">
                     <div class="admin-card">
-                        <h3 style="color: var(--primary-blue);">📑 ประวัติการลบข้อมูล (Audit Log)</h3>
+                        <h3 style="color: var(--primary-blue);">📑 ประวัติการแก้ไข / ลบข้อมูล (Audit Log)</h3>
                         <div class="admin-table-container">
-                            <table class="admin-table">
-                                <thead><tr><th>วัน-เวลาที่ลบ</th><th>การกระทำ</th><th>รหัสอ้างอิง/ข้อมูล</th><th>ผู้ทำรายการลบ</th></tr></thead>
+                                <table class="admin-table">
+                                        <thead><tr><th>วัน-เวลา</th><th>การกระทำ</th><th>รายละเอียด</th><th>ผู้ทำรายการ</th></tr></thead>
                                 <tbody id="admin-audit-list"></tbody>
                             </table>
                         </div>
@@ -855,10 +855,10 @@
                     </ul>
 
                     <h4 style="color:#3182CE; border-left: 4px solid #3182CE; padding-left: 8px; margin-bottom: 8px; background: #EBF8FF; padding: 6px 10px; border-radius: 0 6px 6px 0;">🛡️ 5. ระบบความปลอดภัย (Security)</h4>
-                    <p style="margin-bottom:6px; padding-left: 10px;">ทุกการกระทำที่สำคัญ เช่น <b>การลบประวัติการซื้อ</b> หรือ <b>ลบรายจ่าย</b> จะถูกป้องกันด้วยระบบ 2 ชั้น:</p>
+                    <p style="margin-bottom:6px; padding-left: 10px;">ทุกการกระทำที่สำคัญ เช่น <b>การลบประวัติการซื้อ</b>, <b>ลบรายจ่าย</b> หรือ <b>แก้ไขรายรับ-รายจ่ายอื่นๆ</b> จะถูกป้องกันด้วยระบบ 2 ชั้น:</p>
                     <ol style="margin-left: 30px; margin-bottom: 10px;">
                         <li>ระบบจะปรับปรุงยอดเงินปันผล/ยอดซื้อสะสมคืนให้นักเรียนอัตโนมัติ เพื่อป้องกันบัญชีเพี้ยน (Transaction Safe)</li>
-                        <li>ผู้ทำการลบจะต้องพิมพ์ชื่อยืนยันทุกครั้ง และประวัติจะถูกบันทึกไว้ตรวจสอบย้อนหลังได้ในเมนู <b>"📑 ประวัติการแก้ไข (Audit Log)"</b> เสมอ</li>
+                        <li>ผู้ทำการลบหรือแก้ไขจะต้องพิมพ์ชื่อยืนยันทุกครั้ง และประวัติ (พร้อมค่าเดิม → ค่าใหม่) จะถูกบันทึกไว้ตรวจสอบย้อนหลังได้ในเมนู <b>"📑 ประวัติการแก้ไข (Audit Log)"</b> เสมอ</li>
                     </ol>
 
                 </div>
@@ -1873,6 +1873,104 @@ contentHtml += `<div class="student-badge"><div class="badge-title">บัตร
     if (btn) { btn.disabled = false; btn.innerText = "💾 บันทึก"; }
 }
 
+                // ==========================================
+        // ✏️ แก้ไขรายการรายรับ-รายจ่ายอื่นๆ (ต้องยืนยันชื่อ + ลง Audit Log)
+        // ==========================================
+        window.editExpense = async function(docId, oldDate, oldType, oldName, oldAmount) {
+            // ขั้นที่ 1: ฟอร์มแก้ไขข้อมูล
+            const { value: v } = await Swal.fire({
+                title: '✏️ แก้ไขรายการ',
+                html: `
+                <div style="text-align: left; margin-bottom: 12px;">
+                    <label style="display:block; font-size:0.95rem; color:#1A365D; margin-bottom:5px; font-weight:500;">วันที่:</label>
+                    <input id="edit-exp-date" type="date" value="${escapeForHtml(oldDate)}" class="swal-input">
+                </div>
+                <div style="text-align: left; margin-bottom: 12px;">
+                    <label style="display:block; font-size:0.95rem; color:#1A365D; margin-bottom:5px; font-weight:500;">ประเภท:</label>
+                    <select id="edit-exp-type" class="swal-input">
+                        <option value="expense" ${oldType === 'expense' ? 'selected' : ''}>🔴 รายจ่าย (ลบกำไร)</option>
+                        <option value="income" ${oldType === 'income' ? 'selected' : ''}>🟢 รายรับอื่น (เพิ่มกำไร)</option>
+                    </select>
+                </div>
+                <div style="text-align: left; margin-bottom: 12px;">
+                    <label style="display:block; font-size:0.95rem; color:#1A365D; margin-bottom:5px; font-weight:500;">ชื่อรายการ:</label>
+                    <input id="edit-exp-name" type="text" value="${escapeForHtml(oldName)}" class="swal-input">
+                </div>
+                <div style="text-align: left; margin-bottom: 12px;">
+                    <label style="display:block; font-size:0.95rem; color:#1A365D; margin-bottom:5px; font-weight:500;">จำนวนเงิน (บาท):</label>
+                    <input id="edit-exp-amount" type="number" value="${oldAmount}" class="swal-input">
+                </div>`,
+                focusConfirm: false,
+                showCancelButton: true,
+                confirmButtonText: 'ถัดไป',
+                cancelButtonText: 'ยกเลิก',
+                preConfirm: () => {
+                    const date = document.getElementById('edit-exp-date').value;
+                    const type = document.getElementById('edit-exp-type').value;
+                    const name = document.getElementById('edit-exp-name').value.trim();
+                    const amount = parseFloat(document.getElementById('edit-exp-amount').value);
+                    if (!date) { Swal.showValidationMessage('กรุณาระบุวันที่'); return false; }
+                    if (!name) { Swal.showValidationMessage('กรุณาระบุชื่อรายการ'); return false; }
+                    if (isNaN(amount) || amount <= 0) { Swal.showValidationMessage('กรุณาระบุจำนวนเงินให้ถูกต้อง'); return false; }
+                    return { date, type, name, amount };
+                }
+            });
+            if (!v) return;
+
+            // ถ้าไม่ได้แก้อะไรเลย ไม่ต้องไปต่อ
+            if (v.date === oldDate && v.type === oldType && v.name === oldName && v.amount === oldAmount) {
+                return Swal.fire({ icon: 'info', title: 'ไม่มีการเปลี่ยนแปลง', timer: 1200, showConfirmButton: false });
+            }
+
+            // ขั้นที่ 2: ยืนยันด้วยชื่อผู้ทำรายการ
+            const typeText = (t) => t === 'income' ? 'รายรับอื่น' : 'รายจ่าย';
+            const { value: adminName } = await Swal.fire({
+                title: '⚠️ ยืนยันแก้ไข',
+                html: `<div style="margin-bottom: 15px; font-size: 1rem; text-align: left; background:#FFFAF0; padding:12px; border-radius:8px; border:1px solid #FBD38D;">
+                           <div style="color:#718096;">จาก: <b>${escapeForHtml(oldName)}</b> (${typeText(oldType)} ฿${oldAmount.toFixed(2)})</div>
+                           <div style="color:#DD6B20; margin-top:4px;">เป็น: <b>${escapeForHtml(v.name)}</b> (${typeText(v.type)} ฿${v.amount.toFixed(2)})</div>
+                       </div>
+                       <div style="font-size: 0.95rem; color: #4A5568; margin-bottom: 10px;">โปรดพิมพ์ชื่อผู้ทำรายการ เพื่อบันทึกลง Audit Log</div>`,
+                input: 'text',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B20',
+                confirmButtonText: 'ยืนยันแก้ไข',
+                cancelButtonText: 'ยกเลิก',
+                inputValidator: (val) => { if (!val || !val.trim()) return 'กรุณาพิมพ์ชื่อผู้ทำรายการ'; }
+            });
+            if (!adminName) return;
+
+            // ขั้นที่ 3: บันทึกการแก้ไข + Audit Log พร้อมกัน (Batch)
+            try {
+                const newCategory = (v.type === 'income') ? 'other_income' : 'general';
+                const batch = db.batch();
+
+                batch.update(db.collection("expenses").doc(docId), {
+                    date: v.date,
+                    type: v.type,
+                    name: v.name,
+                    amount: v.amount,
+                    category: newCategory
+                });
+
+                const details = `แก้ไข "${oldName}" (${typeText(oldType)} ฿${oldAmount.toFixed(2)}, วันที่ ${oldDate}) → "${v.name}" (${typeText(v.type)} ฿${v.amount.toFixed(2)}, วันที่ ${v.date})`;
+                batch.set(db.collection("audit_logs").doc(), {
+                    action: "แก้ไข",
+                    collection: "expenses",
+                    details: details,
+                    deleted_by: adminName.trim(),
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                await batch.commit();
+                Swal.fire({ icon: 'success', title: 'แก้ไขสำเร็จ!', timer: 1200, showConfirmButton: false });
+            } catch (e) {
+                console.error("Edit expense error:", e);
+                Swal.fire('Error', 'ระบบขัดข้อง ไม่สามารถแก้ไขได้', 'error');
+            }
+        };
+
         window.saveCurrentYear = async function() {
             let selectVal = document.getElementById('setting-current-year').value; let inputVal = document.getElementById('setting-new-year').value.trim();
             let finalYear = inputVal !== "" ? inputVal : selectVal;
@@ -2337,12 +2435,16 @@ html += `<tr>
                         const amtColor = d.type === 'income' ? '#38A169' : 'var(--accent-red)';
                         const sign = d.type === 'income' ? '+' : '-';
 
+                                                const safeJsDate = escapeForJs(d.date || '');
                         html += `<tr>
                             <td>${d.date}</td>
                             <td>${safeName}</td>
                             <td>${catLabel}</td>
                             <td style="color:${amtColor}; font-weight:500;">${sign} ฿${amt.toFixed(2)}</td>
-                            <td><button class="btn-red" onclick="confirmDelete('expenses', '${d.id}', 'รายจ่าย ${safeJsName}')">ลบ</button></td>
+                            <td style="white-space: nowrap;">
+                                <button class="btn-blue" style="padding:6px 12px; font-size:0.85rem;" onclick="editExpense('${d.id}', '${safeJsDate}', '${d.type}', '${safeJsName}', ${amt})">✏️ แก้ไข</button>
+                                <button class="btn-red" onclick="confirmDelete('expenses', '${d.id}', 'รายจ่าย ${safeJsName}')">ลบ</button>
+                            </td>
                         </tr>`;
                     });
 

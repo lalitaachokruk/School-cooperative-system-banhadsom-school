@@ -450,10 +450,9 @@
             <div class="admin-content">
                 <div id="tab-dashboard" class="tab-pane active">
                     <div class="stats-grid">
-                        <div class="stat-box"><p>ยอดขายรวม (POS + รายรับ (ยอดทบ)</p><h3 id="dash-sales">0.00</h3></div>
+                        <div class="stat-box"><p>ยอดขายรวม (POS + รายรับ (ยอดทบ))</p><h3 id="dash-sales">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: var(--accent-red);"><p>รายจ่าย</p><h3 id="dash-expenses">0.00</h3></div>
                         <div class="stat-box"><p>กำไรสุทธิ (หลังหักทุกรายการ)</p><h3 id="dash-net" style="color: #38A169;">0.00</h3></div>
-                        <div class="stat-box" style="border-left-color: #38A169;"><p>รายรับ (ยอดทบ)</p><h3 id="dash-other-income" style="color: #38A169;">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: #805AD5;"><p>มูลค่าหุ้นรวม (บาท)</p><h3 id="dash-shares-value" style="color: #805AD5;">0.00</h3></div>
                         <div class="stat-box"><p>สมาชิกทั้งหมด</p><h3 id="dash-total-members">-</h3></div>
                     </div>
@@ -2576,9 +2575,6 @@ let rowHtml = `<tr>
 
     const dashNet = document.getElementById('dash-net');
     if (dashNet) dashNet.innerText = fmt(netProfit);
-
-    const dashOther = document.getElementById('dash-other-income');
-    if (dashOther) dashOther.innerText = fmt(gOtherIncome);
 }
         
         function updateChart(dateGroups) {

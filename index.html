@@ -2225,7 +2225,28 @@ contentHtml += `<div class="student-badge"><div class="badge-title">บัตร
                 cancelButtonText: 'ยกเลิก'
             });
 
-            if (confirm.isConfirmed) {
+                        if (confirm.isConfirmed) {
+                // 🔐 ขอรหัสผ่านแอดมินก่อนบันทึก (กันการกดพลาด)
+                const { value: pwd } = await Swal.fire({
+                    title: '🔐 ยืนยันรหัสผ่านแอดมิน',
+                    html: '<div style="color:#4A5568; font-size:0.95rem;">กรุณากรอกรหัสผ่าน Admin เพื่อยืนยันการบันทึกยอดปันผล</div>',
+                    input: 'password',
+                    inputPlaceholder: 'รหัสผ่าน Admin',
+                    showCancelButton: true,
+                    confirmButtonText: 'ยืนยัน',
+                    cancelButtonText: 'ยกเลิก',
+                    confirmButtonColor: '#38A169',
+                    inputValidator: (val) => { if (!val) return 'กรุณากรอกรหัสผ่าน'; }
+                });
+                if (!pwd) return;
+
+                try {
+                    // ลองล็อกอินซ้ำด้วยอีเมลแอดมิน เพื่อยืนยันรหัส
+                    await firebase.auth().signInWithEmailAndPassword("admin@banhadsompan.ac.th", pwd);
+                } catch (authErr) {
+                    return Swal.fire('รหัสผ่านไม่ถูกต้อง', 'ยกเลิกการบันทึก ไม่มีข้อมูลถูกเปลี่ยนแปลง', 'error');
+                }
+
                 try {
                     Swal.fire({ title: 'กำลังบันทึกข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
                     

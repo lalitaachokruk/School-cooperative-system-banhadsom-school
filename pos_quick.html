@@ -9,233 +9,217 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
   :root {
-    --brand: #7f0101; --brand-soft: #FFF5F5;
-    --navy: #1A365D; --navy-deep: #14213d;
-    --blue: #3182CE; --red: #E53E3E; --green: #38A169; --orange: #DD6B20;
-    --bg: #F4F6FA; --white: #FFFFFF; --line: #E2E8F0; --muted: #718096; --ink: #2D3748;
+    --brand: #7f0101; --brand-2: #a52a2a;
+    --navy: #14213d; --navy-2: #1f3a63;
+    --ink: #1c2230; --muted: #7c8698; --line: #e8ebf1;
+    --bg: #f6f7fa; --white: #ffffff; --soft: #fafbfc;
+    --green: #1f9d63; --gold: #f2c94c; --red: #d3453b;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
-  body { background: var(--bg); color: var(--ink); min-height: 100vh; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-size: 15px; }
 
-  .page { min-height: 100vh; display: flex; flex-direction: column; gap: 12px; padding: 14px 20px 18px; }
+  .page { min-height: 100vh; display: flex; flex-direction: column; gap: 12px; padding: 14px 18px; }
 
-  /* ---------- หัวหน้า ---------- */
-  .header { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px;
-            display: flex; justify-content: space-between; align-items: center; gap: 12px;
-            border-bottom: 3px solid var(--brand); }
-  .header-left { display: flex; align-items: center; gap: 14px; }
-  .logo-dot { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, var(--navy), var(--brand));
-              color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
-  .header h1 { font-size: 1.25rem; color: var(--navy); font-weight: 600; }
-  .header p { font-size: 0.9rem; color: var(--muted); }
-  .badge-test { background: #FEF3C7; color: #92400E; font-size: 0.9rem; font-weight: 500; padding: 8px 14px; border-radius: 10px; }
+  /* ---------- หัว ---------- */
+  .top { display: flex; justify-content: space-between; align-items: center; background: var(--white);
+         border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; }
+  .top .title { display: flex; align-items: center; gap: 10px; }
+  .top .dot { width: 8px; height: 26px; border-radius: 4px; background: var(--brand); }
+  .top h1 { font-size: 1.05rem; font-weight: 500; color: var(--ink); }
+  .top p { font-size: 0.82rem; color: var(--muted); }
+  .tag-test { font-size: 0.8rem; color: #8a5a00; background: #fff6df; border: 1px solid #f3e1a8;
+              padding: 4px 10px; border-radius: 999px; }
 
-  /* ---------- แถวข้อมูลลูกค้า ---------- */
-  .people { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 12px; }
-  .panel { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
-  .panel-title { font-size: 0.95rem; font-weight: 600; color: var(--navy); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-  .panel-title.brand { color: var(--brand); }
-  .panel-title .tag { font-size: 0.78rem; font-weight: 500; color: var(--muted); background: #EDF2F7; padding: 2px 8px; border-radius: 999px; }
+  /* ---------- ข้อมูลลูกค้า ---------- */
+  .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .p { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .p-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; letter-spacing: .2px; }
+  input { width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+          font-size: 0.98rem; background: var(--soft); outline: none; color: var(--ink); }
+  input:focus { border-color: var(--navy-2); background: #fff; }
+  .hint { font-size: 0.82rem; color: var(--muted); margin-top: 5px; min-height: 1em; }
+  .savings { margin-top: 8px; padding: 8px 10px; background: #fdf6f6; border-radius: 8px; border: 1px solid #f2e1e1; }
+  .savings .bal { font-weight: 600; color: var(--brand); }
+  .row { display: flex; gap: 6px; margin-top: 6px; }
 
-  input { width: 100%; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 10px; font-size: 1.05rem;
-          background: #F8FAFC; outline: none; color: var(--ink); }
-  input:focus { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 4px rgba(49,130,206,0.12); }
-  .row-inline { display: flex; gap: 8px; }
-  .hint { font-size: 0.9rem; color: var(--muted); margin-top: 6px; min-height: 1.2em; }
-
-  .savings { background: var(--brand-soft); border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
-  .savings .bal { font-size: 1.25rem; font-weight: 600; color: var(--brand); }
-
-  /* ---------- พื้นที่ทำงานหลัก ---------- */
-  .workspace { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; min-height: 0; }
-  .left { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
-          display: flex; flex-direction: column; min-height: 520px; }
-  .scan { display: flex; gap: 8px; margin-bottom: 12px; }
-  .scan input { flex: 1; font-size: 1.15rem; padding: 13px 16px; }
-  .table-wrap { flex: 1; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; min-height: 260px; }
+  /* ---------- พื้นที่ทำงาน ---------- */
+  .work { flex: 1; display: flex; gap: 12px; min-height: 0; }
+  .main { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+          background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .scan { display: flex; gap: 8px; }
+  .scan input { flex: 1; padding: 11px 14px; font-size: 1.02rem; }
+  .table-wrap { flex: 1; overflow: auto; border: 1px solid var(--line); border-radius: 10px; min-height: 240px; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left; font-size: 1rem; }
-  th { background: #F7FAFC; color: var(--muted); font-weight: 500; position: sticky; top: 0; z-index: 1; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; font-size: 0.95rem; }
+  th { background: var(--soft); color: var(--muted); font-weight: 500; position: sticky; top: 0; }
   .num { text-align: right; }
-  .empty { text-align: center; color: var(--muted); padding: 60px 10px; font-size: 1.05rem; }
-  .footer-line { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 1rem; color: var(--muted); }
-  .footer-line b { color: var(--navy); font-weight: 600; }
+  .empty { text-align: center; color: var(--muted); padding: 50px 10px; font-size: 0.95rem; }
+  .foot { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--muted); }
+  .foot b { color: var(--navy); font-weight: 500; }
 
-  /* ---------- คอลัมน์ขวา (ชำระเงิน) ---------- */
-  .right { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
-           display: flex; flex-direction: column; gap: 10px; }
-  .total-card { background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 55%, #5a0b0b 100%);
-                color: #fff; border-radius: 14px; padding: 16px 18px; position: relative; overflow: hidden; }
-  .total-card .top { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; opacity: .9; }
-  .ready { background: rgba(56,161,105,0.25); color: #9AE6B4; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
-  .total-card .big { font-size: 2.6rem; font-weight: 600; color: #F6E05E; line-height: 1.1; margin-top: 6px; }
-  .total-card .sub { font-size: 0.95rem; margin-top: 4px; opacity: .9; }
-  .total-card .sub b { color: #F6E05E; }
+  /* ---------- แผงชำระเงิน (ขวา) ---------- */
+  .pay { width: 340px; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0;
+         background: var(--white); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .pay-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 
-  .sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #F8FAFC; border: 1px solid var(--line);
-              border-radius: 12px; padding: 12px; }
-  .sum-grid .lbl { font-size: 0.85rem; color: var(--muted); }
-  .sum-grid .val { font-size: 1.3rem; font-weight: 600; color: var(--navy); }
-  .sum-grid input { padding: 8px 10px; font-size: 1.1rem; text-align: right; }
+  .total { position: sticky; top: 0; z-index: 2; background: var(--navy); color: #fff; padding: 14px 16px; }
+  .total .lbl { display: flex; justify-content: space-between; font-size: 0.8rem; opacity: .75; }
+  .total .ready { color: #9ae6b4; font-weight: 500; }
+  .total .big { font-size: 2.3rem; font-weight: 600; color: var(--gold); line-height: 1.15; margin-top: 4px; }
+  .total .sub { font-size: 0.85rem; opacity: .75; }
 
-  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  button { padding: 11px 8px; border: none; border-radius: 10px; cursor: pointer; font-size: 1rem;
-           color: var(--navy); background: #EDF2F7; font-weight: 500; transition: transform .08s; }
+  .sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--soft); }
+  .box .lbl { font-size: 0.78rem; color: var(--muted); }
+  .box .val { font-size: 1.1rem; font-weight: 600; color: var(--navy); }
+  .box input { border: none; background: transparent; padding: 0; font-size: 1.1rem; font-weight: 600; color: var(--navy); text-align: right; }
+  .box input:focus { box-shadow: none; background: transparent; }
+
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
+  button { font-family: 'Kanit', sans-serif; border: none; cursor: pointer; transition: background .15s, transform .08s; }
   button:active { transform: scale(0.98); }
   button:disabled { opacity: .5; cursor: not-allowed; }
-  button.active { background: var(--navy); color: #fff; box-shadow: 0 4px 10px rgba(26,54,93,0.25); }
-  button.brand { background: var(--brand); color: #fff; }
-  button.blue { background: var(--blue); color: #fff; }
-  button.danger { background: #FED7D7; color: var(--red); }
-  button.danger:hover { background: #FBB6B6; }
+  .seg button { padding: 8px 4px; border-radius: 7px; background: transparent; color: var(--muted); font-size: 0.9rem; }
+  .seg button.active { background: var(--white); color: var(--navy); box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-weight: 500; }
 
-  .cash-box { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; }
-  .cash-box .lbl { font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; }
-  .cash-box input { border: none; background: transparent; padding: 2px 0; font-size: 1.9rem; font-weight: 600; color: var(--navy); }
-  .cash-box input:focus { box-shadow: none; background: transparent; }
-  .change-box { border: 1.5px dashed #CBD5E0; border-radius: 12px; padding: 10px 12px; background: #FAFBFD; }
-  .change-box .lbl { font-size: 0.85rem; color: var(--muted); }
-  .change-box .val { font-size: 1.5rem; font-weight: 600; color: var(--green); }
+  .cash { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .cash .lbl { font-size: 0.78rem; color: var(--muted); }
+  .cash input { border: none; background: transparent; padding: 0; font-size: 1.7rem; font-weight: 600; color: var(--navy); }
+  .cash input:focus { box-shadow: none; background: transparent; }
 
-  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .quick button { padding: 10px 4px; background: #F1F5F9; }
-  .quick button.danger { grid-column: span 2; }
+  .change { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: #f0faf5; }
+  .change .lbl { font-size: 0.85rem; color: var(--muted); }
+  .change .val { font-size: 1.3rem; font-weight: 600; color: var(--green); }
 
-  .save { margin-top: auto; width: 100%; padding: 16px; font-size: 1.15rem; font-weight: 600;
-          background: linear-gradient(135deg, #2F855A, var(--green)); color: #fff; border-radius: 12px;
-          box-shadow: 0 8px 18px rgba(56,161,105,0.3); }
-  .msg { font-size: 0.95rem; color: var(--muted); min-height: 1.2em; text-align: center; }
+  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .quick button { padding: 8px 4px; background: var(--soft); color: var(--navy); border: 1px solid var(--line); border-radius: 8px; font-size: 0.9rem; }
+  .quick button.clear { grid-column: span 2; color: var(--red); background: #fdf1f0; border-color: #f5d4d0; }
+
+  .pay-foot { padding: 12px; border-top: 1px solid var(--line); background: var(--white); }
+  .save { width: 100%; padding: 13px; border-radius: 10px; background: var(--green); color: #fff; font-size: 1.02rem; font-weight: 500; }
+  .save:hover { background: #18855a; }
+  .msg { font-size: 0.85rem; color: var(--muted); min-height: 1.1em; margin-top: 6px; text-align: center; }
+
+  .btn-blue { padding: 8px 14px; background: var(--navy-2); color: #fff; border-radius: 8px; font-size: 0.92rem; }
+  .btn-brand { padding: 8px 12px; background: var(--brand); color: #fff; border-radius: 8px; font-size: 0.9rem; }
+  .btn-x { padding: 4px 10px; background: #fdf1f0; color: var(--red); border-radius: 6px; font-size: 0.82rem; }
 
   /* ---------- จอแคบ / iPad แนวตั้ง ---------- */
   @media (max-width: 1100px) {
-    .workspace { grid-template-columns: 1fr; }
-    .left { min-height: 380px; }
+    .work { flex-direction: column; }
+    .pay { width: 100%; }
+    .pay-scroll { max-height: none; }
   }
-  @media (max-width: 900px) {
+  @media (max-width: 800px) {
     .people { grid-template-columns: 1fr; }
-    .page { padding: 10px; }
   }
 </style>
 </head>
 <body>
 <div class="page">
 
-  <div class="header">
-    <div class="header-left">
-      <div class="logo-dot">🛒</div>
+  <div class="top">
+    <div class="title">
+      <div class="dot"></div>
       <div>
         <h1>โหมดเครื่องขายของตนเอง (Quick POS)</h1>
         <p>สหกรณ์โรงเรียนบ้านหาดส้มแป้น</p>
       </div>
     </div>
-    <div class="badge-test">⚠️ หน้าทดสอบ: บันทึกลง test_* เท่านั้น</div>
+    <div class="tag-test">หน้าทดสอบ · บันทึกลง test_* เท่านั้น</div>
   </div>
 
   <div class="people">
-    <div class="panel">
-      <div class="panel-title">👤 ผู้ขายสินค้า</div>
+    <div class="p">
+      <div class="p-label">ผู้ขายสินค้า</div>
       <input id="seller" placeholder="ชื่อผู้ขาย เช่น ครูสมชาย">
     </div>
 
-    <div class="panel">
-      <div class="panel-title brand">🏦 สมาชิกออมทรัพย์ <span class="tag">รหัส แล้วกด Enter</span></div>
+    <div class="p">
+      <div class="p-label">สมาชิกออมทรัพย์ · พิมพ์รหัสแล้วกด Enter</div>
       <input id="memberSearch" placeholder="รหัสสมาชิก หรือชื่อ">
       <div class="hint" id="memberInfo">ยังไม่ได้เลือกสมาชิก</div>
       <div class="savings" id="savingsBox" style="display:none;">
-        <div>ยอดออมสะสม: <span class="bal" id="savingBalance">0.00 ฿</span></div>
-        <div class="row-inline" style="margin-top:8px;">
+        <div>ยอดออมสะสม <span class="bal" id="savingBalance">0.00 ฿</span></div>
+        <div class="row">
           <input id="depositAmt" type="number" min="0" placeholder="จำนวนเงินฝาก">
-          <button class="brand" id="btnDeposit">ฝากเงิน</button>
+          <button class="btn-brand" id="btnDeposit">ฝากเงิน</button>
         </div>
         <div class="hint" id="depositMsg"></div>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-title brand">💳 สะสมแต้ม RFID (นักเรียน)</div>
+    <div class="p">
+      <div class="p-label">สะสมแต้ม RFID (นักเรียน)</div>
       <input id="rfidSearch" placeholder="แตะบัตร หรือพิมพ์รหัส แล้วกด Enter">
       <div class="hint" id="rfidInfo">รอการแตะบัตร</div>
     </div>
   </div>
 
-  <div class="workspace">
-
-    <div class="left">
+  <div class="work">
+    <div class="main">
       <div class="scan">
         <input id="barcode" placeholder="สแกนบาร์โค้ด หรือพิมพ์ราคาแล้วกด Enter">
-        <button class="blue" id="btnFocus">🔍 ค้นหาสินค้า</button>
+        <button class="btn-blue" id="btnFocus">ค้นหาสินค้า</button>
       </div>
-
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>รายการสินค้า</th>
-              <th class="num">ราคา</th>
-              <th class="num">จำนวน</th>
-              <th class="num">รวม</th>
-              <th style="width:70px;"></th>
-            </tr>
-          </thead>
+          <thead><tr><th>รายการสินค้า</th><th class="num">ราคา</th><th class="num">จำนวน</th><th class="num">รวม</th><th></th></tr></thead>
           <tbody id="cartBody"></tbody>
         </table>
       </div>
-
-      <div class="footer-line">
+      <div class="foot">
         <span id="saveMsg"></span>
-        <span>จำนวนสินค้าทั้งหมด: <b id="itemCount2">0 รายการ / 0 ชิ้น</b></span>
+        <span>จำนวนสินค้า <b id="itemCount2">0 รายการ / 0 ชิ้น</b></span>
       </div>
     </div>
 
-    <div class="right">
-      <div class="total-card">
-        <div class="top">
-          <span>ยอดชำระสุทธิ (TOTAL DUE)</span>
-          <span class="ready" id="readyBadge">READY</span>
-        </div>
+    <aside class="pay">
+      <div class="total">
+        <div class="lbl"><span>ยอดชำระสุทธิ (TOTAL DUE)</span><span class="ready" id="readyBadge">READY</span></div>
         <div class="big" id="grandTotal">0.00 ฿</div>
-        <div class="sub">ในบิลนี้: <b id="itemCount">0</b> ชิ้น</div>
+        <div class="sub">ในบิลนี้ <span id="itemCount">0</span> ชิ้น</div>
       </div>
 
-      <div class="sum-grid">
-        <div>
-          <div class="lbl">รวมเป็นเงิน</div>
-          <div class="val" id="subTotal">0.00 ฿</div>
+      <div class="pay-scroll">
+        <div class="sum">
+          <div class="box"><div class="lbl">รวมเป็นเงิน</div><div class="val" id="subTotal">0.00 ฿</div></div>
+          <div class="box"><div class="lbl">ส่วนลด (บาท)</div><input id="discount" type="number" min="0" value="0"></div>
         </div>
-        <div>
-          <div class="lbl">ส่วนลด (บาท)</div>
-          <input id="discount" type="number" min="0" value="0">
+
+        <div class="seg">
+          <button class="active" data-mode="cash">เงินสด</button>
+          <button data-mode="scan">สแกนจ่าย</button>
+          <button data-mode="credit">ค้างจ่าย</button>
+        </div>
+
+        <div class="cash">
+          <div class="lbl">เงินสดที่รับมา (บาท)</div>
+          <input id="cashReceived" type="number" min="0" value="0">
+        </div>
+
+        <div class="change">
+          <span class="lbl">เงินทอน</span>
+          <span class="val" id="changeAmt">0.00 ฿</span>
+        </div>
+
+        <div class="quick">
+          <button data-quick="0">พอดี</button>
+          <button data-quick="20">20</button>
+          <button data-quick="50">50</button>
+          <button data-quick="100">100</button>
+          <button data-quick="500">500</button>
+          <button data-quick="1000">1000</button>
+          <button class="clear" id="btnClearCash">ล้างเงินสด</button>
         </div>
       </div>
 
-      <div class="modes">
-        <button class="active" data-mode="cash">💵 เงินสด</button>
-        <button data-mode="scan">📱 สแกนจ่าย</button>
-        <button data-mode="credit">📖 ค้างจ่าย</button>
+      <div class="pay-foot">
+        <button class="save" id="btnSave">บันทึกการขาย (ทดสอบ) · F10</button>
+        <div class="msg" id="saveMsgBottom"></div>
       </div>
-
-      <div class="cash-box">
-        <div class="lbl"><span>เงินสดที่รับมา</span><span>บาท</span></div>
-        <input id="cashReceived" type="number" min="0" value="0">
-      </div>
-
-      <div class="change-box">
-        <div class="lbl">เงินทอน</div>
-        <div class="val" id="changeAmt">0.00 ฿</div>
-      </div>
-
-      <div class="quick">
-        <button data-quick="0">พอดี</button>
-        <button data-quick="20">20</button>
-        <button data-quick="50">50</button>
-        <button data-quick="100">100</button>
-        <button data-quick="500">500</button>
-        <button data-quick="1000">1000</button>
-        <button class="danger" id="btnClearCash">ล้างเงินสด</button>
-      </div>
-
-      <button class="save" id="btnSave">✅ บันทึกการขาย (ทดสอบ) — F10</button>
-    </div>
+    </aside>
   </div>
 </div>
 
@@ -266,6 +250,11 @@ const today = () => new Date().toLocaleDateString('en-CA');
 const subTotal = () => cart.reduce((s, it) => s + it.price * it.qty, 0);
 const grandTotal = () => Math.max(0, subTotal() - discount);
 
+function setMsg(text) {
+  $('saveMsg').innerText = text;
+  $('saveMsgBottom').innerText = text;
+}
+
 function render() {
   const body = $('cartBody');
   if (cart.length === 0) {
@@ -277,7 +266,7 @@ function render() {
         <td class="num">${fmt(it.price)}</td>
         <td class="num">${it.qty}</td>
         <td class="num">${fmt(it.price * it.qty)}</td>
-        <td><button class="danger" onclick="removeItem(${i})">ลบ</button></td>
+        <td><button class="btn-x" onclick="removeItem(${i})">ลบ</button></td>
       </tr>`).join('');
   }
   const count = cart.reduce((s, it) => s + it.qty, 0);
@@ -314,9 +303,9 @@ $('barcode').addEventListener('keypress', async (e) => {
   try {
     const doc = await db.collection('products').doc(code).get();
     if (doc.exists) addItem(code, Number(doc.data().price) || 0, doc.data().name || code);
-    else $('saveMsg').innerText = 'ไม่พบสินค้ารหัส ' + code;
+    else setMsg('ไม่พบสินค้ารหัส ' + code);
   } catch (err) {
-    $('saveMsg').innerText = 'ค้นหาสินค้าไม่ได้: ' + err.message;
+    setMsg('ค้นหาสินค้าไม่ได้: ' + err.message);
   }
 });
 $('btnFocus').addEventListener('click', () => $('barcode').focus());
@@ -421,7 +410,7 @@ document.querySelectorAll('[data-quick]').forEach(btn => {
 $('btnClearCash').addEventListener('click', () => { $('cashReceived').value = 0; updateChange(); });
 
 async function saveSale() {
-  if (cart.length === 0) { $('saveMsg').innerText = 'ยังไม่มีสินค้าในตะกร้า'; return; }
+  if (cart.length === 0) { setMsg('ยังไม่มีสินค้าในตะกร้า'); return; }
   $('btnSave').disabled = true;
   try {
     const received = parseFloat($('cashReceived').value) || 0;
@@ -439,12 +428,12 @@ async function saveSale() {
       seller: $('seller').value.trim(),
       created: firebase.firestore.FieldValue.serverTimestamp()
     });
-    $('saveMsg').innerText = 'บันทึกการขายเรียบร้อย (ทดสอบ)';
+    setMsg('บันทึกการขายเรียบร้อย (ทดสอบ)');
     cart = []; discount = 0; $('discount').value = 0;
     $('cashReceived').value = 0;
     render();
   } catch (e) {
-    $('saveMsg').innerText = 'บันทึกไม่สำเร็จ: ' + e.message;
+    setMsg('บันทึกไม่สำเร็จ: ' + e.message);
   }
   $('btnSave').disabled = false;
 }

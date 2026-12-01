@@ -24,10 +24,12 @@
   .topbar h1 { font-size: 1.1rem; font-weight: 600; }
   .topbar p { font-size: 0.85rem; opacity: .85; }
   .banner-test { background: #FEF3C7; color: #92400E; text-align: center; padding: 8px; font-size: 0.9rem; font-weight: 500; }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  .wrap { width: 100%; max-width: none; padding: 16px 24px; margin: 0 auto; }
   .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
   .row2 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
-  @media (max-width: 900px) { .row3, .row2 { grid-template-columns: 1fr; } }
+  @media (max-width: 1024px) and (orientation: portrait) {
+  .row3, .row2 { grid-template-columns: 1fr; }
+}
   .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
   .card h3 { font-size: 1rem; color: var(--brand); margin-bottom: 10px; font-weight: 600; }
   .card.navy h3 { color: var(--navy); }

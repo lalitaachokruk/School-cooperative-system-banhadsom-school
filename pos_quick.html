@@ -9,107 +9,109 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
   :root {
-    --brand: #7f0101; --brand-2: #a52a2a;
-    --navy: #14213d; --navy-2: #1f3a63;
-    --ink: #1c2230; --muted: #7c8698; --line: #e8ebf1;
-    --bg: #f6f7fa; --white: #ffffff; --soft: #fafbfc;
-    --green: #1f9d63; --gold: #f2c94c; --red: #d3453b;
+    --navy: #1A365D; --blue: #3182CE; --sky: #63B3ED; --sky-soft: #EBF4FF;
+    --ink: #1A202C; --muted: #718096; --line: #E2E8F0;
+    --bg: #F0F6FC; --white: #FFFFFF; --soft: #F7FAFC;
+    --green: #38A169; --red: #E53E3E;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
   html, body { height: 100%; }
   body { background: var(--bg); color: var(--ink); font-size: 15px; }
 
-  .page { min-height: 100vh; display: flex; flex-direction: column; gap: 12px; padding: 14px 18px; }
+  /* โครงหลัก: ความสูงเท่าจอ ส่วนที่ต้องเลื่อนอยู่ข้างในเท่านั้น */
+  .page { height: 100vh; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; overflow: hidden; }
 
-  /* ---------- หัว ---------- */
-  .top { display: flex; justify-content: space-between; align-items: center; background: var(--white);
-         border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; }
-  .top .title { display: flex; align-items: center; gap: 10px; }
-  .top .dot { width: 8px; height: 26px; border-radius: 4px; background: var(--brand); }
-  .top h1 { font-size: 1.05rem; font-weight: 500; color: var(--ink); }
+  .top { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+         background: var(--white); border-radius: 12px; padding: 10px 18px; box-shadow: 0 1px 3px rgba(26,54,93,0.06); }
+  .top .title { display: flex; align-items: center; gap: 12px; }
+  .top .dot { width: 6px; height: 30px; border-radius: 3px; background: linear-gradient(var(--sky), var(--blue)); }
+  .top h1 { font-size: 1.05rem; font-weight: 500; color: var(--navy); }
   .top p { font-size: 0.82rem; color: var(--muted); }
-  .tag-test { font-size: 0.8rem; color: #8a5a00; background: #fff6df; border: 1px solid #f3e1a8;
-              padding: 4px 10px; border-radius: 999px; }
+  .tag-test { font-size: 0.8rem; color: var(--blue); background: var(--sky-soft); padding: 5px 12px; border-radius: 999px; }
 
-  /* ---------- ข้อมูลลูกค้า ---------- */
-  .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .p { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
-  .p-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; letter-spacing: .2px; }
+  .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex-shrink: 0; }
+  .p { background: var(--white); border-radius: 12px; padding: 10px 14px; box-shadow: 0 1px 3px rgba(26,54,93,0.06); }
+  .p-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
   input { width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
           font-size: 0.98rem; background: var(--soft); outline: none; color: var(--ink); }
-  input:focus { border-color: var(--navy-2); background: #fff; }
+  input:focus { border-color: var(--blue); background: #fff; }
   .hint { font-size: 0.82rem; color: var(--muted); margin-top: 5px; min-height: 1em; }
-  .savings { margin-top: 8px; padding: 8px 10px; background: #fdf6f6; border-radius: 8px; border: 1px solid #f2e1e1; }
-  .savings .bal { font-weight: 600; color: var(--brand); }
+  .savings { margin-top: 8px; padding: 8px 10px; background: var(--sky-soft); border-radius: 8px; }
+  .savings .bal { font-weight: 600; color: var(--navy); }
   .row { display: flex; gap: 6px; margin-top: 6px; }
 
-  /* ---------- พื้นที่ทำงาน ---------- */
+  /* พื้นที่ทำงาน: ยืดเต็มความสูงที่เหลือ */
   .work { flex: 1; display: flex; gap: 12px; min-height: 0; }
-  .main { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0;
-          background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-  .scan { display: flex; gap: 8px; }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; min-height: 0;
+          background: var(--white); border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(26,54,93,0.06); }
+  .scan { display: flex; gap: 8px; flex-shrink: 0; }
   .scan input { flex: 1; padding: 11px 14px; font-size: 1.02rem; }
-  .table-wrap { flex: 1; overflow: auto; border: 1px solid var(--line); border-radius: 10px; min-height: 240px; }
+  .table-wrap { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
   table { width: 100%; border-collapse: collapse; }
   th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; font-size: 0.95rem; }
-  th { background: var(--soft); color: var(--muted); font-weight: 500; position: sticky; top: 0; }
+  th { background: var(--sky-soft); color: var(--navy); font-weight: 500; position: sticky; top: 0; }
   .num { text-align: right; }
-  .empty { text-align: center; color: var(--muted); padding: 50px 10px; font-size: 0.95rem; }
-  .foot { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--muted); }
+  .empty { text-align: center; color: var(--muted); padding: 50px 10px; }
+  .foot { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--muted); flex-shrink: 0; }
   .foot b { color: var(--navy); font-weight: 500; }
 
-  /* ---------- แผงชำระเงิน (ขวา) ---------- */
-  .pay { width: 340px; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0;
-         background: var(--white); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  .pay-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  /* คอลัมน์ชำระเงิน: ความสูงเต็ม ส่วนกลางเลื่อนได้ */
+  .pay { width: 340px; flex-shrink: 0; min-height: 0; display: flex; flex-direction: column;
+         background: var(--white); border-radius: 12px; box-shadow: 0 1px 3px rgba(26,54,93,0.06); }
+  .total { flex-shrink: 0; border-radius: 12px 12px 0 0;
+           background: linear-gradient(140deg, var(--blue) 0%, var(--sky) 100%); color: #fff; padding: 14px 16px; }
+  .total .lbl { display: flex; justify-content: space-between; font-size: 0.8rem; opacity: .9; }
+  .total .ready { background: rgba(255,255,255,0.22); padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; }
+  .total .big { font-size: 2.3rem; font-weight: 600; line-height: 1.15; margin-top: 4px; }
+  .total .sub { font-size: 0.85rem; opacity: .9; }
 
-  .total { position: sticky; top: 0; z-index: 2; background: var(--navy); color: #fff; padding: 14px 16px; }
-  .total .lbl { display: flex; justify-content: space-between; font-size: 0.8rem; opacity: .75; }
-  .total .ready { color: #9ae6b4; font-weight: 500; }
-  .total .big { font-size: 2.3rem; font-weight: 600; color: var(--gold); line-height: 1.15; margin-top: 4px; }
-  .total .sub { font-size: 0.85rem; opacity: .75; }
+  .pay-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 
   .sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .box { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--soft); }
   .box .lbl { font-size: 0.78rem; color: var(--muted); }
   .box .val { font-size: 1.1rem; font-weight: 600; color: var(--navy); }
   .box input { border: none; background: transparent; padding: 0; font-size: 1.1rem; font-weight: 600; color: var(--navy); text-align: right; }
-  .box input:focus { box-shadow: none; background: transparent; }
+  .box input:focus { background: transparent; }
 
-  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
-  button { font-family: 'Kanit', sans-serif; border: none; cursor: pointer; transition: background .15s, transform .08s; }
-  button:active { transform: scale(0.98); }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--soft); border-radius: 10px; padding: 4px; }
+  button { font-family: 'Kanit', sans-serif; border: none; cursor: pointer; transition: background .15s; }
   button:disabled { opacity: .5; cursor: not-allowed; }
   .seg button { padding: 8px 4px; border-radius: 7px; background: transparent; color: var(--muted); font-size: 0.9rem; }
-  .seg button.active { background: var(--white); color: var(--navy); box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-weight: 500; }
+  .seg button.active { background: var(--white); color: var(--blue); font-weight: 500; box-shadow: 0 1px 2px rgba(26,54,93,0.1); }
 
   .cash { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
   .cash .lbl { font-size: 0.78rem; color: var(--muted); }
   .cash input { border: none; background: transparent; padding: 0; font-size: 1.7rem; font-weight: 600; color: var(--navy); }
-  .cash input:focus { box-shadow: none; background: transparent; }
+  .cash input:focus { background: transparent; }
 
-  .change { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: #f0faf5; }
+  .change { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--sky-soft); }
   .change .lbl { font-size: 0.85rem; color: var(--muted); }
-  .change .val { font-size: 1.3rem; font-weight: 600; color: var(--green); }
+  .change .val { font-size: 1.3rem; font-weight: 600; color: var(--blue); }
 
   .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .quick button { padding: 8px 4px; background: var(--soft); color: var(--navy); border: 1px solid var(--line); border-radius: 8px; font-size: 0.9rem; }
-  .quick button.clear { grid-column: span 2; color: var(--red); background: #fdf1f0; border-color: #f5d4d0; }
+  .quick button { padding: 8px 4px; background: var(--soft); color: var(--navy); border-radius: 8px; font-size: 0.9rem; }
+  .quick button:hover { background: var(--sky-soft); }
+  .quick button.clear { grid-column: span 2; color: var(--red); background: #FFF5F5; }
 
-  .pay-foot { padding: 12px; border-top: 1px solid var(--line); background: var(--white); }
-  .save { width: 100%; padding: 13px; border-radius: 10px; background: var(--green); color: #fff; font-size: 1.02rem; font-weight: 500; }
-  .save:hover { background: #18855a; }
+  .pay-foot { flex-shrink: 0; padding: 12px; border-top: 1px solid var(--line); }
+  .save { width: 100%; padding: 13px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 1.02rem; font-weight: 500; }
+  .save:hover { background: var(--blue); }
   .msg { font-size: 0.85rem; color: var(--muted); min-height: 1.1em; margin-top: 6px; text-align: center; }
 
-  .btn-blue { padding: 8px 14px; background: var(--navy-2); color: #fff; border-radius: 8px; font-size: 0.92rem; }
-  .btn-brand { padding: 8px 12px; background: var(--brand); color: #fff; border-radius: 8px; font-size: 0.9rem; }
-  .btn-x { padding: 4px 10px; background: #fdf1f0; color: var(--red); border-radius: 6px; font-size: 0.82rem; }
+  .btn-blue { padding: 8px 14px; background: var(--blue); color: #fff; border-radius: 8px; font-size: 0.92rem; }
+  .btn-navy { padding: 8px 12px; background: var(--navy); color: #fff; border-radius: 8px; font-size: 0.9rem; }
+  .btn-x { padding: 4px 10px; background: #FFF5F5; color: var(--red); border-radius: 6px; font-size: 0.82rem; }
 
-  /* ---------- จอแคบ / iPad แนวตั้ง ---------- */
+  /* จอแคบ / iPad แนวตั้ง: ให้เลื่อนทั้งหน้าได้ */
   @media (max-width: 1100px) {
+    body { overflow: auto; }
+    .page { height: auto; min-height: 100vh; overflow: visible; }
     .work { flex-direction: column; }
+    .main { min-height: 360px; }
     .pay { width: 100%; }
-    .pay-scroll { max-height: none; }
+    .pay-scroll { overflow: visible; }
   }
   @media (max-width: 800px) {
     .people { grid-template-columns: 1fr; }
@@ -144,7 +146,7 @@
         <div>ยอดออมสะสม <span class="bal" id="savingBalance">0.00 ฿</span></div>
         <div class="row">
           <input id="depositAmt" type="number" min="0" placeholder="จำนวนเงินฝาก">
-          <button class="btn-brand" id="btnDeposit">ฝากเงิน</button>
+          <button class="btn-navy" id="btnDeposit">ฝากเงิน</button>
         </div>
         <div class="hint" id="depositMsg"></div>
       </div>

@@ -3,131 +3,316 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ศูนย์ควบคุม (ทดสอบ) - สหกรณ์โรงเรียนบ้านหาดส้มแป้น</title>
+<title>Quick POS (ทดสอบ) - สหกรณ์โรงเรียนบ้านหาดส้มแป้น</title>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
   :root {
-    --navy: #1A365D; --blue: #3182CE; --sky-soft: #EBF4FF;
+    --navy: #1A365D; --blue: #3182CE; --sky: #63B3ED; --sky-soft: #EBF4FF;
     --brand: #7F0101; --brand-soft: #FDF2F2;
     --ink: #1A202C; --muted: #718096; --line: #E2E8F0;
-    --bg: #F0F6FC; --white: #FFFFFF; --soft: #F7FAFC;
+    --bg: #F0F6FC; --white: #FFFFFF; --soft: #F7FAFC; --green: #38A169;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
-  body { background: var(--bg); color: var(--ink); font-size: 15px; min-height: 100vh; }
-  button { font-family: 'Kanit', sans-serif; border: none; cursor: pointer; }
-  input { font-family: 'Kanit', sans-serif; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-size: 15px; }
+  button { font-family: 'Kanit', sans-serif; border: none; cursor: pointer; transition: background .15s; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  input, select { font-family: 'Kanit', sans-serif; }
 
-  .top { background: var(--white); border-left: 3px solid var(--brand); padding: 14px 22px;
-         display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-  .top h1 { font-size: 1.1rem; font-weight: 500; color: var(--navy); }
+  .page { height: 100vh; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; overflow: hidden; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+         background: var(--white); border-radius: 12px; padding: 10px 18px; box-shadow: 0 1px 3px rgba(26,54,93,0.06);
+         border-left: 3px solid var(--brand); }
+  .top h1 { font-size: 1.05rem; font-weight: 500; color: var(--navy); }
   .top p { font-size: 0.82rem; color: var(--muted); }
+  .top .right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .tag-test { font-size: 0.8rem; color: var(--blue); background: var(--sky-soft); padding: 5px 12px; border-radius: 999px; }
   .btn-ghost { background: var(--white); color: var(--navy); padding: 7px 12px; border-radius: 8px; font-size: 0.88rem; border: 1px solid var(--line); }
+  .btn-ghost:hover { background: var(--sky-soft); }
 
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
-  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-  .tabs button { background: var(--white); color: var(--muted); padding: 9px 16px; border-radius: 10px; font-size: 0.95rem; border: 1px solid var(--line); }
-  .tabs button.active { color: var(--navy); border-top: 2px solid var(--brand); font-weight: 500; }
+  .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex-shrink: 0; }
+  .p { background: var(--white); border-radius: 12px; padding: 10px 14px; box-shadow: 0 1px 3px rgba(26,54,93,0.06);
+       border-top: 2px solid var(--brand); }
+  .p-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+  input { width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+          font-size: 0.98rem; background: var(--soft); outline: none; color: var(--ink); }
+  input:focus { border-color: var(--blue); background: #fff; }
+  .hint { font-size: 0.82rem; color: var(--muted); margin-top: 5px; min-height: 1em; }
+  .savings { margin-top: 8px; padding: 8px 10px; background: var(--sky-soft); border-radius: 8px; }
+  .savings .bal { font-weight: 600; color: var(--navy); }
+  .savings .owe { color: var(--brand); font-weight: 500; font-size: 0.85rem; margin-top: 4px; }
+  .row { display: flex; gap: 6px; margin-top: 6px; }
+  .btn-navy { padding: 8px 12px; background: var(--navy); color: #fff; border-radius: 8px; font-size: 0.9rem; }
+  .btn-blue { padding: 9px 14px; background: var(--blue); color: #fff; border-radius: 8px; font-size: 0.92rem; }
 
-  .card { background: var(--white); border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(26,54,93,0.06); margin-bottom: 12px; }
-  .card h2 { font-size: 1.02rem; color: var(--navy); font-weight: 600; margin-bottom: 10px; }
-  .muted { color: var(--muted); font-size: 0.88rem; }
+  .work { flex: 1; display: flex; gap: 12px; min-height: 0; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; min-height: 0;
+          background: var(--white); border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(26,54,93,0.06); }
+  .scan { display: flex; gap: 8px; flex-shrink: 0; }
+  .scan input { flex: 1; padding: 11px 14px; font-size: 1.02rem; }
+  .name-search { flex-shrink: 0; position: relative; }
+  .name-results { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid var(--line);
+                  border-radius: 8px; z-index: 5; max-height: 200px; overflow-y: auto; box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .name-results div { padding: 8px 12px; cursor: pointer; font-size: 0.92rem; border-bottom: 1px solid var(--line); }
+  .name-results div:hover { background: var(--sky-soft); }
+  .table-wrap { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; font-size: 0.95rem; }
+  th { background: var(--soft); color: var(--muted); font-weight: 500; position: sticky; top: 0; }
+  .num { text-align: right; }
+  .empty { text-align: center; color: var(--muted); padding: 50px 10px; }
+  .foot { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--muted); flex-shrink: 0; }
+  .foot b { color: var(--navy); font-weight: 500; }
+  .btn-x { padding: 4px 10px; background: var(--brand-soft); color: var(--brand); border-radius: 6px; font-size: 0.82rem; }
 
-  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .stat { background: var(--sky-soft); border-radius: 10px; padding: 12px 14px; }
+  .pay { width: 340px; flex-shrink: 0; min-height: 0; display: flex; flex-direction: column;
+         background: var(--white); border-radius: 12px; box-shadow: 0 1px 3px rgba(26,54,93,0.06); }
+  .total { flex-shrink: 0; border-radius: 12px 12px 0 0;
+           background: linear-gradient(140deg, var(--blue) 0%, var(--sky) 100%); color: #fff; padding: 14px 16px; }
+  .total .lbl { display: flex; justify-content: space-between; font-size: 0.8rem; }
+  .total .ready { background: rgba(255,255,255,0.22); padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; }
+  .total .big { font-size: 2.3rem; font-weight: 600; line-height: 1.15; margin-top: 4px; }
+  .total .sub { font-size: 0.85rem; }
+
+  .pay-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--soft); }
+  .box .lbl { font-size: 0.78rem; color: var(--muted); }
+  .box .val { font-size: 1.1rem; font-weight: 600; color: var(--navy); }
+  .box input { border: none; background: transparent; padding: 0; font-size: 1.1rem; font-weight: 600; color: var(--navy); text-align: right; }
+  .box input:focus { background: transparent; }
+
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--soft); border-radius: 10px; padding: 4px; }
+  .seg button { padding: 8px 4px; border-radius: 7px; background: transparent; color: var(--muted); font-size: 0.9rem; }
+  .seg button.active { background: var(--white); color: var(--blue); font-weight: 500; box-shadow: 0 1px 2px rgba(26,54,93,0.1); }
+  .seg button.active.credit { color: var(--brand); }
+
+  .cash { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .cash .lbl { font-size: 0.78rem; color: var(--muted); }
+  .cash input { border: none; background: transparent; padding: 0; font-size: 1.7rem; font-weight: 600; color: var(--navy); }
+  .cash input:focus { background: transparent; }
+
+  .change { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--sky-soft); }
+  .change .lbl { font-size: 0.85rem; color: var(--muted); }
+  .change .val { font-size: 1.3rem; font-weight: 600; color: var(--blue); }
+
+  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .quick button { padding: 8px 4px; background: var(--soft); color: var(--navy); border-radius: 8px; font-size: 0.9rem; }
+  .quick button:hover { background: var(--sky-soft); }
+  .quick button.clear { grid-column: span 2; color: var(--brand); background: var(--brand-soft); }
+
+  .pay-foot { flex-shrink: 0; padding: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .save { width: 100%; padding: 13px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 1.02rem; font-weight: 500; }
+  .save:hover { background: var(--blue); }
+  .sub-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .sub-actions button { padding: 8px; border-radius: 8px; background: var(--soft); color: var(--navy); font-size: 0.88rem; }
+  .sub-actions button.danger { color: var(--brand); background: var(--brand-soft); }
+  .msg { font-size: 0.85rem; color: var(--muted); min-height: 1.1em; text-align: center; }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(26,54,93,0.35); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+  .modal-bg.show { display: flex; }
+  .modal { background: var(--white); border-radius: 14px; width: min(640px, 100%); max-height: 86vh; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.15); border-top: 3px solid var(--brand); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .modal-head h2 { font-size: 1.05rem; color: var(--navy); font-weight: 600; }
+  .modal-body { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .modal-foot { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; gap: 8px; justify-content: flex-end; }
+  .modal input { background: var(--soft); }
+  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat { background: var(--sky-soft); border-radius: 10px; padding: 10px 12px; }
   .stat .k { font-size: 0.82rem; color: var(--muted); }
-  .stat .v { font-size: 1.35rem; font-weight: 600; color: var(--navy); }
+  .stat .v { font-size: 1.25rem; font-weight: 600; color: var(--navy); }
   .stat.red { background: var(--brand-soft); }
   .stat.red .v { color: var(--brand); }
+  .list-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.92rem; gap: 8px; }
+  .list-row .meta { color: var(--muted); font-size: 0.82rem; }
+  .list-row.cancelled { opacity: .55; }
+  .tag-status { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--sky-soft); color: var(--navy); }
+  .tag-status.credit { background: var(--brand-soft); color: var(--brand); }
+  .tag-status.cancelled { background: var(--soft); color: var(--muted); }
+  .owe-line { font-size: 0.9rem; color: var(--brand); }
+  .btn-cancel-confirm { padding: 9px 14px; background: var(--brand); color: #fff; border-radius: 8px; }
 
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px;
-         border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; font-size: 0.93rem; flex-wrap: wrap; }
-  .row .meta { color: var(--muted); font-size: 0.82rem; }
-  .row.cancelled { opacity: .5; }
-  .tag { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--sky-soft); color: var(--navy); }
-  .tag.credit { background: var(--brand-soft); color: var(--brand); }
-  .tag.cancelled { background: var(--soft); color: var(--muted); }
-  .btn-cancel { padding: 6px 12px; background: var(--brand-soft); color: var(--brand); border-radius: 8px; font-size: 0.85rem; }
-  .btn-primary { padding: 9px 16px; background: var(--navy); color: #fff; border-radius: 8px; font-size: 0.93rem; }
-  .btn-danger { padding: 9px 16px; background: var(--brand); color: #fff; border-radius: 8px; font-size: 0.93rem; }
-  input.field { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.95rem; background: var(--soft); margin-bottom: 8px; }
-  .login { max-width: 360px; margin: 60px auto; }
-  .hide { display: none !important; }
-  .err { color: var(--brand); font-size: 0.88rem; min-height: 1.2em; }
-  .section-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-  @media (max-width: 700px) { .stat-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 1100px) {
+    body { overflow: auto; }
+    .page { height: auto; min-height: 100vh; overflow: visible; }
+    .work { flex-direction: column; }
+    .main { min-height: 360px; }
+    .pay { width: 100%; }
+    .pay-scroll { overflow: visible; }
+  }
+  @media (max-width: 800px) { .people { grid-template-columns: 1fr; } }
+  @media print {
+    body * { visibility: hidden; }
+    #receiptArea, #receiptArea * { visibility: visible; }
+    #receiptArea { position: absolute; left: 0; top: 0; width: 80mm; font-size: 12px; }
+  }
+  #receiptArea { display: none; }
 </style>
 </head>
 <body>
+<div class="page">
 
-<div class="top">
-  <div>
-    <h1>ศูนย์ควบคุม · ปิดยอดและจัดการบิล</h1>
-    <p>สหกรณ์โรงเรียนบ้านหาดส้มแป้น</p>
-  </div>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    <span class="tag-test">หน้าทดสอบ · test_* เท่านั้น</span>
-    <button class="btn-ghost" id="btnLogout" onclick="logout()" style="display:none;">ออกจากระบบ</button>
-  </div>
-</div>
-
-<div class="wrap">
-
-  <!-- ส่วนล็อกอินแอดมิน -->
-  <div id="loginBox" class="card login">
-    <h2>เข้าสู่ระบบแอดมิน</h2>
-    <p class="muted" style="margin-bottom:10px;">ใช้บัญชี admin@banhadsompan.ac.th</p>
-    <input class="field" id="adminPwd" type="password" placeholder="รหัสผ่าน">
-    <button class="btn-primary" style="width:100%;" onclick="login()">เข้าสู่ระบบ</button>
-    <div class="err" id="loginErr"></div>
+  <div class="top">
+    <div>
+      <h1>โหมดเครื่องขายของตนเอง (Quick POS)</h1>
+      <p>สหกรณ์โรงเรียนบ้านหาดส้มแป้น</p>
+    </div>
+    <div class="right">
+      <span class="tag-test">หน้าทดสอบ · test_* เท่านั้น</span>
+      <button class="btn-ghost" onclick="openDailyClose()">ปิดยอดประจำวัน</button>
+      <button class="btn-ghost" onclick="openHistory()">ประวัติบิล</button>
+    </div>
   </div>
 
-  <!-- ส่วนหลังบ้าน -->
-  <div id="appBox" class="hide">
-    <div class="tabs">
-      <button class="active" data-tab="daily" onclick="showTab('daily')">ปิดยอดประจำวัน</button>
-      <button data-tab="history" onclick="showTab('history')">ประวัติบิล และยกเลิก</button>
-      <button data-tab="debts" onclick="showTab('debts')">ยอดค้างจ่ายของสมาชิก</button>
+  <div class="people">
+    <div class="p">
+      <div class="p-label">ผู้ขายสินค้า</div>
+      <input id="seller" placeholder="ชื่อผู้ขาย เช่น ครูสมชาย">
     </div>
 
-    <!-- แท็บ ปิดยอด -->
-    <div id="tab-daily" class="tab">
-      <div class="card">
-        <div class="section-bar">
-          <h2>ปิดยอดประจำวัน</h2>
-          <input class="field" type="date" id="dailyDate" style="width:auto;margin:0;" onchange="loadDaily()">
+    <div class="p">
+      <div class="p-label">สมาชิกออมทรัพย์ · พิมพ์รหัสแล้วกด Enter</div>
+      <input id="memberSearch" placeholder="รหัสสมาชิก หรือชื่อ">
+      <div class="hint" id="memberInfo">ยังไม่ได้เลือกสมาชิก</div>
+      <div class="savings" id="savingsBox" style="display:none;">
+        <div>ยอดออมสะสม <span class="bal" id="savingBalance">0.00 ฿</span></div>
+        <div class="owe" id="oweLine" style="display:none;"></div>
+        <div class="row">
+          <input id="depositAmt" type="number" min="0" placeholder="จำนวนเงินฝาก">
+          <button class="btn-navy" id="btnDeposit">ฝากเงิน</button>
         </div>
-        <div class="stat-grid" id="dailyGrid"><div class="muted">กำลังโหลด...</div></div>
-        <p class="muted" style="margin-top:10px;">เงินสดที่ควรมีในลิ้นชัก = เงินสดรับ (ไม่รวมบิลที่ยกเลิก) ข้อมูลทดสอบเท่านั้น</p>
+        <div class="hint" id="depositMsg"></div>
       </div>
     </div>
 
-    <!-- แท็บ ประวัติและยกเลิก -->
-    <div id="tab-history" class="tab hide">
-      <div class="card">
-        <h2>ประวัติบิลล่าสุด 30 รายการ</h2>
-        <div id="historyList"><div class="muted">กำลังโหลด...</div></div>
+    <div class="p">
+      <div class="p-label">สะสมแต้ม RFID (นักเรียน)</div>
+      <input id="rfidSearch" placeholder="แตะบัตร หรือพิมพ์รหัส แล้วกด Enter">
+      <div class="hint" id="rfidInfo">รอการแตะบัตร</div>
+    </div>
+  </div>
+
+  <div class="work">
+    <div class="main">
+      <div class="scan">
+        <input id="barcode" placeholder="สแกนบาร์โค้ด หรือพิมพ์ราคาแล้วกด Enter">
+        <button class="btn-blue" id="btnFocus">ค้นหาสินค้า</button>
+      </div>
+      <div class="name-search">
+        <input id="nameSearch" placeholder="ค้นหาสินค้าจากชื่อ (ต้องมีข้อมูลสินค้าในระบบ)">
+        <div class="name-results" id="nameResults" style="display:none;"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>รายการสินค้า</th><th class="num">ราคา</th><th class="num">จำนวน</th><th class="num">รวม</th><th></th></tr></thead>
+          <tbody id="cartBody"></tbody>
+        </table>
+      </div>
+      <div class="foot">
+        <span id="saveMsg"></span>
+        <span>จำนวนสินค้า <b id="itemCount2">0 รายการ / 0 ชิ้น</b></span>
       </div>
     </div>
 
-    <!-- แท็บ ยอดค้าง -->
-    <div id="tab-debts" class="tab hide">
-      <div class="card">
-        <h2>ยอดค้างจ่ายของสมาชิก (สถานะค้างจ่าย ยังไม่ยกเลิก)</h2>
-        <div id="debtList"><div class="muted">กำลังโหลด...</div></div>
+    <aside class="pay">
+      <div class="total">
+        <div class="lbl"><span>ยอดชำระสุทธิ (TOTAL DUE)</span><span class="ready" id="readyBadge">READY</span></div>
+        <div class="big" id="grandTotal">0.00 ฿</div>
+        <div class="sub">ในบิลนี้ <span id="itemCount">0</span> ชิ้น</div>
       </div>
+
+      <div class="pay-scroll">
+        <div class="sum">
+          <div class="box"><div class="lbl">รวมเป็นเงิน</div><div class="val" id="subTotal">0.00 ฿</div></div>
+          <div class="box"><div class="lbl">ส่วนลด (บาท)</div><input id="discount" type="number" min="0" value="0"></div>
+        </div>
+
+        <div class="seg">
+          <button class="active" data-mode="cash">เงินสด</button>
+          <button data-mode="scan">สแกนจ่าย</button>
+          <button data-mode="credit" class="credit">ค้างจ่าย</button>
+        </div>
+
+        <div class="cash">
+          <div class="lbl">เงินสดที่รับมา (บาท)</div>
+          <input id="cashReceived" type="number" min="0" value="0">
+        </div>
+
+        <div class="change">
+          <span class="lbl">เงินทอน</span>
+          <span class="val" id="changeAmt">0.00 ฿</span>
+        </div>
+
+        <div class="quick">
+          <button data-quick="0">พอดี</button>
+          <button data-quick="20">20</button>
+          <button data-quick="50">50</button>
+          <button data-quick="100">100</button>
+          <button data-quick="500">500</button>
+          <button data-quick="1000">1000</button>
+          <button class="clear" id="btnClearCash">ล้างเงินสด</button>
+        </div>
+      </div>
+
+      <div class="pay-foot">
+        <button class="save" id="btnSave">บันทึกการขาย (ทดสอบ) · F10</button>
+        <div class="sub-actions">
+          <button onclick="printReceipt()">พิมพ์ใบเสร็จ</button>
+          <button class="danger" onclick="openCancelLast()">ยกเลิกบิลล่าสุด</button>
+        </div>
+        <div class="msg" id="saveMsgBottom"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalHistory">
+  <div class="modal">
+    <div class="modal-head"><h2>ประวัติบิลล่าสุด 10 รายการ</h2><button class="btn-ghost" onclick="closeModal('modalHistory')">ปิด</button></div>
+    <div class="modal-body" id="historyBody"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalDaily">
+  <div class="modal">
+    <div class="modal-head"><h2>ปิดยอดประจำวัน</h2><button class="btn-ghost" onclick="closeModal('modalDaily')">ปิด</button></div>
+    <div class="modal-body">
+      <div class="owe-line">วันที่ <b id="dailyDate"></b> (ข้อมูลทดสอบ)</div>
+      <div class="stat-grid" id="dailyGrid"></div>
+      <div class="msg" style="text-align:left;">เงินสดที่ควรมีในลิ้นชัก = เงินสดรับ (ไม่รวมบิลที่ยกเลิก)</div>
+    </div>
+    <div class="modal-foot"><button class="btn-ghost" onclick="window.print()">พิมพ์สรุป</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalCancel">
+  <div class="modal">
+    <div class="modal-head"><h2>ยกเลิกบิลล่าสุด</h2><button class="btn-ghost" onclick="closeModal('modalCancel')">ปิด</button></div>
+    <div class="modal-body">
+      <div id="cancelInfo"></div>
+      <label class="p-label">ชื่อผู้ทำรายการ (จำเป็น)</label>
+      <input id="cancelBy" placeholder="พิมพ์ชื่อผู้ยกเลิก">
+      <label class="p-label">เหตุผล (จำเป็น)</label>
+      <input id="cancelReason" placeholder="เช่น ลูกค้าเปลี่ยนใจ / สแกนผิด">
+      <div class="msg" id="cancelMsg"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModal('modalCancel')">ยกเลิก</button>
+      <button class="btn-cancel-confirm" onclick="confirmCancelLast()">ยืนยันการยกเลิกบิล</button>
     </div>
   </div>
 </div>
+
+<div id="receiptArea"></div>
 
 <script>
 const IS_TEST_MODE = true;
-const COL_SALES = IS_TEST_MODE ? 'test_quick_sales' : 'quick_sales';
-const COL_AUDIT = IS_TEST_MODE ? 'test_audit_logs'  : 'audit_logs';
-const ADMIN_EMAIL = 'admin@banhadsompan.ac.th';
+const COL_SALES   = IS_TEST_MODE ? 'test_quick_sales' : 'quick_sales';
+const COL_SAVINGS = IS_TEST_MODE ? 'test_savings'     : 'savings';
+const COL_AUDIT   = IS_TEST_MODE ? 'test_audit_logs'  : 'audit_logs';
 
 const firebaseConfig = {
   apiKey: "AIzaSyAYaXrrNOCRbC7uDVc4tXHMDQcSiwswxoo",
@@ -139,54 +324,247 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
-const auth = firebase.auth();
+
+let cart = [];
+let discount = 0;
+let mode = 'cash';
+let member = null;
+let lastSale = null;
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toFixed(2);
+const today = () => new Date().toLocaleDateString('en-CA');
+const subTotal = () => cart.reduce((s, it) => s + it.price * it.qty, 0);
+const grandTotal = () => Math.max(0, subTotal() - discount);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const todayStr = () => new Date().toLocaleDateString('en-CA');
 
-// ---------- ล็อกอิน ----------
-async function login() {
-  $('loginErr').innerText = '';
-  const pwd = $('adminPwd').value;
-  if (!pwd) { $('loginErr').innerText = 'กรุณาใส่รหัสผ่าน'; return; }
-  try {
-    await auth.signInWithEmailAndPassword(ADMIN_EMAIL, pwd);
-  } catch (e) {
-    $('loginErr').innerText = 'รหัสผ่านไม่ถูกต้อง';
-    $('adminPwd').value = '';
+function setMsg(text) { $('saveMsg').innerText = text; $('saveMsgBottom').innerText = text; }
+function openModal(id) { $(id).classList.add('show'); }
+function closeModal(id) { $(id).classList.remove('show'); }
+
+function render() {
+  const body = $('cartBody');
+  if (cart.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">ไม่มีสินค้าในตะกร้า<br>เริ่มต้นโดยการสแกนบาร์โค้ด</td></tr>';
+  } else {
+    body.innerHTML = cart.map((it, i) => `
+      <tr>
+        <td>${esc(it.name)}</td>
+        <td class="num">${fmt(it.price)}</td>
+        <td class="num">${it.qty}</td>
+        <td class="num">${fmt(it.price * it.qty)}</td>
+        <td><button class="btn-x" onclick="removeItem(${i})">ลบ</button></td>
+      </tr>`).join('');
   }
+  const count = cart.reduce((s, it) => s + it.qty, 0);
+  $('subTotal').innerText = fmt(subTotal()) + ' ฿';
+  $('grandTotal').innerText = fmt(grandTotal()) + ' ฿';
+  $('itemCount').innerText = count;
+  $('itemCount2').innerText = cart.length + ' รายการ / ' + count + ' ชิ้น';
+  $('readyBadge').innerText = cart.length ? 'IN PROGRESS' : 'READY';
+  updateChange();
 }
-$('adminPwd').addEventListener('keypress', (e) => { if (e.key === 'Enter') login(); });
 
-function logout() { auth.signOut(); }
+function updateChange() {
+  const received = parseFloat($('cashReceived').value) || 0;
+  const change = mode === 'cash' ? Math.max(0, received - grandTotal()) : 0;
+  $('changeAmt').innerText = fmt(change) + ' ฿';
+}
 
-auth.onAuthStateChanged((user) => {
-  const ok = user && user.email === ADMIN_EMAIL;
-  $('loginBox').classList.toggle('hide', !!ok);
-  $('appBox').classList.toggle('hide', !ok);
-  $('btnLogout').style.display = ok ? 'inline-block' : 'none';
-  if (ok) {
-    $('dailyDate').value = todayStr();
-    loadDaily();
-    loadHistory();
-    loadDebts();
-  }
+window.removeItem = function(i) { cart.splice(i, 1); render(); };
+
+function addItem(code, price, name) {
+  const found = cart.find(it => it.code === code);
+  if (found) found.qty++;
+  else cart.push({ code, name, price, qty: 1 });
+  render();
+}
+
+$('barcode').addEventListener('keypress', async (e) => {
+  if (e.key !== 'Enter') return;
+  const code = $('barcode').value.trim();
+  $('barcode').value = '';
+  if (!code) return;
+  const p = parseFloat(code);
+  if (!isNaN(p) && p > 0) { addItem('manual-' + code, p, 'รายการพิมพ์ราคา'); return; }
+  try {
+    const doc = await db.collection('products').doc(code).get();
+    if (doc.exists) addItem(code, Number(doc.data().price) || 0, doc.data().name || code);
+    else setMsg('ไม่พบสินค้ารหัส ' + code);
+  } catch (err) { setMsg('ค้นหาสินค้าไม่ได้: ' + err.message); }
+});
+$('btnFocus').addEventListener('click', () => $('barcode').focus());
+
+$('nameSearch').addEventListener('input', async () => {
+  const q = $('nameSearch').value.trim().toLowerCase();
+  const box = $('nameResults');
+  if (!q) { box.style.display = 'none'; return; }
+  try {
+    const snap = await db.collection('products').limit(200).get();
+    const hits = [];
+    snap.forEach(d => { if (String(d.data().name || '').toLowerCase().includes(q)) hits.push({ id: d.id, ...d.data() }); });
+    box.innerHTML = hits.slice(0, 10).map(h =>
+      `<div data-id="${esc(h.id)}" data-price="${Number(h.price)||0}" data-name="${esc(h.name)}">${esc(h.name)} · ${fmt(h.price)} ฿</div>`
+    ).join('') || '<div>ไม่พบสินค้า</div>';
+    box.style.display = 'block';
+  } catch (e) { box.innerHTML = '<div>ค้นหาไม่ได้: ' + esc(e.message) + '</div>'; box.style.display = 'block'; }
+});
+$('nameResults').addEventListener('click', (e) => {
+  const d = e.target.closest('[data-id]');
+  if (!d) return;
+  addItem(d.dataset.id, Number(d.dataset.price), d.dataset.name);
+  $('nameResults').style.display = 'none';
+  $('nameSearch').value = '';
 });
 
-// ---------- แท็บ ----------
-function showTab(name) {
-  ['daily', 'history', 'debts'].forEach(t => {
-    $('tab-' + t).classList.toggle('hide', t !== name);
-  });
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+async function findMember(raw) {
+  const v = String(raw).trim();
+  const padded = v.padStart(4, '0');
+  let doc = await db.collection('members').doc(padded).get();
+  if (doc.exists) return { id: padded, ...doc.data() };
+  const stripped = v.replace(/^0+/, '') || '0';
+  doc = await db.collection('members').doc(stripped).get();
+  if (doc.exists) return { id: stripped, ...doc.data() };
+  return null;
 }
 
-// ---------- ปิดยอดประจำวัน ----------
-async function loadDaily() {
-  const d = $('dailyDate').value || todayStr();
-  $('dailyGrid').innerHTML = '<div class="muted">กำลังคำนวณ...</div>';
+async function refreshBalance() {
+  if (!member) return;
+  const snap = await db.collection(COL_SAVINGS).where('member_id', '==', member.id).get();
+  let total = 0;
+  snap.forEach(d => total += Number(d.data().amount) || 0);
+  $('savingBalance').innerText = fmt(total) + ' ฿';
+  const owe = await db.collection(COL_SALES).where('member_id', '==', member.id).where('payment_mode', '==', 'credit').get();
+  let debt = 0;
+  owe.forEach(d => { if (d.data().status !== 'cancelled') debt += Number(d.data().total) || 0; });
+  if (debt > 0) {
+    $('oweLine').innerText = 'ค้างจ่ายอยู่ ' + fmt(debt) + ' ฿ (ตรวจก่อนขายเพิ่ม)';
+    $('oweLine').style.display = 'block';
+  } else {
+    $('oweLine').style.display = 'none';
+  }
+}
+
+async function loadMember(raw) {
+  try {
+    const m = await findMember(raw);
+    if (!m) {
+      member = null;
+      $('memberInfo').innerText = 'ไม่พบสมาชิกรหัสนี้';
+      $('savingsBox').style.display = 'none';
+      return;
+    }
+    member = m;
+    $('memberInfo').innerText = `รหัส ${m.id}: ${m.name || '-'}`;
+    $('savingsBox').style.display = 'block';
+    $('depositMsg').innerText = '';
+    await refreshBalance();
+  } catch (e) { $('memberInfo').innerText = 'เชื่อมต่อฐานข้อมูลไม่ได้: ' + e.message; }
+}
+
+$('memberSearch').addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') loadMember($('memberSearch').value.trim());
+});
+$('rfidSearch').addEventListener('keypress', (e) => {
+  if (e.key !== 'Enter') return;
+  const v = $('rfidSearch').value.trim();
+  $('rfidSearch').value = '';
+  if (!v) return;
+  $('rfidInfo').innerText = 'อ่านบัตร: ' + v;
+  $('memberSearch').value = v;
+  loadMember(v);
+});
+
+$('btnDeposit').addEventListener('click', async () => {
+  if (!member) return;
+  const amt = parseFloat($('depositAmt').value);
+  if (isNaN(amt) || amt <= 0) { $('depositMsg').innerText = 'กรุณาระบุจำนวนเงินฝาก'; return; }
+  $('btnDeposit').disabled = true;
+  try {
+    await db.collection(COL_SAVINGS).add({
+      member_id: member.id, member_name: member.name || '', amount: amt,
+      type: 'deposit', date: today(), seller: $('seller').value.trim(),
+      created: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    $('depositAmt').value = '';
+    $('depositMsg').innerText = 'ฝากเงิน ' + fmt(amt) + ' บาท สำเร็จ (ทดสอบ)';
+    await refreshBalance();
+  } catch (e) { $('depositMsg').innerText = 'บันทึกไม่สำเร็จ: ' + e.message; }
+  $('btnDeposit').disabled = false;
+});
+
+$('discount').addEventListener('input', () => { discount = parseFloat($('discount').value) || 0; render(); });
+$('cashReceived').addEventListener('input', updateChange);
+document.querySelectorAll('[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    mode = btn.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b === btn));
+    updateChange();
+  });
+});
+document.querySelectorAll('[data-quick]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const v = parseFloat(btn.dataset.quick);
+    $('cashReceived').value = v === 0 ? grandTotal() : v;
+    updateChange();
+  });
+});
+$('btnClearCash').addEventListener('click', () => { $('cashReceived').value = 0; updateChange(); });
+
+async function saveSale() {
+  if (cart.length === 0) { setMsg('ยังไม่มีสินค้าในตะกร้า'); return; }
+  $('btnSave').disabled = true;
+  try {
+    const received = parseFloat($('cashReceived').value) || 0;
+    const sale = {
+      date: today(),
+      items: cart.map(it => ({ code: it.code, name: it.name, price: it.price, qty: it.qty })),
+      sub_total: subTotal(), discount: discount, total: grandTotal(),
+      payment_mode: mode,
+      cash_received: mode === 'cash' ? received : 0,
+      change: mode === 'cash' ? Math.max(0, received - grandTotal()) : 0,
+      member_id: member ? member.id : '',
+      member_name: member ? (member.name || '') : '',
+      seller: $('seller').value.trim(),
+      status: 'active',
+      created: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    const ref = await db.collection(COL_SALES).add(sale);
+    lastSale = { ...sale, id: ref.id };
+    setMsg('บันทึกการขายเรียบร้อย (ทดสอบ)');
+    cart = []; discount = 0; $('discount').value = 0; $('cashReceived').value = 0;
+    render();
+  } catch (e) { setMsg('บันทึกไม่สำเร็จ: ' + e.message); }
+  $('btnSave').disabled = false;
+}
+$('btnSave').addEventListener('click', saveSale);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'F10') { e.preventDefault(); saveSale(); }
+});
+
+async function openHistory() {
+  openModal('modalHistory');
+  $('historyBody').innerHTML = '<div class="msg">กำลังโหลด...</div>';
+  try {
+    const snap = await db.collection(COL_SALES).orderBy('created', 'desc').limit(10).get();
+    if (snap.empty) { $('historyBody').innerHTML = '<div class="msg">ยังไม่มีบิล</div>'; return; }
+    $('historyBody').innerHTML = snap.docs.map(d => {
+      const b = d.data();
+      const cancelled = b.status === 'cancelled';
+      const tag = cancelled ? '<span class="tag-status cancelled">ยกเลิกแล้ว</span>'
+        : (b.payment_mode === 'credit' ? '<span class="tag-status credit">ค้างจ่าย</span>' : `<span class="tag-status">${esc(b.payment_mode)}</span>`);
+      return `<div class="list-row ${cancelled ? 'cancelled' : ''}">
+        <div><b>${fmt(b.total)} ฿</b> ${tag}<div class="meta">${esc(b.date)} · ${esc(b.seller || '-')} · ${esc(b.member_name || 'ไม่ระบุสมาชิก')}</div></div>
+      </div>`;
+    }).join('');
+  } catch (e) { $('historyBody').innerHTML = '<div class="msg">โหลดไม่ได้: ' + esc(e.message) + '</div>'; }
+}
+
+async function openDailyClose() {
+  openModal('modalDaily');
+  const d = today();
+  $('dailyDate').innerText = d;
+  $('dailyGrid').innerHTML = '<div class="msg">กำลังคำนวณ...</div>';
   try {
     const snap = await db.collection(COL_SALES).where('date', '==', d).get();
     let cash = 0, scan = 0, credit = 0, count = 0, cancelled = 0;
@@ -206,77 +584,61 @@ async function loadDaily() {
       <div class="stat"><div class="k">จำนวนบิล (ใช้งาน)</div><div class="v">${count} บิล</div></div>
       <div class="stat red"><div class="k">บิลที่ยกเลิก</div><div class="v">${cancelled} บิล</div></div>
       <div class="stat"><div class="k">ยอดรวมทั้งหมด</div><div class="v">${fmt(cash + scan + credit)} ฿</div></div>`;
-  } catch (e) { $('dailyGrid').innerHTML = '<div class="err">คำนวณไม่ได้: ' + esc(e.message) + '</div>'; }
+  } catch (e) { $('dailyGrid').innerHTML = '<div class="msg">คำนวณไม่ได้: ' + esc(e.message) + '</div>'; }
 }
 
-// ---------- ประวัติบิลและยกเลิก ----------
-async function loadHistory() {
+async function openCancelLast() {
+  let target = null;
   try {
-    const snap = await db.collection(COL_SALES).orderBy('created', 'desc').limit(30).get();
-    if (snap.empty) { $('historyList').innerHTML = '<div class="muted">ยังไม่มีบิล</div>'; return; }
-    $('historyList').innerHTML = snap.docs.map(d => {
-      const b = d.data();
-      const cancelled = b.status === 'cancelled';
-      const tag = cancelled ? '<span class="tag cancelled">ยกเลิกแล้ว</span>'
-        : (b.payment_mode === 'credit' ? '<span class="tag credit">ค้างจ่าย</span>' : `<span class="tag">${esc(b.payment_mode)}</span>`);
-      const cancelInfo = cancelled ? `<div class="meta">ยกเลิกโดย ${esc(b.cancelled_by || '-')} · เหตุผล: ${esc(b.cancel_reason || '-')}</div>` : '';
-      const btn = cancelled ? '' : `<button class="btn-cancel" onclick="cancelBill('${esc(d.id)}', ${Number(b.total)||0})">ยกเลิกบิล</button>`;
-      return `<div class="row ${cancelled ? 'cancelled' : ''}">
-        <div><b>${fmt(b.total)} ฿</b> ${tag}
-          <div class="meta">${esc(b.date)} · ${esc(b.seller || '-')} · ${esc(b.member_name || 'ไม่ระบุสมาชิก')}</div>
-          ${cancelInfo}
-        </div>${btn}
-      </div>`;
-    }).join('');
-  } catch (e) { $('historyList').innerHTML = '<div class="err">โหลดไม่ได้: ' + esc(e.message) + '</div>'; }
+    const snap = await db.collection(COL_SALES).orderBy('created', 'desc').limit(5).get();
+    snap.forEach(d => { if (!target && d.data().status !== 'cancelled') target = { id: d.id, ...d.data() }; });
+  } catch (e) { setMsg('หาบิลไม่ได้: ' + e.message); return; }
+  if (!target) { setMsg('ไม่มีบิลที่ยกเลิกได้'); return; }
+  $('cancelInfo').innerHTML = `<div class="list-row"><div><b>${fmt(target.total)} ฿</b> · ${esc(target.payment_mode)}<div class="meta">${esc(target.date)} · ${esc(target.member_name || 'ไม่ระบุสมาชิก')}</div></div></div>`;
+  $('cancelBy').value = ''; $('cancelReason').value = ''; $('cancelMsg').innerText = '';
+  $('modalCancel').dataset.target = target.id;
+  openModal('modalCancel');
 }
 
-// ยกเลิกบิล: ใช้อีเมลของผู้ล็อกอินเป็นผู้ทำรายการ (ไม่ต้องพิมพ์ชื่อเอง) และบังคับใส่เหตุผล
-async function cancelBill(id, total) {
-  const reason = prompt(`ยกเลิกบิลยอด ${fmt(total)} ฿\nกรุณาใส่เหตุผล:`);
-  if (!reason || !reason.trim()) return;
-  const by = auth.currentUser ? auth.currentUser.email : 'admin';
+async function confirmCancelLast() {
+  const id = $('modalCancel').dataset.target;
+  const by = $('cancelBy').value.trim();
+  const reason = $('cancelReason').value.trim();
+  if (!by || !reason) { $('cancelMsg').innerText = 'กรุณากรอกชื่อผู้ทำรายการและเหตุผล'; return; }
   try {
     const batch = db.batch();
     batch.update(db.collection(COL_SALES).doc(id), {
-      status: 'cancelled', cancelled_by: by, cancel_reason: reason.trim(),
+      status: 'cancelled', cancelled_by: by, cancel_reason: reason,
       cancelled_at: firebase.firestore.FieldValue.serverTimestamp()
     });
     batch.set(db.collection(COL_AUDIT).doc(), {
-      action: 'ยกเลิกบิล (แอดมิน)', collection: COL_SALES, doc_id: id,
-      details: 'ยอด ' + fmt(total) + ' ฿ · เหตุผล: ' + reason.trim(), deleted_by: by,
+      action: 'ยกเลิกบิล', collection: COL_SALES, doc_id: id,
+      details: 'เหตุผล: ' + reason, deleted_by: by,
       timestamp: firebase.firestore.FieldValue.serverTimestamp()
     });
     await batch.commit();
-    loadHistory();
-    loadDaily();
-    loadDebts();
-  } catch (e) { alert('ยกเลิกไม่สำเร็จ: ' + e.message); }
+    closeModal('modalCancel');
+    setMsg('ยกเลิกบิลเรียบร้อย (ทดสอบ) และบันทึกประวัติแล้ว');
+  } catch (e) { $('cancelMsg').innerText = 'ยกเลิกไม่สำเร็จ: ' + e.message; }
 }
 
-// ---------- ยอดค้างของสมาชิก ----------
-async function loadDebts() {
-  try {
-    const snap = await db.collection(COL_SALES).where('payment_mode', '==', 'credit').get();
-    const byMember = {};
-    snap.forEach(d => {
-      const b = d.data();
-      if (b.status === 'cancelled') return;
-      const key = b.member_id || '-';
-      if (!byMember[key]) byMember[key] = { name: b.member_name || '-', total: 0, count: 0 };
-      byMember[key].total += Number(b.total) || 0;
-      byMember[key].count += 1;
-    });
-    const rows = Object.entries(byMember).sort((a, b) => b[1].total - a[1].total);
-    if (rows.length === 0) { $('debtList').innerHTML = '<div class="muted">ไม่มียอดค้างจ่าย</div>'; return; }
-    const sum = rows.reduce((s, r) => s + r[1].total, 0);
-    $('debtList').innerHTML = `<div class="muted" style="margin-bottom:8px;">ยอดค้างรวมทั้งหมด <b style="color:var(--brand);">${fmt(sum)} ฿</b></div>` +
-      rows.map(([id, r]) => `<div class="row">
-        <div><b>${esc(r.name)}</b> <span class="meta">รหัส ${esc(id)} · ${r.count} บิล</span></div>
-        <div style="color:var(--brand);font-weight:600;">${fmt(r.total)} ฿</div>
-      </div>`).join('');
-  } catch (e) { $('debtList').innerHTML = '<div class="err">โหลดไม่ได้: ' + esc(e.message) + '</div>'; }
+function printReceipt() {
+  if (!lastSale) { setMsg('ยังไม่มีบิลล่าสุดให้พิมพ์'); return; }
+  const rows = lastSale.items.map(it => `<div>${esc(it.name)} x${it.qty} = ${fmt(it.price * it.qty)}</div>`).join('');
+  $('receiptArea').innerHTML = `
+    <div style="font-family:sans-serif;">
+      <div style="text-align:center;"><b>สหกรณ์โรงเรียนบ้านหาดส้มแป้น</b><br>ใบเสร็จ (ทดสอบ)</div>
+      <hr>${rows}<hr>
+      <div>รวม: ${fmt(lastSale.total)} ฿</div>
+      <div>วันที่: ${esc(lastSale.date)}</div>
+      <div>ผู้ขาย: ${esc(lastSale.seller || '-')}</div>
+    </div>`;
+  $('receiptArea').style.display = 'block';
+  window.print();
+  $('receiptArea').style.display = 'none';
 }
+
+render();
 </script>
 </body>
 </html>

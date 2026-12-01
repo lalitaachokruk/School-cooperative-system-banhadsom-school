@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ศูนย์ควบคุม (ทดสอบ) - สหกรณ์โรงเรียนบ้านหาดส้มแป้น</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+  :root {
+    --navy: #1A365D; --blue: #3182CE; --sky-soft: #EBF4FF;
+    --brand: #7F0101; --brand-soft: #FDF2F2;
+    --ink: #1A202C; --muted: #718096; --line: #E2E8F0;
+    --bg: #F0F6FC; --white: #FFFFFF; --soft: #F7FAFC;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+  body { background: var(--bg); color: var(--ink); font-size: 15px; min-height: 100vh; }
+  button { font-family: 'Kanit', sans-serif; border: none; cursor: pointer; }
+  input { font-family: 'Kanit', sans-serif; }
+
+  .top { background: var(--white); border-left: 3px solid var(--brand); padding: 14px 22px;
+         display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .top h1 { font-size: 1.1rem; font-weight: 500; color: var(--navy); }
+  .top p { font-size: 0.82rem; color: var(--muted); }
+  .tag-test { font-size: 0.8rem; color: var(--blue); background: var(--sky-soft); padding: 5px 12px; border-radius: 999px; }
+  .btn-ghost { background: var(--white); color: var(--navy); padding: 7px 12px; border-radius: 8px; font-size: 0.88rem; border: 1px solid var(--line); }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tabs button { background: var(--white); color: var(--muted); padding: 9px 16px; border-radius: 10px; font-size: 0.95rem; border: 1px solid var(--line); }
+  .tabs button.active { color: var(--navy); border-top: 2px solid var(--brand); font-weight: 500; }
+
+  .card { background: var(--white); border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(26,54,93,0.06); margin-bottom: 12px; }
+  .card h2 { font-size: 1.02rem; color: var(--navy); font-weight: 600; margin-bottom: 10px; }
+  .muted { color: var(--muted); font-size: 0.88rem; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { background: var(--sky-soft); border-radius: 10px; padding: 12px 14px; }
+  .stat .k { font-size: 0.82rem; color: var(--muted); }
+  .stat .v { font-size: 1.35rem; font-weight: 600; color: var(--navy); }
+  .stat.red { background: var(--brand-soft); }
+  .stat.red .v { color: var(--brand); }
+
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px;
+         border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; font-size: 0.93rem; flex-wrap: wrap; }
+  .row .meta { color: var(--muted); font-size: 0.82rem; }
+  .row.cancelled { opacity: .5; }
+  .tag { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--sky-soft); color: var(--navy); }
+  .tag.credit { background: var(--brand-soft); color: var(--brand); }
+  .tag.cancelled { background: var(--soft); color: var(--muted); }
+  .btn-cancel { padding: 6px 12px; background: var(--brand-soft); color: var(--brand); border-radius: 8px; font-size: 0.85rem; }
+  .btn-primary { padding: 9px 16px; background: var(--navy); color: #fff; border-radius: 8px; font-size: 0.93rem; }
+  .btn-danger { padding: 9px 16px; background: var(--brand); color: #fff; border-radius: 8px; font-size: 0.93rem; }
+  input.field { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.95rem; background: var(--soft); margin-bottom: 8px; }
+  .login { max-width: 360px; margin: 60px auto; }
+  .hide { display: none !important; }
+  .err { color: var(--brand); font-size: 0.88rem; min-height: 1.2em; }
+  .section-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  @media (max-width: 700px) { .stat-grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <h1>ศูนย์ควบคุม · ปิดยอดและจัดการบิล</h1>
+    <p>สหกรณ์โรงเรียนบ้านหาดส้มแป้น</p>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <span class="tag-test">หน้าทดสอบ · test_* เท่านั้น</span>
+    <button class="btn-ghost" id="btnLogout" onclick="logout()" style="display:none;">ออกจากระบบ</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ส่วนล็อกอินแอดมิน -->
+  <div id="loginBox" class="card login">
+    <h2>เข้าสู่ระบบแอดมิน</h2>
+    <p class="muted" style="margin-bottom:10px;">ใช้บัญชี admin@banhadsompan.ac.th</p>
+    <input class="field" id="adminPwd" type="password" placeholder="รหัสผ่าน">
+    <button class="btn-primary" style="width:100%;" onclick="login()">เข้าสู่ระบบ</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <!-- ส่วนหลังบ้าน -->
+  <div id="appBox" class="hide">
+    <div class="tabs">
+      <button class="active" data-tab="daily" onclick="showTab('daily')">ปิดยอดประจำวัน</button>
+      <button data-tab="history" onclick="showTab('history')">ประวัติบิล และยกเลิก</button>
+      <button data-tab="debts" onclick="showTab('debts')">ยอดค้างจ่ายของสมาชิก</button>
+    </div>
+
+    <!-- แท็บ ปิดยอด -->
+    <div id="tab-daily" class="tab">
+      <div class="card">
+        <div class="section-bar">
+          <h2>ปิดยอดประจำวัน</h2>
+          <input class="field" type="date" id="dailyDate" style="width:auto;margin:0;" onchange="loadDaily()">
+        </div>
+        <div class="stat-grid" id="dailyGrid"><div class="muted">กำลังโหลด...</div></div>
+        <p class="muted" style="margin-top:10px;">เงินสดที่ควรมีในลิ้นชัก = เงินสดรับ (ไม่รวมบิลที่ยกเลิก) ข้อมูลทดสอบเท่านั้น</p>
+      </div>
+    </div>
+
+    <!-- แท็บ ประวัติและยกเลิก -->
+    <div id="tab-history" class="tab hide">
+      <div class="card">
+        <h2>ประวัติบิลล่าสุด 30 รายการ</h2>
+        <div id="historyList"><div class="muted">กำลังโหลด...</div></div>
+      </div>
+    </div>
+
+    <!-- แท็บ ยอดค้าง -->
+    <div id="tab-debts" class="tab hide">
+      <div class="card">
+        <h2>ยอดค้างจ่ายของสมาชิก (สถานะค้างจ่าย ยังไม่ยกเลิก)</h2>
+        <div id="debtList"><div class="muted">กำลังโหลด...</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const IS_TEST_MODE = true;
+const COL_SALES = IS_TEST_MODE ? 'test_quick_sales' : 'quick_sales';
+const COL_AUDIT = IS_TEST_MODE ? 'test_audit_logs'  : 'audit_logs';
+const ADMIN_EMAIL = 'admin@banhadsompan.ac.th';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAYaXrrNOCRbC7uDVc4tXHMDQcSiwswxoo",
+  authDomain: "school-cooperative-system.firebaseapp.com",
+  projectId: "school-cooperative-system",
+  storageBucket: "school-cooperative-system.firebasestorage.app",
+  messagingSenderId: "383328934393",
+  appId: "1:383328934393:web:0a326b1e0098b7d6cf4528"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Number(n || 0).toFixed(2);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStr = () => new Date().toLocaleDateString('en-CA');
+
+// ---------- ล็อกอิน ----------
+async function login() {
+  $('loginErr').innerText = '';
+  const pwd = $('adminPwd').value;
+  if (!pwd) { $('loginErr').innerText = 'กรุณาใส่รหัสผ่าน'; return; }
+  try {
+    await auth.signInWithEmailAndPassword(ADMIN_EMAIL, pwd);
+  } catch (e) {
+    $('loginErr').innerText = 'รหัสผ่านไม่ถูกต้อง';
+    $('adminPwd').value = '';
+  }
+}
+$('adminPwd').addEventListener('keypress', (e) => { if (e.key === 'Enter') login(); });
+
+function logout() { auth.signOut(); }
+
+auth.onAuthStateChanged((user) => {
+  const ok = user && user.email === ADMIN_EMAIL;
+  $('loginBox').classList.toggle('hide', !!ok);
+  $('appBox').classList.toggle('hide', !ok);
+  $('btnLogout').style.display = ok ? 'inline-block' : 'none';
+  if (ok) {
+    $('dailyDate').value = todayStr();
+    loadDaily();
+    loadHistory();
+    loadDebts();
+  }
+});
+
+// ---------- แท็บ ----------
+function showTab(name) {
+  ['daily', 'history', 'debts'].forEach(t => {
+    $('tab-' + t).classList.toggle('hide', t !== name);
+  });
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+}
+
+// ---------- ปิดยอดประจำวัน ----------
+async function loadDaily() {
+  const d = $('dailyDate').value || todayStr();
+  $('dailyGrid').innerHTML = '<div class="muted">กำลังคำนวณ...</div>';
+  try {
+    const snap = await db.collection(COL_SALES).where('date', '==', d).get();
+    let cash = 0, scan = 0, credit = 0, count = 0, cancelled = 0;
+    snap.forEach(doc => {
+      const b = doc.data();
+      if (b.status === 'cancelled') { cancelled++; return; }
+      count++;
+      const t = Number(b.total) || 0;
+      if (b.payment_mode === 'cash') cash += t;
+      else if (b.payment_mode === 'scan') scan += t;
+      else if (b.payment_mode === 'credit') credit += t;
+    });
+    $('dailyGrid').innerHTML = `
+      <div class="stat"><div class="k">เงินสด</div><div class="v">${fmt(cash)} ฿</div></div>
+      <div class="stat"><div class="k">สแกนจ่าย</div><div class="v">${fmt(scan)} ฿</div></div>
+      <div class="stat red"><div class="k">ค้างจ่าย</div><div class="v">${fmt(credit)} ฿</div></div>
+      <div class="stat"><div class="k">จำนวนบิล (ใช้งาน)</div><div class="v">${count} บิล</div></div>
+      <div class="stat red"><div class="k">บิลที่ยกเลิก</div><div class="v">${cancelled} บิล</div></div>
+      <div class="stat"><div class="k">ยอดรวมทั้งหมด</div><div class="v">${fmt(cash + scan + credit)} ฿</div></div>`;
+  } catch (e) { $('dailyGrid').innerHTML = '<div class="err">คำนวณไม่ได้: ' + esc(e.message) + '</div>'; }
+}
+
+// ---------- ประวัติบิลและยกเลิก ----------
+async function loadHistory() {
+  try {
+    const snap = await db.collection(COL_SALES).orderBy('created', 'desc').limit(30).get();
+    if (snap.empty) { $('historyList').innerHTML = '<div class="muted">ยังไม่มีบิล</div>'; return; }
+    $('historyList').innerHTML = snap.docs.map(d => {
+      const b = d.data();
+      const cancelled = b.status === 'cancelled';
+      const tag = cancelled ? '<span class="tag cancelled">ยกเลิกแล้ว</span>'
+        : (b.payment_mode === 'credit' ? '<span class="tag credit">ค้างจ่าย</span>' : `<span class="tag">${esc(b.payment_mode)}</span>`);
+      const cancelInfo = cancelled ? `<div class="meta">ยกเลิกโดย ${esc(b.cancelled_by || '-')} · เหตุผล: ${esc(b.cancel_reason || '-')}</div>` : '';
+      const btn = cancelled ? '' : `<button class="btn-cancel" onclick="cancelBill('${esc(d.id)}', ${Number(b.total)||0})">ยกเลิกบิล</button>`;
+      return `<div class="row ${cancelled ? 'cancelled' : ''}">
+        <div><b>${fmt(b.total)} ฿</b> ${tag}
+          <div class="meta">${esc(b.date)} · ${esc(b.seller || '-')} · ${esc(b.member_name || 'ไม่ระบุสมาชิก')}</div>
+          ${cancelInfo}
+        </div>${btn}
+      </div>`;
+    }).join('');
+  } catch (e) { $('historyList').innerHTML = '<div class="err">โหลดไม่ได้: ' + esc(e.message) + '</div>'; }
+}
+
+// ยกเลิกบิล: ใช้อีเมลของผู้ล็อกอินเป็นผู้ทำรายการ (ไม่ต้องพิมพ์ชื่อเอง) และบังคับใส่เหตุผล
+async function cancelBill(id, total) {
+  const reason = prompt(`ยกเลิกบิลยอด ${fmt(total)} ฿\nกรุณาใส่เหตุผล:`);
+  if (!reason || !reason.trim()) return;
+  const by = auth.currentUser ? auth.currentUser.email : 'admin';
+  try {
+    const batch = db.batch();
+    batch.update(db.collection(COL_SALES).doc(id), {
+      status: 'cancelled', cancelled_by: by, cancel_reason: reason.trim(),
+      cancelled_at: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    batch.set(db.collection(COL_AUDIT).doc(), {
+      action: 'ยกเลิกบิล (แอดมิน)', collection: COL_SALES, doc_id: id,
+      details: 'ยอด ' + fmt(total) + ' ฿ · เหตุผล: ' + reason.trim(), deleted_by: by,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await batch.commit();
+    loadHistory();
+    loadDaily();
+    loadDebts();
+  } catch (e) { alert('ยกเลิกไม่สำเร็จ: ' + e.message); }
+}
+
+// ---------- ยอดค้างของสมาชิก ----------
+async function loadDebts() {
+  try {
+    const snap = await db.collection(COL_SALES).where('payment_mode', '==', 'credit').get();
+    const byMember = {};
+    snap.forEach(d => {
+      const b = d.data();
+      if (b.status === 'cancelled') return;
+      const key = b.member_id || '-';
+      if (!byMember[key]) byMember[key] = { name: b.member_name || '-', total: 0, count: 0 };
+      byMember[key].total += Number(b.total) || 0;
+      byMember[key].count += 1;
+    });
+    const rows = Object.entries(byMember).sort((a, b) => b[1].total - a[1].total);
+    if (rows.length === 0) { $('debtList').innerHTML = '<div class="muted">ไม่มียอดค้างจ่าย</div>'; return; }
+    const sum = rows.reduce((s, r) => s + r[1].total, 0);
+    $('debtList').innerHTML = `<div class="muted" style="margin-bottom:8px;">ยอดค้างรวมทั้งหมด <b style="color:var(--brand);">${fmt(sum)} ฿</b></div>` +
+      rows.map(([id, r]) => `<div class="row">
+        <div><b>${esc(r.name)}</b> <span class="meta">รหัส ${esc(id)} · ${r.count} บิล</span></div>
+        <div style="color:var(--brand);font-weight:600;">${fmt(r.total)} ฿</div>
+      </div>`).join('');
+  } catch (e) { $('debtList').innerHTML = '<div class="err">โหลดไม่ได้: ' + esc(e.message) + '</div>'; }
+}
+</script>
+</body>
+</html>

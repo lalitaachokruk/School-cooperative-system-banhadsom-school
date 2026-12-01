@@ -5,58 +5,92 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quick POS (ทดสอบ) - สหกรณ์โรงเรียนบ้านหาดส้มแป้น</title>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
+  :root {
+    --brand: #7f0101;
+    --brand-soft: #fdf2f2;
+    --navy: #14213d;
+    --navy-2: #1f3a63;
+    --gold: #f6e05e;
+    --bg: #f5f3f3;
+    --line: #e5dede;
+    --muted: #6b6b6b;
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
-  body { background: #F8FAFC; color: #2D3748; min-height: 100vh; }
+  body { background: var(--bg); color: #222; min-height: 100vh; }
+  .topbar { background: var(--brand); color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+  .topbar h1 { font-size: 1.1rem; font-weight: 600; }
+  .topbar p { font-size: 0.85rem; opacity: .85; }
   .banner-test { background: #FEF3C7; color: #92400E; text-align: center; padding: 8px; font-size: 0.9rem; font-weight: 500; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
-  .card { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-  .card h3 { font-size: 1rem; color: #1A365D; margin-bottom: 10px; font-weight: 600; }
-  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-  @media (max-width: 800px) { .row { grid-template-columns: 1fr; } }
-  input, select { width: 100%; padding: 10px 12px; border: 1px solid #CBD5E0; border-radius: 8px; font-size: 1rem; outline: none; }
-  input:focus, select:focus { border-color: #3182CE; }
-  button { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 0.95rem; color: #fff; background: #3182CE; }
-  button.secondary { background: #EDF2F7; color: #2D3748; }
-  button.danger { background: #E53E3E; }
-  button.green { background: #38A169; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .row2 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .row3, .row2 { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h3 { font-size: 1rem; color: var(--brand); margin-bottom: 10px; font-weight: 600; }
+  .card.navy h3 { color: var(--navy); }
+  input { width: 100%; padding: 10px 12px; border: 1px solid #d0c8c8; border-radius: 8px; font-size: 1rem; outline: none; }
+  input:focus { border-color: var(--brand); }
+  button { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 0.95rem; color: #fff; background: var(--navy); }
+  button.brand { background: var(--brand); }
+  button.light { background: #ece8e8; color: #222; }
+  button.danger { background: #c53030; }
+  button.ok { background: #2f7d4f; }
   button:disabled { opacity: .5; cursor: not-allowed; }
   .scan-row { display: flex; gap: 8px; margin-bottom: 12px; }
   .scan-row input { flex: 1; font-size: 1.1rem; }
+  .msg { margin-top: 8px; font-size: 0.9rem; color: var(--muted); min-height: 1.2em; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 10px; border-bottom: 1px solid #E2E8F0; text-align: left; }
-  th { background: #F7FAFC; color: #718096; font-weight: 500; }
+  th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { background: var(--brand-soft); color: var(--brand); font-weight: 500; }
   .num { text-align: right; }
-  .empty { text-align: center; color: #718096; padding: 24px; }
-  .total-box { background: #1A365D; color: #fff; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
-  .total-box .big { font-size: 2rem; font-weight: 600; color: #F6E05E; }
+  .empty { text-align: center; color: var(--muted); padding: 24px; }
+  .total-box { background: var(--navy); color: #fff; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .total-box .big { font-size: 2rem; font-weight: 600; color: var(--gold); }
   .stat { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.95rem; }
   .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .modes button.active { background: #1A365D; }
+  .modes button.active { background: var(--brand); }
   .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-  .msg { margin-top: 8px; font-size: 0.9rem; color: #718096; min-height: 1.2em; }
+  .savings-box { background: var(--brand-soft); border-radius: 8px; padding: 10px; margin-top: 10px; }
+  .savings-box .bal { font-size: 1.2rem; font-weight: 600; color: var(--brand); }
+  .inline { display: flex; gap: 8px; margin-top: 8px; }
+  .inline input { flex: 1; }
 </style>
 </head>
 <body>
 
-<div class="banner-test">⚠️ หน้าทดสอบ: ยังไม่เชื่อมฐานข้อมูล ทุกการกดในหน้านี้ไม่บันทึกข้อมูลจริง</div>
+<div class="topbar">
+  <div>
+    <h1>โหมดเครื่องขายของตนเอง (Quick POS)</h1>
+    <p>สหกรณ์โรงเรียนบ้านหาดส้มแป้น</p>
+  </div>
+</div>
+<div class="banner-test">⚠️ หน้าทดสอบ: บันทึกลงคอลเลกชัน test_* เท่านั้น ไม่กระทบข้อมูลจริง</div>
 
 <div class="wrap">
-  <div class="card">
-    <h3>โหมดเครื่องขายของตนเอง (Quick POS)</h3>
-    <p style="font-size:0.9rem;color:#718096;">พนักงานผู้คุมระบบต้องป้อนเลขบัตรประจำตัวประชาชนเพื่ออนุมัติการตัดสต็อกขณะชำระเงิน</p>
-  </div>
 
-  <div class="row">
-    <div class="card">
+  <div class="row3">
+    <div class="card navy">
       <h3>ผู้ขายสินค้า</h3>
       <input id="seller" placeholder="ชื่อผู้ขาย เช่น ครูสมชาย">
     </div>
+
     <div class="card">
       <h3>สมาชิกออมทรัพย์</h3>
-      <input id="memberSearch" placeholder="รหัส หรือ ชื่อ (พิมพ์แล้วกด Enter)">
+      <input id="memberSearch" placeholder="รหัสสมาชิก แล้วกด Enter">
       <div class="msg" id="memberInfo">ยังไม่ได้เลือกสมาชิก</div>
+      <div class="savings-box" id="savingsBox" style="display:none;">
+        <div>ยอดออมสะสม: <span class="bal" id="savingBalance">0.00 ฿</span></div>
+        <div class="inline">
+          <input id="depositAmt" type="number" min="0" placeholder="จำนวนเงินฝาก">
+          <button class="brand" id="btnDeposit">ฝากเงิน</button>
+        </div>
+        <div class="msg" id="depositMsg"></div>
+      </div>
     </div>
+
     <div class="card">
       <h3>สะสมแต้ม RFID (นักเรียน)</h3>
       <input id="rfidSearch" placeholder="แตะบัตรหรือพิมพ์รหัส แล้วกด Enter">
@@ -64,11 +98,11 @@
     </div>
   </div>
 
-  <div class="row" style="grid-template-columns: 2fr 1fr;">
+  <div class="row2">
     <div class="card">
       <div class="scan-row">
         <input id="barcode" placeholder="สแกนบาร์โค้ด หรือพิมพ์ราคาแล้วกด Enter">
-        <button class="secondary" id="btnSearchProduct">ค้นหาสินค้า</button>
+        <button class="light" id="btnFocus">ค้นหาสินค้า</button>
       </div>
       <table>
         <thead><tr><th>รายการสินค้า</th><th class="num">ราคา</th><th class="num">จำนวน</th><th class="num">รวม</th><th></th></tr></thead>
@@ -91,8 +125,8 @@
 
       <div class="modes">
         <button class="active" data-mode="cash">เงินสด</button>
-        <button class="secondary" data-mode="scan">สแกนจ่าย</button>
-        <button class="secondary" data-mode="credit">ค้างจ่าย</button>
+        <button class="light" data-mode="scan">สแกนจ่าย</button>
+        <button class="light" data-mode="credit">ค้างจ่าย</button>
       </div>
 
       <div style="margin-bottom:10px;">
@@ -102,39 +136,51 @@
       <div class="stat"><span>เงินทอน</span><span id="changeAmt">0.00 ฿</span></div>
 
       <div class="quick">
-        <button class="secondary" data-quick="0">พอดี</button>
-        <button class="secondary" data-quick="20">20</button>
-        <button class="secondary" data-quick="50">50</button>
-        <button class="secondary" data-quick="100">100</button>
-        <button class="secondary" data-quick="500">500</button>
-        <button class="secondary" data-quick="1000">1000</button>
+        <button class="light" data-quick="0">พอดี</button>
+        <button class="light" data-quick="20">20</button>
+        <button class="light" data-quick="50">50</button>
+        <button class="light" data-quick="100">100</button>
+        <button class="light" data-quick="500">500</button>
+        <button class="light" data-quick="1000">1000</button>
         <button class="danger" id="btnClearCash">ล้างเงิน</button>
       </div>
 
-      <button class="green" id="btnSave" style="width:100%;margin-top:14px;padding:14px;font-size:1rem;">บันทึกการขายและพิมพ์ใบเสร็จ (F10) — ทดสอบ</button>
+      <button class="brand" id="btnSave" style="width:100%;margin-top:14px;padding:14px;font-size:1rem;">บันทึกการขาย (ทดสอบ)</button>
       <div class="msg" id="saveMsg"></div>
     </div>
   </div>
 </div>
 
 <script>
-// ===== ข้อมูลตัวอย่างสำหรับทดสอบหน้าจอเท่านั้น =====
-const SAMPLE_PRODUCTS = {
-  '8850001': { name: 'ดินสอ 2B', price: 10 },
-  '8850002': { name: 'ยางลบ', price: 5 },
-  '8850003': { name: 'สมุดปกอ่อน', price: 20 }
-};
-const SAMPLE_MEMBERS = {
-  '0004': { name: 'ตัวอย่าง นักเรียน A' }
-};
+// ===== ตั้งค่า =====
+const IS_TEST_MODE = true; // ตอนนี้ต้องเป็น true เสมอ
+const COL_SALES   = IS_TEST_MODE ? 'test_quick_sales' : 'quick_sales';
+const COL_SAVINGS = IS_TEST_MODE ? 'test_savings'     : 'savings';
 
+const firebaseConfig = {
+  apiKey: "AIzaSyAYaXrrNOCRbC7uDVc4tXHMDQcSiwswxoo",
+  authDomain: "school-cooperative-system.firebaseapp.com",
+  projectId: "school-cooperative-system",
+  storageBucket: "school-cooperative-system.firebasestorage.app",
+  messagingSenderId: "383328934393",
+  appId: "1:383328934393:web:0a326b1e0098b7d6cf4528"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// ===== ตัวแปร =====
 let cart = [];
 let discount = 0;
 let mode = 'cash';
+let member = null;
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toFixed(2);
+const today = () => new Date().toLocaleDateString('en-CA');
+const subTotal = () => cart.reduce((s, it) => s + it.price * it.qty, 0);
+const grandTotal = () => Math.max(0, subTotal() - discount);
 
+// ===== แสดงผลตะกร้า =====
 function render() {
   const body = $('cartBody');
   if (cart.length === 0) {
@@ -149,19 +195,19 @@ function render() {
         <td><button class="danger" onclick="removeItem(${i})">ลบ</button></td>
       </tr>`).join('');
   }
-  const sub = cart.reduce((s, it) => s + it.price * it.qty, 0);
-  const grand = Math.max(0, sub - discount);
-  $('subTotal').innerText = fmt(sub);
-  $('grandTotal').innerText = fmt(grand) + ' ฿';
+  $('subTotal').innerText = fmt(subTotal());
+  $('grandTotal').innerText = fmt(grandTotal()) + ' ฿';
   $('itemCount').innerText = cart.reduce((s, it) => s + it.qty, 0);
-  updateChange(grand);
+  updateChange();
 }
 
-function updateChange(grand) {
+function updateChange() {
   const received = parseFloat($('cashReceived').value) || 0;
-  const change = mode === 'cash' ? Math.max(0, received - grand) : 0;
+  const change = mode === 'cash' ? Math.max(0, received - grandTotal()) : 0;
   $('changeAmt').innerText = fmt(change) + ' ฿';
 }
+
+window.removeItem = function(i) { cart.splice(i, 1); render(); };
 
 function addItem(code, price, name) {
   const found = cart.find(it => it.code === code);
@@ -170,82 +216,165 @@ function addItem(code, price, name) {
   render();
 }
 
-window.removeItem = function(i) {
-  cart.splice(i, 1);
-  render();
-};
-
-$('barcode').addEventListener('keypress', (e) => {
+// ===== สินค้า =====
+$('barcode').addEventListener('keypress', async (e) => {
   if (e.key !== 'Enter') return;
   const code = $('barcode').value.trim();
   $('barcode').value = '';
   if (!code) return;
-  if (SAMPLE_PRODUCTS[code]) {
-    addItem(code, SAMPLE_PRODUCTS[code].price, SAMPLE_PRODUCTS[code].name);
-  } else if (!isNaN(parseFloat(code)) && parseFloat(code) > 0) {
-    addItem('manual-' + code, parseFloat(code), 'รายการพิมพ์ราคา');
-  } else {
-    $('saveMsg').innerText = 'ไม่พบสินค้ารหัสนี้ (ทดสอบ)';
+
+  const p = parseFloat(code);
+  if (!isNaN(p) && p > 0) {
+    addItem('manual-' + code, p, 'รายการพิมพ์ราคา');
+    return;
+  }
+  try {
+    const doc = await db.collection('products').doc(code).get();
+    if (doc.exists) addItem(code, Number(doc.data().price) || 0, doc.data().name || code);
+    else $('saveMsg').innerText = 'ไม่พบสินค้ารหัส ' + code;
+  } catch (err) {
+    $('saveMsg').innerText = 'ค้นหาสินค้าไม่ได้: ' + err.message;
   }
 });
+$('btnFocus').addEventListener('click', () => $('barcode').focus());
 
-$('btnSearchProduct').addEventListener('click', () => {
-  $('barcode').focus();
-});
+// ===== สมาชิก =====
+async function findMember(raw) {
+  const v = String(raw).trim();
+  const padded = v.padStart(4, '0');
+  let doc = await db.collection('members').doc(padded).get();
+  if (doc.exists) return { id: padded, ...doc.data() };
+  const stripped = v.replace(/^0+/, '') || '0';
+  doc = await db.collection('members').doc(stripped).get();
+  if (doc.exists) return { id: stripped, ...doc.data() };
+  return null;
+}
+
+async function refreshBalance() {
+  if (!member) return;
+  const snap = await db.collection(COL_SAVINGS).where('member_id', '==', member.id).get();
+  let total = 0;
+  snap.forEach(d => total += Number(d.data().amount) || 0);
+  $('savingBalance').innerText = fmt(total) + ' ฿';
+}
+
+async function loadMember(raw) {
+  try {
+    const m = await findMember(raw);
+    if (!m) {
+      member = null;
+      $('memberInfo').innerText = 'ไม่พบสมาชิกรหัสนี้';
+      $('savingsBox').style.display = 'none';
+      return;
+    }
+    member = m;
+    $('memberInfo').innerText = `รหัส ${m.id}: ${m.name || '-'}`;
+    $('savingsBox').style.display = 'block';
+    $('depositMsg').innerText = '';
+    await refreshBalance();
+  } catch (e) {
+    $('memberInfo').innerText = 'เชื่อมต่อฐานข้อมูลไม่ได้: ' + e.message;
+  }
+}
 
 $('memberSearch').addEventListener('keypress', (e) => {
-  if (e.key !== 'Enter') return;
-  const v = $('memberSearch').value.trim().padStart(4, '0');
-  const m = SAMPLE_MEMBERS[v];
-  $('memberInfo').innerText = m ? `รหัส ${v}: ${m.name}` : 'ไม่พบสมาชิก (ทดสอบ)';
+  if (e.key === 'Enter') loadMember($('memberSearch').value.trim());
 });
 
 $('rfidSearch').addEventListener('keypress', (e) => {
   if (e.key !== 'Enter') return;
   const v = $('rfidSearch').value.trim();
   $('rfidSearch').value = '';
-  $('rfidInfo').innerText = v ? `อ่านบัตร: ${v} (ทดสอบ ยังไม่บันทึกแต้ม)` : 'รอการแตะบัตร';
+  if (!v) return;
+  $('rfidInfo').innerText = 'อ่านบัตร: ' + v + ' (ยังไม่สะสมแต้ม)';
+  $('memberSearch').value = v;
+  loadMember(v);
 });
 
+// ===== ฝากเงินออมทรัพย์ =====
+$('btnDeposit').addEventListener('click', async () => {
+  if (!member) return;
+  const amt = parseFloat($('depositAmt').value);
+  if (isNaN(amt) || amt <= 0) { $('depositMsg').innerText = 'กรุณาระบุจำนวนเงินฝาก'; return; }
+  $('btnDeposit').disabled = true;
+  try {
+    await db.collection(COL_SAVINGS).add({
+      member_id: member.id,
+      member_name: member.name || '',
+      amount: amt,
+      type: 'deposit',
+      date: today(),
+      seller: $('seller').value.trim(),
+      created: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    $('depositAmt').value = '';
+    $('depositMsg').innerText = 'ฝากเงิน ' + fmt(amt) + ' บาท สำเร็จ (ทดสอบ)';
+    await refreshBalance();
+  } catch (e) {
+    $('depositMsg').innerText = 'บันทึกไม่สำเร็จ: ' + e.message;
+  }
+  $('btnDeposit').disabled = false;
+});
+
+// ===== ส่วนลด / เงินสด / โหมด =====
 $('discount').addEventListener('input', () => {
   discount = parseFloat($('discount').value) || 0;
   render();
 });
-
-$('cashReceived').addEventListener('input', () => {
-  const sub = cart.reduce((s, it) => s + it.price * it.qty, 0);
-  updateChange(Math.max(0, sub - discount));
-});
+$('cashReceived').addEventListener('input', updateChange);
 
 document.querySelectorAll('[data-mode]').forEach(btn => {
   btn.addEventListener('click', () => {
     mode = btn.dataset.mode;
     document.querySelectorAll('[data-mode]').forEach(b => {
-      b.classList.toggle('active', b === btn);
-      b.classList.toggle('secondary', b !== btn);
+      const on = b === btn;
+      b.classList.toggle('active', on);
+      b.classList.toggle('light', !on);
     });
-    render();
+    updateChange();
   });
 });
 
 document.querySelectorAll('[data-quick]').forEach(btn => {
   btn.addEventListener('click', () => {
-    const sub = cart.reduce((s, it) => s + it.price * it.qty, 0);
-    const grand = Math.max(0, sub - discount);
     const v = parseFloat(btn.dataset.quick);
-    $('cashReceived').value = v === 0 ? grand : v;
-    updateChange(grand);
+    $('cashReceived').value = v === 0 ? grandTotal() : v;
+    updateChange();
   });
 });
-
 $('btnClearCash').addEventListener('click', () => {
   $('cashReceived').value = 0;
-  updateChange(Math.max(0, cart.reduce((s, it) => s + it.price * it.qty, 0) - discount));
+  updateChange();
 });
 
-$('btnSave').addEventListener('click', () => {
+// ===== บันทึกการขาย =====
+$('btnSave').addEventListener('click', async () => {
   if (cart.length === 0) { $('saveMsg').innerText = 'ยังไม่มีสินค้าในตะกร้า'; return; }
-  $('saveMsg').innerText = 'หน้าทดสอบ: ยังไม่บันทึกข้อมูล (ยังไม่เชื่อมฐานข้อมูล)';
+  $('btnSave').disabled = true;
+  try {
+    const received = parseFloat($('cashReceived').value) || 0;
+    await db.collection(COL_SALES).add({
+      date: today(),
+      items: cart.map(it => ({ code: it.code, name: it.name, price: it.price, qty: it.qty })),
+      sub_total: subTotal(),
+      discount: discount,
+      total: grandTotal(),
+      payment_mode: mode,
+      cash_received: mode === 'cash' ? received : 0,
+      change: mode === 'cash' ? Math.max(0, received - grandTotal()) : 0,
+      member_id: member ? member.id : '',
+      member_name: member ? (member.name || '') : '',
+      seller: $('seller').value.trim(),
+      created: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    $('saveMsg').innerText = 'บันทึกการขายเรียบร้อย (ทดสอบ)';
+    cart = []; discount = 0; $('discount').value = 0;
+    $('cashReceived').value = 0;
+    render();
+  } catch (e) {
+    $('saveMsg').innerText = 'บันทึกไม่สำเร็จ: ' + e.message;
+  }
+  $('btnSave').disabled = false;
 });
 
 render();

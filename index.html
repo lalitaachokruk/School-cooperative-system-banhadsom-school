@@ -283,6 +283,16 @@
             font-family: 'Kanit', sans-serif !important; 
             line-height: 1.5 !important; 
         }
+
+        /* ===== ปุ่ม Quick POS (ทดสอบ) และสีแดงรอง ===== */
+.btn-quickpos-link {
+    display: inline-block; padding: 8px 14px; border-radius: 8px;
+    background: #EBF4FF; color: #1A365D; border: 1px solid #CBD5E0;
+    text-decoration: none; font-size: 0.9rem; font-family: 'Kanit', sans-serif;
+}
+.btn-quickpos-link:hover { background: #DBEAFE; }
+.icon-accent-red { color: #7f0101; }
+        
     </style>
 </head>
 <body>
@@ -292,7 +302,10 @@
     <div id="pos-section">
         <header class="pos-navbar">
             <h1><img src="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png" alt="โลโก้">ระบบสหกรณ์โรงเรียนบ้านหาดส้มแป้น</h1>
-            <button class="btn-admin-toggle" onclick="openAdminLogin()">⚙️ ตั้งค่า (Admin)</button>
+            <div style="display:flex; gap:8px; align-items:center;">
+    <a class="btn-quickpos-link" href="./pos_quick.html" target="_blank" rel="noopener">🛒 Quick POS (ทดสอบ)</a>
+    <button class="btn-admin-toggle" onclick="openAdminLogin()">⚙️ ตั้งค่า (Admin)</button>
+</div>
         </header>
 
         <main class="pos-container">

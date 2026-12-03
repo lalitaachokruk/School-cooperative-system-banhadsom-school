@@ -177,42 +177,37 @@
 
       <div class="pay-scroll">
         <div class="sum">
-          <div class="box"><div class="lbl">รวมเป็นเงิน</div><div class="val" id="subTotal">0.00 ฿</div></div>
-          <div class="box"><div class="lbl">ส่วนลด (บาท)</div><input id="discount" type="number" min="0" value="0"></div>
-        </div>
+          <!-- ป้ายรวมเป็นเงิน / ส่วนลด -->
+<div class="box"><div class="lbl">🧮 รวมเป็นเงิน</div><div class="val" id="subTotal">0.00 ฿</div></div>
+<div class="box"><div class="lbl">🏷️ ส่วนลด (บาท)</div><input id="discount" type="number" min="0" value="0"></div>
 
-        <div class="seg">
-          <button class="active" data-mode="cash">เงินสด</button>
-          <button data-mode="credit" class="credit">ค้างจ่าย</button>
-        </div>
+<!-- โหมด -->
+<div class="seg">
+  <button class="active" data-mode="cash">💵 เงินสด</button>
+  <button data-mode="credit" class="credit">📖 ค้างจ่าย</button>
+</div>
 
-        <div class="cash">
-          <div class="lbl">เงินสดที่รับมา (บาท)</div>
-          <input id="cashReceived" type="number" min="0" value="0">
-        </div>
+<!-- เงินสดที่รับมา -->
+<div class="cash">
+  <div class="lbl">💰 เงินสดที่รับมา (บาท)</div>
+  <input id="cashReceived" type="number" min="0" value="0">
+</div>
 
-        <div class="change">
-          <span class="lbl">เงินทอน</span>
-          <span class="val" id="changeAmt">0.00 ฿</span>
-        </div>
+<!-- เงินทอน -->
+<div class="change">
+  <span class="lbl">🔄 เงินทอน</span>
+  <span class="val" id="changeAmt">0.00 ฿</span>
+</div>
 
-        <div class="quick">
-          <button data-quick="0">พอดี</button>
-          <button data-quick="20">20</button>
-          <button data-quick="50">50</button>
-          <button data-quick="100">100</button>
-          <button data-quick="500">500</button>
-          <button data-quick="1000">1000</button>
-          <button class="clear" id="btnClearCash">ล้างเงินสด</button>
-        </div>
-      </div>
+<!-- ล้างเงินสด -->
+<button class="clear" id="btnClearCash">🗑️ ล้างเงินสด</button>
 
-      <div class="pay-foot">
-        <button class="save" id="btnSave">บันทึกการขาย · F10</button>
-        <div class="sub-actions">
-          <button onclick="notYet('พิมพ์ใบเสร็จ')">พิมพ์ใบเสร็จ</button>
-          <button class="danger" onclick="notYet('ยกเลิกบิล')">ยกเลิกบิลล่าสุด</button>
-        </div>
+<!-- ปุ่มล่าง -->
+<button class="save" id="btnSave">✅ บันทึกการขาย · F10</button>
+<div class="sub-actions">
+  <button onclick="notYet('พิมพ์ใบเสร็จ')">🖨️ พิมพ์ใบเสร็จ</button>
+  <button class="danger" onclick="notYet('ยกเลิกบิล')">↩️ ยกเลิกบิลล่าสุด</button>
+</div>
         <div class="msg" id="saveMsgBottom"></div>
       </div>
     </aside>

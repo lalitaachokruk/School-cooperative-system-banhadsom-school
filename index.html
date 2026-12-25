@@ -11,7 +11,6 @@
     <meta name="robots" content="index, follow">
     
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -117,9 +116,19 @@
         .credit-footer { width: 100%; text-align: center; padding: 15px 10px 25px; color: var(--text-muted); font-size: 0.85rem; }
         .credit-footer b { color: var(--primary-blue); font-weight: 500; }
 
-        /* ปุ่มคู่มือดีไซน์ใหม่ สี Teal */
-        #floating-manual-btn { position: fixed; bottom: 25px; right: 25px; z-index: 999; background-color: #319795; color: white; border: none; border-radius: 50%; width: 55px; height: 55px; font-size: 1.4rem; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; transition: 0.3s; }
-        #floating-manual-btn:hover { background-color: #234e52; transform: scale(1.05); }
+                /* ปุ่มคู่มือสไตล์มินิมอล เข้าชุดกับแถบด้านบน */
+        #floating-manual-btn {
+            position: fixed; bottom: 22px; right: 24px; z-index: 999;
+            background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
+            color: #475569; border: 1px solid #E2E8F0; border-radius: 999px;
+            padding: 9px 16px; font-size: 0.88rem; font-weight: 500;
+            cursor: pointer; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s ease;
+        }
+        #floating-manual-btn:hover {
+            background: #0F172A; color: #FFFFFF; border-color: #0F172A;
+            transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+        }
 
         @media (max-width: 1180px) {
             .admin-sidebar { width: 220px; }
@@ -283,120 +292,851 @@
             font-family: 'Kanit', sans-serif !important; 
             line-height: 1.5 !important; 
         }
+
+                        
+        /* ==========================================
+           [เวอร์ชันใหม่] Clean Modern Login + Full-Width Dual POS + TH/EN
+        ========================================== */
+        :root {
+            --ui-navy: #1E293B;
+            --ui-primary: #2563EB;
+            --ui-primary-hover: #1D4ED8;
+            --ui-primary-soft: #EFF6FF;
+            --ui-primary-border: #BFDBFE;
+            --ui-green: #059669;
+            --ui-green-hover: #047857;
+            --ui-green-soft: #ECFDF5;
+            --ui-green-border: #A7F3D0;
+            --ui-crimson: #B91C1C;
+            --ui-crimson-hover: #991B1B;
+            --ui-crimson-soft: #FFF1F2;
+            --ui-crimson-border: #FECDD3;
+            --ui-amber: #D97706;
+            --ui-amber-soft: #FFFBEB;
+            --ui-amber-border: #FDE68A;
+            --ui-bg: #F1F5F9;
+            --ui-surface: #FFFFFF;
+            --ui-text: #0F172A;
+            --ui-muted: #64748B;
+            --ui-border: #E2E8F0;
+            --ui-radius: 14px;
+        }
+
+        .pos-icon {
+            width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.9;
+            fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+        }
+
+        /* ซ่อนปุ่มคู่มือแบบลอยตอนอยู่หน้า POS (แสดงเฉพาะหน้า Admin) */
+        body:not(.in-admin) #floating-manual-btn { display: none !important; }
+
+        /* สวิตช์ภาษา TH / EN */
+        .lang-pill {
+            display: inline-flex; background: #F1F5F9; border: 1px solid var(--ui-border);
+            border-radius: 999px; padding: 3px; gap: 2px;
+        }
+        .lang-btn {
+            border: none; background: transparent; color: var(--ui-muted);
+            padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+            cursor: pointer; transition: 0.18s;
+        }
+        .lang-btn.active { background: #FFFFFF; color: var(--ui-primary); box-shadow: 0 1px 3px rgba(15,23,42,0.1); }
+
+        /* ==========================================
+           1. หน้าล็อกอิน (Clean Centered Card อิงต้นแบบ ใหญ่คมชัดบน MacBook)
+        ========================================== */
+                .login-screen {
+            position: fixed; inset: 0; z-index: 1000;
+            background: linear-gradient(160deg, #F1F5F9 0%, #E2E8F0 100%);
+            display: flex; justify-content: center; align-items: center; padding: 16px;
+            overflow-y: auto;
+        }
+        .login-lang-float {
+            position: fixed; top: 20px; right: 24px; z-index: 1001;
+        }
+        .login-card-clean {
+            width: 100%; max-width: 480px;
+            background: #FFFFFF; border-radius: 22px;
+            padding: 26px 38px 22px; margin: auto;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+            text-align: center;
+        }
+        .login-logo {
+            height: 64px; width: auto; margin-bottom: 10px;
+            filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.08));
+        }
+        .login-title { font-size: 1.4rem; font-weight: 600; color: var(--ui-text); line-height: 1.3; }
+        .login-subtitle { font-size: 0.85rem; color: var(--ui-muted); margin-top: 2px; margin-bottom: 18px; }
+        .login-field { text-align: left; margin-bottom: 13px; }
+        .login-field label { display: block; font-size: 0.85rem; color: #334155; font-weight: 500; margin-bottom: 5px; }
+        .login-input-wrap { position: relative; }
+        .login-input-icon {
+            position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+            color: #94A3B8; display: flex; pointer-events: none;
+        }
+        .login-input {
+            width: 100%; padding: 10px 42px 10px 40px;
+            border: 1.5px solid #E2E8F0; border-radius: 10px;
+            background: #F8FAFC; color: var(--ui-text); font-size: 0.96rem;
+            outline: none; transition: 0.2s;
+        }
+        .login-input:focus {
+            background: #FFFFFF; border-color: var(--ui-primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+        .login-btn-primary {
+            width: 100%; padding: 11px; margin-top: 4px;
+            background: var(--ui-primary); color: #FFFFFF;
+            border: none; border-radius: 10px; font-size: 1rem; font-weight: 500;
+            cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24); transition: 0.2s;
+        }
+        .login-btn-primary:hover { background: var(--ui-primary-hover); transform: translateY(-1px); }
+        .login-divider {
+            display: flex; align-items: center; gap: 12px;
+            margin: 13px 0; color: #94A3B8; font-size: 0.82rem;
+        }
+        .login-divider::before, .login-divider::after { content: ""; flex: 1; height: 1px; background: #E2E8F0; }
+        .login-btn-quick {
+            width: 100%; padding: 10px;
+            background: #FFFFFF; color: var(--ui-text);
+            border: 1.5px solid #CBD5E1; border-radius: 10px;
+            font-size: 0.94rem; font-weight: 500; cursor: pointer;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            transition: 0.2s;
+        }
+        .login-btn-quick:hover {
+            background: var(--ui-primary-soft); border-color: var(--ui-primary); color: var(--ui-primary);
+        }
+        .login-credit { margin-top: 16px; font-size: 0.76rem; color: #94A3B8; line-height: 1.45; }
+
+        /* ==========================================
+           2. โหมดปกติ (Classic POS เต็มจอ 2 คอลัมน์ — ไม่เว้นขอบว่างซ้ายขวา)
+        ========================================== */
+        #pos-section {
+            display: flex; flex-direction: column; width: 100%;
+            min-height: 100vh; background: var(--ui-bg); align-items: stretch;
+        }
+        #pos-section.quick-active { height: 100vh; overflow: hidden; }
+        .pos-view-pane { display: none; width: 100%; }
+        #pos-view-classic.active { display: flex; flex-direction: column; flex: 1; }
+        #pos-view-quick.active { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 14px 24px 16px; gap: 12px; }
+
+        .classic-navbar {
+            width: 100%; height: 64px; background: #FFFFFF;
+            padding: 0 28px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--ui-border); gap: 16px; flex-shrink: 0;
+        }
+        .classic-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .classic-brand img { height: 40px; flex-shrink: 0; }
+        .classic-brand h1 { font-size: 1.15rem; font-weight: 600; color: var(--ui-text); margin: 0; white-space: nowrap; }
+        .classic-nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .nav-pill-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 500;
+            cursor: pointer; border: 1px solid var(--ui-border); background: #FFFFFF; color: #334155;
+            transition: 0.18s; white-space: nowrap;
+        }
+        .nav-pill-btn:hover { background: #F8FAFC; border-color: #CBD5E1; color: var(--ui-text); }
+        .nav-pill-btn.primary-soft { background: var(--ui-primary-soft); color: var(--ui-primary); border-color: var(--ui-primary-border); }
+        .nav-pill-btn.primary-soft:hover { background: var(--ui-primary); color: #FFFFFF; border-color: var(--ui-primary); }
+        .nav-pill-btn.danger-soft { background: var(--ui-crimson-soft); color: var(--ui-crimson); border-color: var(--ui-crimson-border); }
+        .nav-pill-btn.danger-soft:hover { background: var(--ui-crimson); color: #FFFFFF; }
+
+        .classic-workspace {
+            width: 100%; max-width: 1440px; margin: 0 auto;
+            padding: 20px 28px 16px;
+            display: grid; grid-template-columns: 1fr 370px; gap: 20px;
+            flex: 1; align-items: start;
+        }
+        .classic-main-card {
+            background: #FFFFFF; border: 1px solid var(--ui-border); border-radius: 16px;
+            padding: 24px 28px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        }
+        .classic-side-stack { display: flex; flex-direction: column; gap: 14px; }
+        .classic-side-card {
+            background: #FFFFFF; border: 1px solid var(--ui-border); border-radius: 16px;
+            padding: 18px 20px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        }
+        .classic-stat-row {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;
+        }
+        .classic-stat-tile {
+            background: #F8FAFC; border: 1px solid var(--ui-border); border-radius: 11px; padding: 12px;
+        }
+        .classic-recent-list {
+            display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; margin-top: 10px;
+        }
+        .classic-recent-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 9px 12px; background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 9px; font-size: 0.86rem;
+        }
+
+        /* ==========================================
+           3. โหมดขายหน้าร้านด่วน (Quick POS อิงภาพตัวอย่าง — เรียบ โปร และครบเครื่อง)
+        ========================================== */
+        .quick-header-card {
+            background: #FFFFFF; border: 1px solid var(--ui-border); border-radius: 14px;
+            padding: 11px 18px; display: flex; justify-content: space-between; align-items: center;
+            gap: 14px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        }
+        .quick-header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .quick-header-icon {
+            width: 40px; height: 40px; border-radius: 11px;
+            background: var(--ui-primary); color: #FFFFFF;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .quick-header-title { font-size: 1.05rem; font-weight: 600; color: var(--ui-text); line-height: 1.2; }
+        .quick-header-sub { font-size: 0.8rem; color: var(--ui-muted); }
+        .quick-header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        /* แถว 3 การ์ดข้อมูลด้านบน (ผู้ขาย | สมาชิก | วันที่/เวลา) */
+        .quick-info-grid {
+            display: grid; grid-template-columns: 280px 1fr 270px; gap: 12px; flex-shrink: 0;
+        }
+        .q-info-card {
+            background: #FFFFFF; border: 1px solid var(--ui-border); border-radius: 13px;
+            padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.02); min-width: 0;
+        }
+        .q-info-label { font-size: 0.75rem; color: var(--ui-muted); display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
+        .q-info-val { font-size: 0.96rem; font-weight: 600; color: var(--ui-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .q-search-input {
+            flex: 1; min-width: 140px; padding: 8px 12px; font-size: 0.94rem;
+            border: 1.5px solid #E2E8F0; border-radius: 9px; background: #F8FAFC; outline: none; transition: 0.2s;
+        }
+        .q-search-input:focus { background: #FFFFFF; border-color: var(--ui-primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+
+        .q-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 8px 13px; border-radius: 9px; font-size: 0.88rem; font-weight: 500;
+            cursor: pointer; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155;
+            transition: 0.15s; white-space: nowrap;
+        }
+        .q-btn:hover { background: #F8FAFC; border-color: #94A3B8; }
+        .q-btn.primary { background: var(--ui-primary); color: #FFFFFF; border-color: var(--ui-primary); }
+        .q-btn.primary:hover { background: var(--ui-primary-hover); }
+        .q-btn.green { background: var(--ui-green); color: #FFFFFF; border-color: var(--ui-green); }
+        .q-btn.green:hover { background: var(--ui-green-hover); }
+        .q-btn.amber { background: var(--ui-amber-soft); color: #B45309; border-color: var(--ui-amber-border); }
+        .q-btn.amber:hover { background: #FEF3C7; }
+
+        .q-active-member {
+            display: none; align-items: center; justify-content: space-between; width: 100%;
+            gap: 10px; background: var(--ui-primary-soft); border: 1px solid var(--ui-primary-border);
+            padding: 7px 10px 7px 14px; border-radius: 9px;
+        }
+        .q-active-member.show { display: flex; }
+        .q-member-name { font-weight: 600; color: var(--ui-text); font-size: 0.95rem; }
+        .q-member-cls { color: var(--ui-primary); font-size: 0.84rem; margin-left: 4px; }
+        .q-btn-reset { background: #fff; border: 1px solid var(--ui-primary-border); color: var(--ui-muted); padding: 4px 10px; border-radius: 7px; font-size: 0.8rem; cursor: pointer; }
+        .q-btn-reset:hover { color: var(--ui-crimson); border-color: var(--ui-crimson-border); background: var(--ui-crimson-soft); }
+        .q-date-input { border: 1px solid #CBD5E1; border-radius: 8px; padding: 5px 8px; font-size: 0.86rem; color: var(--ui-text); font-weight: 500; background: #F8FAFC; outline: none; }
+
+        /* พื้นที่ขายหลัก 2 คอลัมน์ */
+        .quick-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 375px; gap: 14px; }
+
+        .q-cart-panel {
+            background: #FFFFFF; border: 1px solid var(--ui-border); border-radius: var(--ui-radius);
+            display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        }
+        .q-scan-header { padding: 13px 16px 11px; border-bottom: 1px solid #F1F5F9; display: flex; flex-direction: column; gap: 10px; }
+        .q-scan-row { display: flex; gap: 8px; align-items: center; }
+        .q-scan-wrap { position: relative; flex: 1; }
+        .q-scan-wrap .pos-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--ui-primary); pointer-events: none; }
+        .q-scan-input { width: 100%; padding: 11px 14px 11px 38px; font-size: 1.02rem; border: 1.5px solid #93C5FD; border-radius: 10px; background: #FFFFFF; outline: none; transition: 0.2s; }
+        .q-scan-input:focus { border-color: var(--ui-primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+        .q-scan-input:disabled { background: #F8FAFC; border-color: var(--ui-border); color: #94A3B8; cursor: not-allowed; }
+        .q-mode-select { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--ui-border); background: #F8FAFC; color: var(--ui-text); font-size: 0.88rem; font-weight: 500; outline: none; cursor: pointer; }
+
+        .q-quick-chips { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+        .q-quick-chips span { font-size: 0.82rem; color: var(--ui-muted); font-weight: 500; }
+        .q-chip {
+            padding: 4px 13px; border-radius: 999px;
+            border: 1px solid var(--ui-primary-border); background: var(--ui-primary-soft); color: var(--ui-primary);
+            font-size: 0.86rem; font-weight: 500; cursor: pointer; transition: 0.15s;
+        }
+        .q-chip:hover:not(:disabled) { background: var(--ui-primary); color: #FFFFFF; }
+        .q-chip:disabled { opacity: 0.42; background: #F1F5F9; border-color: #E2E8F0; color: #94A3B8; cursor: not-allowed; }
+
+        .q-table-scroll { flex: 1; overflow-y: auto; position: relative; }
+        .q-table { width: 100%; border-collapse: collapse; }
+        .q-table th { position: sticky; top: 0; background: #F8FAFC; color: var(--ui-muted); font-size: 0.82rem; font-weight: 500; padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--ui-border); z-index: 2; }
+        .q-table td { padding: 11px 16px; border-bottom: 1px solid #F1F5F9; font-size: 0.95rem; vertical-align: middle; }
+        .q-table tr:hover td { background: #FAFCFF; }
+        .q-stepper { display: inline-flex; align-items: center; border: 1px solid var(--ui-border); border-radius: 8px; overflow: hidden; background: #FFFFFF; }
+        .q-stepper button { width: 28px; height: 28px; border: none; background: transparent; color: var(--ui-text); font-size: 1rem; font-weight: 600; cursor: pointer; }
+        .q-stepper button:hover { background: var(--ui-primary-soft); color: var(--ui-primary); }
+        .q-stepper span { min-width: 28px; text-align: center; font-size: 0.9rem; font-weight: 600; }
+        .q-del-btn { background: transparent; border: none; color: #94A3B8; width: 30px; height: 30px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .q-del-btn:hover { background: var(--ui-crimson-soft); color: var(--ui-crimson); }
+
+        .q-empty { height: 100%; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94A3B8; gap: 8px; padding: 20px; text-align: center; }
+        .q-empty svg { width: 42px; height: 42px; stroke: #CBD5E1; stroke-width: 1.5; fill: none; }
+        .q-total-mode-box { display: none; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; }
+        .q-total-mode-box.show { display: flex; }
+        .q-total-mode-input { width: 240px; text-align: center; font-size: 2.2rem; font-weight: 600; padding: 12px; border: 2px solid var(--ui-primary); border-radius: 12px; color: var(--ui-text); outline: none; }
+        .q-cart-footer { padding: 11px 16px; border-top: 1px solid #F1F5F9; display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; color: var(--ui-muted); background: #FAFCFF; }
+        .q-clear-link { background: transparent; border: none; color: var(--ui-muted); font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 7px; }
+        .q-clear-link:hover { color: var(--ui-crimson); background: var(--ui-crimson-soft); }
+
+        /* ฝั่งขวา Quick POS (จอสรุปยอดแบบต้นแบบสีกรมท่า-ทอง / ค้างจ่ายแดงเลือดหมู) */
+        .q-checkout-panel {
+            background: #FFFFFF; border: 1px solid var(--ui-border); border-radius: var(--ui-radius);
+            padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        }
+        .q-total-card {
+            background: linear-gradient(135deg, #1E1B4B 0%, #1E293B 100%);
+            color: #fff; border-radius: 12px; padding: 16px 18px; transition: background 0.25s ease;
+        }
+        .q-total-card.credit-active { background: linear-gradient(135deg, #450A0A 0%, #991B1B 100%); }
+        .q-total-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: #C7D2FE; letter-spacing: 0.4px; }
+        .q-total-card.credit-active .q-total-head { color: #FECACA; }
+        .q-pill-status { font-size: 0.72rem; padding: 2px 10px; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #6EE7B7; border: 1px solid rgba(110, 231, 183, 0.35); font-weight: 600; }
+        .q-pill-status.credit { background: rgba(254, 205, 211, 0.22); color: #FFE4E6; border: 1px solid rgba(254, 205, 211, 0.4); }
+        .q-total-num { text-align: right; font-size: 2.55rem; font-weight: 600; color: #FBBF24; margin: 6px 0 4px; line-height: 1.1; }
+        .q-total-card.credit-active .q-total-num { color: #FFFFFF; }
+        .q-total-num span { font-size: 1.35rem; color: rgba(255,255,255,0.7); font-weight: 400; margin-left: 4px; }
+        .q-total-foot { display: flex; justify-content: space-between; font-size: 0.8rem; color: rgba(255,255,255,0.72); padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.12); }
+
+        .q-pay-segment { display: grid; grid-template-columns: 1fr 1fr; background: #F1F5F9; padding: 4px; border-radius: 10px; gap: 4px; }
+        .q-pay-btn { padding: 9px 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ui-muted); font-size: 0.92rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
+        .q-pay-btn.active-cash { background: var(--ui-green-soft); color: var(--ui-green); border-color: var(--ui-green-border); }
+        .q-pay-btn.active-credit { background: var(--ui-crimson-soft); color: var(--ui-crimson); border-color: var(--ui-crimson-border); }
+        .q-pay-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+        .q-credit-lock-note { display: none; font-size: 0.78rem; color: #92400E; background: var(--ui-amber-soft); border: 1px solid var(--ui-amber-border); border-radius: 8px; padding: 6px 10px; text-align: center; }
+        .q-credit-lock-note.show { display: block; }
+
+        .q-cash-area { display: flex; flex-direction: column; gap: 10px; }
+        .q-cash-area.hidden { display: none; }
+        .q-io-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .q-io-box { background: #F8FAFC; border: 1px solid var(--ui-border); border-radius: 10px; padding: 9px 12px; }
+        .q-io-box label { display: block; font-size: 0.78rem; color: var(--ui-muted); margin-bottom: 2px; }
+        .q-io-input { width: 100%; border: none; background: transparent; font-size: 1.4rem; font-weight: 600; color: var(--ui-text); text-align: right; outline: none; }
+        .q-change-val { font-size: 1.4rem; font-weight: 700; text-align: right; color: var(--ui-green); }
+        .q-change-val.short { color: var(--ui-crimson); }
+
+        .q-denom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .q-denom { padding: 9px 6px; border-radius: 9px; border: 1px solid #E2E8F0; background: #F8FAFC; color: var(--ui-text); font-size: 0.92rem; font-weight: 500; cursor: pointer; transition: 0.15s; }
+        .q-denom:hover { background: var(--ui-primary-soft); border-color: var(--ui-primary-border); color: var(--ui-primary); }
+        .q-denom.exact { background: var(--ui-primary-soft); border-color: var(--ui-primary-border); color: var(--ui-primary); font-weight: 600; }
+        .q-denom.clear { color: var(--ui-crimson); background: var(--ui-crimson-soft); border-color: var(--ui-crimson-border); }
+
+        .q-credit-info { display: none; background: var(--ui-crimson-soft); border: 1px solid var(--ui-crimson-border); border-radius: 10px; padding: 14px; font-size: 0.88rem; color: #881337; line-height: 1.6; }
+        .q-credit-info.show { display: block; }
+        .q-submit-btn {
+            margin-top: auto; width: 100%; padding: 14px; border: none; border-radius: 11px;
+            background: var(--ui-green); color: #fff; font-size: 1.04rem; font-weight: 500;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22); transition: 0.2s;
+        }
+        .q-submit-btn:hover:not(:disabled) { background: var(--ui-green-hover); }
+        .q-submit-btn.credit { background: var(--ui-crimson); box-shadow: 0 4px 12px rgba(185, 28, 28, 0.22); }
+        .q-submit-btn.credit:hover:not(:disabled) { background: var(--ui-crimson-hover); }
+        .q-submit-btn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+        .q-fast-toggle {
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            font-size: 0.8rem; color: var(--ui-muted); cursor: pointer; user-select: none;
+        }
+
+        /* แท็บย่อย & การ์ดตั้งค่า POS ใหม่ภายใน #tab-settings */
+        .settings-subtabs { display: inline-flex; gap: 6px; background: #E2E8F0; padding: 5px; border-radius: 12px; margin-bottom: 20px; }
+        .settings-subtab-btn {
+            border: none; background: transparent; color: #475569; padding: 9px 18px; border-radius: 9px;
+            font-size: 0.94rem; font-weight: 500; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 7px;
+        }
+        .settings-subtab-btn.active { background: #FFFFFF; color: var(--ui-primary); box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
+        .settings-subpane { display: none; }
+        .settings-subpane.active { display: block; }
+
+        .pos-set-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+        .pos-set-card { background: #F8FAFC; border: 1px solid var(--ui-border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+        .pos-set-card.full { grid-column: 1 / -1; }
+        .pos-set-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--ui-border); }
+        .pos-set-title { font-size: 0.98rem; font-weight: 600; color: var(--ui-navy); }
+        .pos-set-desc { font-size: 0.82rem; color: var(--ui-muted); margin-top: 2px; }
+        .pos-new-badge { font-size: 0.68rem; font-weight: 600; color: var(--ui-primary); background: var(--ui-primary-soft); border: 1px solid var(--ui-primary-border); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+        .pos-set-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0; }
+        .pos-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+        .pos-switch input { opacity: 0; width: 0; height: 0; }
+        .pos-slider { position: absolute; cursor: pointer; inset: 0; background: #CBD5E1; border-radius: 999px; transition: 0.25s; }
+        .pos-slider:before { content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.18); transition: 0.25s; }
+        .pos-switch input:checked + .pos-slider { background: var(--ui-primary); }
+        .pos-switch input:checked + .pos-slider:before { transform: translateX(20px); }
+        .pos-opt-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+        .pos-opt-pill { padding: 8px 10px; border: 1.5px solid var(--ui-border); border-radius: 9px; background: #fff; color: var(--ui-muted); font-size: 0.86rem; font-weight: 500; cursor: pointer; text-align: center; transition: 0.18s; }
+        .pos-opt-pill.selected { background: var(--ui-primary-soft); border-color: var(--ui-primary); color: var(--ui-primary); }
+        .pos-opt-pill.selected-crimson { background: var(--ui-crimson-soft); border-color: var(--ui-crimson); color: var(--ui-crimson); }
+        .pos-tag-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+        .pos-edit-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--ui-border); font-size: 0.86rem; font-weight: 500; color: var(--ui-navy); }
+        .pos-edit-tag button { border: none; background: transparent; color: #94A3B8; cursor: pointer; font-size: 0.9rem; }
+        .pos-edit-tag button:hover { color: var(--ui-crimson); }
+
+        @media (max-width: 1120px) {
+            .classic-workspace { grid-template-columns: 1fr 310px; padding: 16px; }
+            .quick-info-grid { grid-template-columns: 230px 1fr 220px; }
+            .quick-grid { grid-template-columns: 1fr 325px; }
+            .q-total-num { font-size: 2.15rem; }
+        }
+                @media (max-width: 900px) {
+            .classic-workspace, .pos-set-grid { grid-template-columns: 1fr; }
+            .quick-info-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ==========================================
+           ปุ่มเข้าสู่ระบบด้วย Google (ใช้ร่วมกันทั้ง POS และ Admin)
+        ========================================== */
+        .login-alt-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .btn-google-auth,
+        .modal-box button.btn-google-auth {
+            width: 100%;
+            padding: 10px 16px;
+            background: #FFFFFF;
+            color: #1F2937;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 11px;
+            font-size: 0.98rem;
+            font-weight: 500;
+            font-family: 'Kanit', sans-serif;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .btn-google-auth:hover,
+        .modal-box button.btn-google-auth:hover {
+            background: #F8FAFC;
+            border-color: #94A3B8;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            transform: translateY(-1px);
+        }
+        .btn-google-auth svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
 
-    <button id="floating-manual-btn" onclick="window.showUserManual()">📖</button>
+       <button id="floating-manual-btn" onclick="window.showUserManual()" title="คู่มือการใช้งาน">
+        <svg class="pos-icon" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>คู่มือ</span>
+    </button>
 
-    <div id="pos-section">
-        <header class="pos-navbar">
-            <h1><img src="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png" alt="โลโก้">ระบบสหกรณ์โรงเรียนบ้านหาดส้มแป้น</h1>
-            <button class="btn-admin-toggle" onclick="openAdminLogin()">⚙️ ตั้งค่า (Admin)</button>
-        </header>
-
-        <main class="pos-container">
-            <div class="pos-card">
-                <div class="date-selector">
-                    <label>📅 วันที่บันทึกรายการ:</label>
-                    <input type="date" id="transaction-date">
-                    <span id="pos-clock" class="pos-clock"></span>
+            <div id="pos-section">
+        <!-- ==================================================
+             แท็บที่ 1: โหมดปกติ (Classic POS เต็มจอ 2 คอลัมน์ ไม่มีขอบว่าง)
+        =================================================== -->
+        <div id="pos-view-classic" class="pos-view-pane active">
+            <header class="classic-navbar">
+                <div class="classic-brand">
+                    <img src="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png" alt="โลโก้">
+                    <h1 data-i18n="appTitle">ระบบสหกรณ์โรงเรียนบ้านหาดส้มแป้น</h1>
                 </div>
 
-                <div class="input-group">
-                    <label id="label-student-id">1. พิมพ์ / สแกน รหัสนักเรียน (4 หลัก)</label>
-                    <input type="text" id="input-student-id" class="pos-input" placeholder="ระบุรหัสแล้วกด Enter..." autofocus autocomplete="off">
-                </div>
-
-                <div id="member-display" class="member-alert">
-                    <span id="member-name-text">ชื่อ: -</span>
-                    <button class="btn-cancel" onclick="resetPOS()">ยกเลิก / เปลี่ยนคน</button>
-                </div>
-
-                <div class="input-group">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <label id="label-amount" style="color: var(--text-muted); margin: 0; font-weight: 500;">2. รับชำระเงิน</label>
-                        <select id="pos-mode" style="padding: 5px 10px; border-radius: 6px; font-family: 'Kanit'; border: 1px solid var(--secondary-blue); background: #EBF8FF; color: var(--secondary-blue); font-weight: 500; outline: none; cursor: pointer;" onchange="changePosMode()">
-                            <option value="cart">🛒 โหมดสแกนบาร์โค้ด (ทีละชิ้น)</option>
-                            <option value="total">📝 โหมดพิมพ์ยอดรวม (พิมพ์ด่วน)</option>
-                        </select>
+                <div class="classic-nav-actions">
+                    <div class="lang-pill" title="เปลี่ยนภาษา">
+                        <button class="lang-btn active" data-lang="th" onclick="switchLanguage('th')">TH</button>
+                        <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
                     </div>
-                    <div style="display: flex; gap: 8px; align-items: stretch;">
-                        <input type="text" id="input-amount" class="pos-input" placeholder="สแกนราคาสินค้า... (กด Enter ว่างๆ เพื่อจบบิล)" disabled autocomplete="off" style="flex: 1;">
-                        <button id="btn-credit" class="btn-blue" style="font-size: 1.1rem; padding: 0 15px; display: none; background: #DD6B20; white-space: nowrap; flex-shrink: 0; border-radius: 10px;" onclick="checkout(true)">📝 ค้างไว้ก่อน</button>
-                        <button id="btn-checkout" class="btn-blue" style="font-size: 1.1rem; padding: 0 15px; display: none; background: #38A169; white-space: nowrap; flex-shrink: 0; border-radius: 10px;" onclick="checkout(false)">✅ ชำระเงิน</button>
+                    <button class="nav-pill-btn primary-soft" id="btn-open-quick-from-classic" onclick="openQuickPos('classic')">
+                        <svg class="pos-icon" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                        <span data-i18n="quickPosBtn">ขายหน้าร้านด่วน (Quick POS)</span>
+                    </button>
+                    <button class="nav-pill-btn" onclick="window.showUserManual()">
+                        <svg class="pos-icon" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                        <span data-i18n="manualBtn">คู่มือ</span>
+                    </button>
+                    <button class="nav-pill-btn" onclick="openAdminLogin()">
+                        <svg class="pos-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        <span data-i18n="adminBtn">ตั้งค่า (Admin)</span>
+                    </button>
+                    <button class="nav-pill-btn danger-soft" onclick="logoutPOS()">
+                        <svg class="pos-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span data-i18n="logoutBtn">ออกจากระบบ</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="classic-workspace">
+                <!-- ฝั่งซ้าย: จุดรับชำระหลัก (คง ID และขั้นตอนเดิมครบ) -->
+                <div class="classic-main-card">
+                    <div class="date-selector">
+                        <label style="display:flex; align-items:center; gap:7px; color:var(--ui-muted);">
+                            <svg class="pos-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span data-i18n="txDateLabel">วันที่บันทึกรายการ:</span>
+                        </label>
+                        <input type="date" id="transaction-date" onchange="syncPosDate(this.value)">
+                        <span id="pos-clock" class="pos-clock"></span>
+                    </div>
+
+                    <div class="input-group">
+                        <label id="label-student-id" data-i18n="step1Label">1. พิมพ์ / สแกน รหัสนักเรียน (4 หลัก)</label>
+                        <input type="text" id="input-student-id" class="pos-input" placeholder="ระบุรหัส (เช่น 0001, 1) แล้วกด Enter..." autofocus autocomplete="off">
+                    </div>
+
+                    <div id="member-display" class="member-alert">
+                        <span id="member-name-text">ชื่อ: -</span>
+                        <button class="btn-cancel" onclick="resetPOS()" data-i18n="changeMember">ยกเลิก / เปลี่ยนคน</button>
+                    </div>
+
+                    <div class="input-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label id="label-amount" style="color: var(--text-muted); margin: 0; font-weight: 500;" data-i18n="step2Label">2. รับชำระเงิน</label>
+                            <select id="pos-mode" style="padding: 6px 12px; border-radius: 8px; font-family: 'Kanit'; border: 1px solid var(--ui-primary-border); background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 500; outline: none; cursor: pointer;" onchange="syncPosMode(this.value)">
+                                <option value="cart">โหมดสแกนบาร์โค้ด (ทีละชิ้น)</option>
+                                <option value="total">โหมดพิมพ์ยอดรวม (พิมพ์ด่วน)</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 8px; align-items: stretch;">
+                            <input type="text" id="input-amount" class="pos-input" placeholder="สแกนราคาสินค้า... (กด Enter ว่างๆ เพื่อจบบิล)" disabled autocomplete="off" style="flex: 1;">
+                            <button id="btn-credit" class="btn-blue" style="font-size: 1.05rem; padding: 0 18px; display: none; background: var(--ui-crimson); white-space: nowrap; flex-shrink: 0; border-radius: 10px;" onclick="checkout(true)" data-i18n="creditBtn">ค้างไว้ก่อน</button>
+                            <button id="btn-checkout" class="btn-blue" style="font-size: 1.05rem; padding: 0 20px; display: none; background: var(--ui-green); white-space: nowrap; flex-shrink: 0; border-radius: 10px;" onclick="checkout(false)" data-i18n="payBtn">ชำระเงิน</button>
+                        </div>
+                    </div>
+
+                    <div style="max-height: 260px; overflow-y: auto; border: 1px solid var(--ui-border); border-radius: 10px; background: white; position: relative;">
+                        <table class="pos-table" style="margin-top: 0; width: 100%; border-collapse: separate; border-spacing: 0;">
+                            <thead style="position: sticky; top: 0; background: #F8FAFC; z-index: 10; outline: 1px solid var(--ui-border);">
+                                <tr>
+                                    <th style="padding: 12px 16px; text-align: left; color: var(--ui-muted);" data-i18n="colItem">รายการสินค้า</th>
+                                    <th class="text-right" style="padding: 12px 16px; color: var(--ui-muted);" data-i18n="colPrice">ราคา (บาท)</th>
+                                    <th style="width: 80px; text-align: center; padding: 12px 16px; color: var(--ui-muted);" data-i18n="colAction">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cart-body"></tbody>
+                            <tfoot style="position: sticky; bottom: 0; background: #FAFCFF; z-index: 10; outline: 1px solid var(--ui-border);">
+                                <tr>
+                                    <td style="padding: 14px 16px; font-size: 1.15rem; font-weight: 500;" data-i18n="netTotal">ยอดเงินสุทธิ</td>
+                                    <td class="text-right highlight-price" id="total-price" style="padding: 14px 16px;">0.00</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
                     </div>
                 </div>
 
-                <div style="max-height: 220px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px; background: white; position: relative;">
-                    <table class="pos-table" style="margin-top: 0; width: 100%; border-collapse: separate; border-spacing: 0;">
-                        <thead style="position: sticky; top: 0; background: #F7FAFC; z-index: 10; outline: 1px solid var(--border-color);">
-                            <tr>
-                                <th style="padding: 12px 15px; text-align: left; color: var(--text-muted);">รายการสินค้า</th>
-                                <th class="text-right" style="padding: 12px 15px; color: var(--text-muted);">ราคา (บาท)</th>
-                                <th style="width: 80px; text-align: center; padding: 12px 15px; color: var(--text-muted);">จัดการ</th>
-                            </tr>
-                        </thead>
-                        <tbody id="cart-body"></tbody>
-                        <tfoot style="position: sticky; bottom: 0; background: white; z-index: 10; outline: 1px solid var(--border-color); box-shadow: 0 -3px 6px rgba(0,0,0,0.02);">
-                            <tr>
-                                <td style="padding: 15px; font-size: 1.2rem; font-weight: 500;">ยอดเงินสุทธิ</td>
-                                <td class="text-right highlight-price" id="total-price" style="padding: 15px;">0.00</td>
-                                <td></td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-            </div>
-        </main>
-        <footer class="credit-footer">
-            จัดทำโดย <b>นางสาวลลิตา โชครักษ์</b> ครูโรงเรียนบ้านหาดส้มแป้น
-        </footer>
-    </div>
+                <!-- ฝั่งขวา: แผงข้อมูลผู้ขาย + ปุ่มลัด + รายการขายล่าสุดของรอบนี้ -->
+                <aside class="classic-side-stack">
+                    <div class="classic-side-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div style="font-size:0.78rem; color:var(--ui-muted);" data-i18n="cashierLabel">ผู้ทำรายการ</div>
+                                <div style="font-size:1.1rem; font-weight:600; color:var(--ui-text);" id="c-cashier-name">เจ้าหน้าที่</div>
+                            </div>
+                            <button class="q-btn" onclick="changeCashierPrompt()" data-i18n="changeCashierBtn">เปลี่ยนผู้ขาย</button>
+                        </div>
 
-    <div id="pos-login-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(235, 240, 245, 0.85); backdrop-filter: blur(10px); display: flex; justify-content: center; align-items: center; z-index: 1000;">
-        <div class="modal-box" style="background: white; padding: 45px 35px; border-radius: 20px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.08); border: 1px solid rgba(255,255,255,0.5);">
-            
-            <img src="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png" alt="โลโก้" style="height: 75px; margin-bottom: 15px;">
-            <h2 style="color: #2D3748; font-size: 1.5rem; font-weight: 600; margin-bottom: 4px;">สหกรณ์โรงเรียน</h2>
-            <p style="color: #718096; font-size: 0.9rem; margin-bottom: 30px;">School Cooperative Administration</p>
-            
-            <div style="text-align: left; margin-bottom: 20px;">
-                <label style="display: block; font-size: 0.85rem; color: #4A5568; margin-bottom: 8px; font-weight: 500;">ชื่อผู้ทำรายการ (Cashier Name)</label>
-                <div style="position: relative;">
-                    <span style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #A0AEC0; display: flex;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    </span>
-                    <input type="text" id="pos-cashier-name" placeholder="ใส่ชื่อผู้ทำรายการ" autocomplete="off" style="text-align: center !important; width: 100%; padding: 12px 45px; border: 1px solid #E2E8F0; border-radius: 10px; outline: none; font-family: 'Kanit'; font-size: 0.95rem; color: #2D3748; box-sizing: border-box; transition: 0.2s;" onfocus="this.style.borderColor='var(--secondary-blue)'; this.style.boxShadow='0 0 0 3px rgba(49, 130, 206, 0.1)'" onblur="this.style.borderColor='#E2E8F0'; this.style.boxShadow='none'">
-                </div>
-            </div>
-            
-            <div style="text-align: left; margin-bottom: 30px;">
-                <label style="display: block; font-size: 0.85rem; color: #4A5568; margin-bottom: 8px; font-weight: 500;">รหัสผ่าน (Password)</label>
-                <div style="position: relative;">
-                    <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #A0AEC0; display: flex;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                    </span>
-                    <input type="password" id="pos-cashier-pwd" placeholder="ใส่รหัสผ่าน" style="width: 100%; padding: 12px 45px 12px 42px; border: 1px solid #E2E8F0; border-radius: 10px; outline: none; font-family: 'Kanit'; font-size: 0.95rem; color: #2D3748; box-sizing: border-box; transition: 0.2s;" onfocus="this.style.borderColor='var(--secondary-blue)'; this.style.boxShadow='0 0 0 3px rgba(49, 130, 206, 0.1)'" onblur="this.style.borderColor='#E2E8F0'; this.style.boxShadow='none'">
-                    <span class="eye-icon" onclick="togglePosPassword()" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer; display: flex; color: #A0AEC0; transition: 0.2s;" onmouseover="this.style.color='#4A5568'" onmouseout="this.style.color='#A0AEC0'">
-                        <svg id="pos-eye-open" style="display:none; width:18px; height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <svg id="pos-eye-closed" style="width:18px; height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.45 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-                    </span>
-                </div>
-            </div>
-            
-            <button style="width: 100%; padding: 14px; font-size: 1.05rem; background: var(--secondary-blue); color: white; border: none; border-radius: 10px; font-weight: 500; font-family: 'Kanit'; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 8px;" onclick="loginPOS()" onmouseover="this.style.background='var(--primary-blue)'" onmouseout="this.style.background='var(--secondary-blue)'">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
-                เข้าสู่ระบบ
-            </button>
+                        <div class="classic-stat-row">
+                            <div class="classic-stat-tile">
+                                <div style="font-size:0.76rem; color:var(--ui-muted);" data-i18n="sessionSales">ยอดขายรอบนี้</div>
+                                <div style="font-size:1.15rem; font-weight:600; color:var(--ui-green); margin-top:2px;" id="c-today-sales">฿0.00</div>
+                            </div>
+                            <div class="classic-stat-tile">
+                                <div style="font-size:0.76rem; color:var(--ui-muted);" data-i18n="sessionBills">จำนวนบิล</div>
+                                <div style="font-size:1.15rem; font-weight:600; color:var(--ui-primary); margin-top:2px;"><span id="c-today-count">0</span> <span style="font-size:0.8rem; font-weight:400;" data-i18n="billsUnit">บิล</span></div>
+                            </div>
+                        </div>
 
-            <p style="margin-top: 22px; font-size: 0.8rem; color: #A0AEC0; line-height: 1.5;">
-                จัดทำโดย นางสาวลลิตา โชครักษ์<br>ครูโรงเรียนบ้านหาดส้มแป้น
-            </p>
-            
+                        <div id="c-guest-card" style="margin-top:12px;">
+                            <button class="q-btn amber" style="width:100%; padding:10px;" onclick="qSelectMember('0000')">
+                                <svg class="pos-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <span data-i18n="guestBtn">เลือกลูกค้าขาจร (0000)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="classic-side-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div style="font-size:0.95rem; font-weight:600; color:var(--ui-text);" data-i18n="recentBillsTitle">รายการล่าสุดรอบนี้</div>
+                            <span style="font-size:0.76rem; color:var(--ui-muted);" data-i18n="recentLimit">5 รายการล่าสุด</span>
+                        </div>
+                        <div class="classic-recent-list" id="c-recent-list">
+                            <div style="text-align:center; color:#94A3B8; font-size:0.86rem; padding:20px 0;">ยังไม่มีรายการขาย</div>
+                        </div>
+                    </div>
+                </aside>
+            </main>
+
+            <footer class="credit-footer" style="padding-top:4px;">
+                จัดทำโดย <b>นางสาวลลิตา โชครักษ์</b> ครูโรงเรียนบ้านหาดส้มแป้น
+            </footer>
+        </div>
+
+        <!-- ==================================================
+             แท็บที่ 2: โหมดขายหน้าร้านด่วน (Quick POS อิงโครงสร้างต้นแบบ)
+        =================================================== -->
+        <div id="pos-view-quick" class="pos-view-pane">
+            <!-- แถบหัว Quick POS + ปุ่มออกจากหน้านี้ -->
+            <header class="quick-header-card">
+                <div class="quick-header-left">
+                    <div class="quick-header-icon">
+                        <svg class="pos-icon" style="width:20px; height:20px;" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    </div>
+                    <div>
+                        <div class="quick-header-title" data-i18n="quickHeaderTitle">โหมดขายหน้าร้านด่วน (Quick POS)</div>
+                        <div class="quick-header-sub" data-i18n="quickHeaderSub">สหกรณ์โรงเรียนบ้านหาดส้มแป้น — รองรับเครื่องสแกนบาร์โค้ดและ iPad แนวนอน</div>
+                    </div>
+                </div>
+                <div class="quick-header-right">
+                    <div class="lang-pill" title="เปลี่ยนภาษา">
+                        <button class="lang-btn active" data-lang="th" onclick="switchLanguage('th')">TH</button>
+                        <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+                    </div>
+                    <button class="nav-pill-btn" onclick="window.showUserManual()">
+                        <svg class="pos-icon" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                        <span data-i18n="manualBtn">คู่มือ</span>
+                    </button>
+                    <button class="nav-pill-btn danger-soft" onclick="exitQuickPos()">
+                        <svg class="pos-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span data-i18n="exitQuickBtn">ออกจากหน้านี้</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- แถว 3 การ์ดข้อมูล: ผู้ขาย | ค้นหาสมาชิก | วันที่/เวลา -->
+            <section class="quick-info-grid">
+                <div class="q-info-card">
+                    <div style="min-width:0;">
+                        <div class="q-info-label">
+                            <svg class="pos-icon" style="width:14px; height:14px;" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <span data-i18n="cashierLabel">ผู้ขายสินค้า</span>
+                        </div>
+                        <div class="q-info-val" id="q-cashier-name">ยังไม่ได้ระบุผู้ขาย</div>
+                    </div>
+                    <button class="q-btn primary" onclick="changeCashierPrompt()" data-i18n="setCashierBtn">ระบุผู้ขาย</button>
+                </div>
+
+                <div class="q-info-card">
+                    <div id="q-search-wrap" style="display:flex; align-items:center; gap:8px; width:100%;">
+                        <input type="text" id="q-input-id" class="q-search-input" placeholder="รหัสนักเรียน / ครู (เช่น 0001, 1)..." autocomplete="off">
+                        <button class="q-btn primary" onclick="qSearchMember()">
+                            <svg class="pos-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <span data-i18n="searchBtn">ค้นหา</span>
+                        </button>
+                        <button class="q-btn amber" id="q-btn-guest" onclick="qSelectMember('0000')">
+                            <span data-i18n="guestShortBtn">ขาจร (0000)</span>
+                        </button>
+                    </div>
+                    <div class="q-active-member" id="q-active-member">
+                        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                            <svg class="pos-icon" style="color:var(--ui-primary);" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <span class="q-member-name" id="q-member-name">-</span>
+                            <span class="q-member-cls" id="q-member-cls">-</span>
+                        </div>
+                        <button class="q-btn-reset" onclick="resetPOS()" data-i18n="changeMemberShort">เปลี่ยนคน</button>
+                    </div>
+                </div>
+
+                <div class="q-info-card">
+                    <div>
+                        <div class="q-info-label" data-i18n="dateTimeLabel">วันที่และเวลา</div>
+                        <input type="date" id="q-date" class="q-date-input" onchange="syncPosDate(this.value)">
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:1.05rem; font-weight:600; color:var(--ui-text);" id="q-clock">--:--:--</div>
+                        <div style="font-size:0.75rem; color:var(--ui-green);" id="q-session-mini">0 บิล • ฿0</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- พื้นที่ทำงาน 2 คอลัมน์ -->
+            <section class="quick-grid">
+                <!-- ซ้าย: สแกนสินค้า + ค้นหาสินค้า + พักบิล + ตะกร้า -->
+                <div class="q-cart-panel">
+                    <div class="q-scan-header">
+                        <div class="q-scan-row">
+                            <div class="q-scan-wrap">
+                                <svg class="pos-icon" viewBox="0 0 24 24"><path d="M3 5v14"/><path d="M8 5v14"/><path d="M12 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/></svg>
+                                <input type="text" id="q-input-scan" class="q-scan-input" placeholder="ระบุสมาชิกด้านบนก่อนเริ่มสแกน..." disabled autocomplete="off">
+                            </div>
+                            <button class="q-btn" id="q-btn-catalog" onclick="openProductPickerModal()" title="เลือกสินค้าจากรายการ">
+                                <svg class="pos-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <span data-i18n="browseProductsBtn">ค้นหาสินค้า</span>
+                            </button>
+                            <button class="q-btn amber" id="q-btn-hold" onclick="handleHoldOrRecallBill()" title="พักบิลไว้ชั่วคราว">
+                                <svg class="pos-icon" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                                <span id="q-hold-text">พักบิล</span>
+                            </button>
+                            <select id="q-pos-mode" class="q-mode-select" onchange="syncPosMode(this.value)">
+                                <option value="cart">สแกนทีละชิ้น</option>
+                                <option value="total">พิมพ์ยอดรวม</option>
+                            </select>
+                        </div>
+                        <div class="q-quick-chips" id="q-quick-chips"></div>
+                    </div>
+
+                    <div class="q-table-scroll" id="q-table-view">
+                        <table class="q-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="colItem">รายการสินค้า</th>
+                                    <th class="text-right" style="width:90px;" data-i18n="colPriceShort">ราคา</th>
+                                    <th style="width:120px; text-align:center;" data-i18n="colQty">จำนวน</th>
+                                    <th class="text-right" style="width:100px;" data-i18n="colSubtotal">รวม</th>
+                                    <th style="width:52px; text-align:center;" data-i18n="colDel">ลบ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="q-cart-body"></tbody>
+                        </table>
+
+                        <div class="q-empty" id="q-empty-state">
+                            <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                            <div style="font-size:0.98rem; color:var(--ui-muted);" data-i18n="emptyCartTitle">ไม่มีสินค้าในตะกร้า</div>
+                            <div style="font-size:0.84rem;" data-i18n="emptyCartSub">เริ่มต้นโดยเลือกสมาชิกด้านบน แล้วสแกนบาร์โค้ด หรือกดปุ่มค้นหาสินค้า/ราคาด่วน</div>
+                        </div>
+                    </div>
+
+                    <div class="q-total-mode-box" id="q-total-view">
+                        <div style="color:var(--ui-muted); font-size:0.95rem;">พิมพ์ยอดเงินรวมของบิลนี้</div>
+                        <input type="number" id="q-total-input" class="q-total-mode-input" placeholder="0.00" min="0" oninput="qSyncManualTotal(this.value)">
+                        <div style="color:var(--ui-muted); font-size:0.82rem;">กด Enter หรือกดปุ่มบันทึกด้านขวา</div>
+                    </div>
+
+                    <div class="q-cart-footer">
+                        <span><span data-i18n="totalItemsLabel">จำนวนสินค้าทั้งหมด:</span> <b id="q-footer-count" style="color:var(--ui-text);">0 รายการ / 0 ชิ้น</b></span>
+                        <button class="q-clear-link" onclick="qClearCart()">
+                            <svg class="pos-icon" style="width:15px; height:15px;" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                            <span data-i18n="clearCartBtn">ล้างตะกร้า</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ขวา: จอดำสรุปยอด + เงินสด/ค้างจ่าย + เงินทอน + โหมดบันทึกด่วน -->
+                <aside class="q-checkout-panel">
+                    <div class="q-total-card" id="q-total-card">
+                        <div class="q-total-head">
+                            <span data-i18n="totalDueLabel">ยอดชำระสุทธิ (TOTAL DUE)</span>
+                            <span class="q-pill-status" id="q-status-pill">READY</span>
+                        </div>
+                        <div class="q-total-num" id="q-total-num">0.00<span>฿</span></div>
+                        <div class="q-total-foot">
+                            <span id="q-sub-count">ในบิลนี้: 0 รายการ • 0 ชิ้น</span>
+                            <span id="q-sub-member">ยังไม่เลือกสมาชิก</span>
+                        </div>
+                    </div>
+
+                    <div class="q-pay-segment" id="q-pay-segment">
+                        <button class="q-pay-btn active-cash" id="q-pay-cash" onclick="qSetPaymentMethod('cash')">
+                            <svg class="pos-icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+                            <span data-i18n="cashTab">เงินสด</span>
+                        </button>
+                        <button class="q-pay-btn" id="q-pay-credit" onclick="qSetPaymentMethod('credit')">
+                            <svg class="pos-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></svg>
+                            <span data-i18n="creditTab">ค้างจ่าย</span>
+                        </button>
+                    </div>
+                    <div class="q-credit-lock-note" id="q-credit-lock-note"></div>
+
+                    <div class="q-cash-area" id="q-cash-area">
+                        <div class="q-io-row">
+                            <div class="q-io-box">
+                                <label for="q-cash-in" data-i18n="cashReceivedLabel">เงินสดที่รับมา (฿)</label>
+                                <input type="number" id="q-cash-in" class="q-io-input" placeholder="0.00" min="0" oninput="qUpdateChange()">
+                            </div>
+                            <div class="q-io-box">
+                                <label id="q-change-lbl" data-i18n="changeLabel">เงินทอน (฿)</label>
+                                <div class="q-change-val" id="q-change-val">0.00</div>
+                            </div>
+                        </div>
+                        <div class="q-denom-grid" id="q-denom-grid"></div>
+                    </div>
+
+                    <div class="q-credit-info" id="q-credit-info">
+                        <b>บันทึกเป็นยอดค้างชำระ</b><br>
+                        รายการจะถูกเก็บไว้ในเมนู "ยอดค้างชำระ" และยังไม่บวกยอดซื้อสะสมจนกว่าจะรับชำระจริง
+                    </div>
+
+                    <button class="q-submit-btn" id="q-submit-btn" onclick="qSubmitSale()" disabled>
+                        <svg class="pos-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span data-i18n="submitSaleBtn">บันทึกการขาย (F10)</span>
+                    </button>
+
+                    <label class="q-fast-toggle">
+                        <input type="checkbox" id="q-fast-checkout" checked>
+                        <span data-i18n="fastCheckoutHint">โหมดชำระเงินด่วน (กด Enter ว่างๆ หรือ F10 บันทึกทันที)</span>
+                    </label>
+                </aside>
+            </section>
         </div>
     </div>
-    
+
+                <div id="pos-login-modal" class="login-screen">
+        <!-- ปุ่มเปลี่ยนภาษา มุมขวาบนหน้าล็อกอิน -->
+        <div class="login-lang-float">
+            <div class="lang-pill">
+                <button class="lang-btn active" data-lang="th" onclick="switchLanguage('th')">TH</button>
+                <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+            </div>
+        </div>
+
+        <div class="login-card-clean">
+            <img class="login-logo" src="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png" alt="โลโก้โรงเรียนบ้านหาดส้มแป้น">
+            <h2 class="login-title" data-i18n="loginTitle">สหกรณ์โรงเรียนบ้านหาดส้มแป้น</h2>
+            <p class="login-subtitle">School Cooperative Administration</p>
+
+            <div class="login-field">
+                <label for="pos-cashier-name" data-i18n="loginNameLabel">ชื่อผู้ทำรายการ (Cashier Name)</label>
+                <div class="login-input-wrap">
+                    <span class="login-input-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </span>
+                    <input type="text" id="pos-cashier-name" class="login-input" placeholder="ระบุชื่อผู้ปฏิบัติหน้าที่ (เช่น ครูลลิตา)" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="login-field">
+                <label for="pos-cashier-pwd" data-i18n="loginPwdLabel">รหัสผ่าน (Password)</label>
+                <div class="login-input-wrap">
+                    <span class="login-input-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
+                    <input type="password" id="pos-cashier-pwd" class="login-input" placeholder="ใส่รหัสผ่าน">
+                    <span class="eye-icon" onclick="togglePosPassword()" style="right: 14px; color: #94A3B8;">
+                        <svg id="pos-eye-open" style="display:none; width:18px; height:18px;" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg id="pos-eye-closed" style="width:18px; height:18px;" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.45 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </span>
+                </div>
+            </div>
+
+            <button class="login-btn-primary" onclick="loginPOS()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                <span data-i18n="loginSubmitBtn">เข้าสู่ระบบ</span>
+            </button>
+
+            <div class="login-divider"><span data-i18n="orText">หรือ</span></div>
+
+            <div class="login-alt-stack">
+                <button type="button" class="btn-google-auth" onclick="loginPosWithGoogle()">
+                    <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                    <span data-i18n="googleSignInBtn">เข้าสู่ระบบด้วย Google</span>
+                </button>
+
+                <button type="button" class="login-btn-quick" onclick="enterQuickPosFromLogin()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    <span data-i18n="quickAccessBtn">ระบบขายหน้าร้านด่วน (POS Quick Access)</span>
+                </button>
+            </div>
+
+            <p class="login-credit">
+                จัดทำโดย นางสาวลลิตา โชครักษ์<br>ครูโรงเรียนบ้านหาดส้มแป้น
+            </p>
+        </div>
+    </div>
+
     <div id="login-modal">
         <div class="modal-box">
             <span class="close-btn" onclick="closeLoginModal()">×</span>
@@ -412,8 +1152,15 @@
                 </span>
             </div>
             
-            <button onclick="verifyAdmin()">เข้าสู่ระบบ</button>
+                        <button onclick="verifyAdmin()" data-i18n="loginSubmitBtn">เข้าสู่ระบบ</button>
             <p id="pwd-error" style="color: var(--accent-red); display: none; margin-top: 15px;">รหัสผ่านไม่ถูกต้อง!</p>
+
+            <div class="login-divider" style="margin: 16px 0;"><span data-i18n="orText">หรือ</span></div>
+
+            <button type="button" class="btn-google-auth" onclick="loginAdminWithGoogle()">
+                <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                <span data-i18n="googleSignInBtn">เข้าสู่ระบบด้วย Google</span>
+            </button>
         </div>
     </div>
 
@@ -449,7 +1196,17 @@
 
             <div class="admin-content">
                 <div id="tab-dashboard" class="tab-pane active">
+                    <!-- 🌟 [เพิ่มใหม่] เครื่องมือปิดยอดประจำวัน & ส่งออก Excel (CSV) สำหรับส่งผู้บริหาร -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px; background:#FFFFFF; padding:14px 18px; border-radius:10px; border:1px solid var(--border-color);">
+                        <div style="font-size:0.94rem; color:var(--primary-blue); font-weight:500;">📌 เครื่องมือสรุปยอดและส่งออกรายงานประจำวัน</div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button class="btn-blue" style="background:#059669;" onclick="openDailyClosingReport()">🧾 สรุปปิดยอดวันนี้ (พิมพ์ใบส่งเงิน)</button>
+                            <button class="btn-blue" style="background:#1E293B;" onclick="exportSandboxCSV('transactions')">📥 ส่งออกยอดขาย (CSV/Excel)</button>
+                            <button class="btn-blue" style="background:#4F46E5;" onclick="exportSandboxCSV('members')">📥 ส่งออกสมาชิก (CSV/Excel)</button>
+                        </div>
+                    </div>
                     <div class="stats-grid">
+
                         <div class="stat-box"><p>ยอดขายรวม (POS + รายรับ (ยอดทบ))</p><h3 id="dash-sales">0.00</h3></div>
                         <div class="stat-box" style="border-left-color: var(--accent-red);"><p>รายจ่าย</p><h3 id="dash-expenses">0.00</h3></div>
                         <div class="stat-box"><p>กำไรสุทธิ (หลังหักทุกรายการ)</p><h3 id="dash-net" style="color: #38A169;">0.00</h3></div>
@@ -657,6 +1414,13 @@
                 </div>
 
                 <div id="tab-settings" class="tab-pane">
+                    <!-- แท็บย่อยสลับดู ตั้งค่า POS ใหม่ <-> ตั้งค่าระบบทั่วไป -->
+                    <div class="settings-subtabs">
+                        <button class="settings-subtab-btn active" onclick="switchSettingsSubTab('pos', this)">🛒 ตั้งค่าจุดขาย (POS ใหม่)</button>
+                        <button class="settings-subtab-btn" onclick="switchSettingsSubTab('general', this)">⚙️ ตั้งค่าระบบทั่วไป (เดิม)</button>
+                    </div>
+
+                    <div id="settings-pane-general" class="settings-subpane">
                     <div class="admin-card">
                         <h3 style="color: var(--primary-blue); margin-bottom: 20px;">⚙️ ตั้งค่าระบบ</h3>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
@@ -735,8 +1499,158 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                    </div>
 
+                    <div id="settings-pane-pos" class="settings-subpane active">
+
+                    <!-- 🌟 [เพิ่มใหม่] การ์ดตั้งค่าระบบ POS ใหม่ (เฉพาะ 5 ฟีเจอร์ที่ยังไม่มีในระบบเดิม) -->
+                    <div class="admin-card" id="pos-new-settings-card" style="border-top: 4px solid var(--ui-navy);">
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+                            <div>
+                                <h3 style="color: var(--primary-blue); margin:0;">🛒 ตั้งค่าระบบจุดขาย (POS ใหม่)</h3>
+                                <p style="color: var(--text-muted); font-size:0.86rem; margin-top:4px;">ค่าที่ปรับจะบันทึกในเบราว์เซอร์ (โหมดทดสอบ) และแสดงผลทันทีเมื่อกลับไปหน้า POS</p>
+                            </div>
+                            <button class="btn-red" onclick="resetPosConfigToDefault()">🔄 คืนค่าเริ่มต้น POS</button>
+                        </div>
+
+                        <div class="pos-set-grid">
+                            <!-- 1. รูปแบบหน้าจอ POS -->
+                            <div class="pos-set-card">
+                                <div class="pos-set-head">
+                                    <div>
+                                        <div class="pos-set-title">1. รูปแบบหน้าจอ POS</div>
+                                        <div class="pos-set-desc">กำหนดหน้าเริ่มต้นและเปิด-ปิดการใช้งาน Quick POS</div>
+                                    </div>
+                                    <span class="pos-new-badge">ใหม่</span>
+                                </div>
+                                <div class="pos-set-row">
+                                    <div>
+                                        <div style="font-size:0.9rem; font-weight:500;">เปิดใช้งานแท็บ Quick POS</div>
+                                        <div style="font-size:0.78rem; color:var(--ui-muted);">แสดงแถบสลับโหมดด้านบนสำหรับ iPad แนวนอน / คอมฯ</div>
+                                    </div>
+                                    <label class="pos-switch">
+                                        <input type="checkbox" id="cfg-enable-quick" onchange="updatePosSetting('enableQuickPos', this.checked)">
+                                        <span class="pos-slider"></span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <div style="font-size:0.86rem; font-weight:500; margin-bottom:8px;">หน้าจอเริ่มต้นเมื่อเปิดระบบ</div>
+                                    <div class="pos-opt-pills" id="cfg-default-view-pills">
+                                        <button class="pos-opt-pill" data-val="classic" onclick="updatePosSetting('defaultPosView', 'classic')">โหมดปกติ (เดิม)</button>
+                                        <button class="pos-opt-pill" data-val="quick" onclick="updatePosSetting('defaultPosView', 'quick')">Quick POS (ใหม่)</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. สิทธิ์การค้างชำระ -->
+                            <div class="pos-set-card">
+                                <div class="pos-set-head">
+                                    <div>
+                                        <div class="pos-set-title">2. สิทธิ์การค้างชำระ (Credit)</div>
+                                        <div class="pos-set-desc">ควบคุมว่าสมาชิกกลุ่มใดสามารถลงบิลค้างจ่ายได้</div>
+                                    </div>
+                                    <span class="pos-new-badge">ใหม่</span>
+                                </div>
+                                <div class="pos-opt-pills" id="cfg-credit-rule-pills">
+                                    <button class="pos-opt-pill" data-val="teacher_only" onclick="updatePosSetting('creditRule', 'teacher_only')">เฉพาะครู / บุคลากร</button>
+                                    <button class="pos-opt-pill" data-val="all" onclick="updatePosSetting('creditRule', 'all')">ครูและนักเรียน</button>
+                                    <button class="pos-opt-pill" data-val="disabled" onclick="updatePosSetting('creditRule', 'disabled')">ปิดรับค้างจ่าย</button>
+                                </div>
+                                <div style="font-size:0.78rem; color:var(--ui-muted); background:#fff; padding:9px 11px; border-radius:8px; border:1px solid var(--ui-border);">
+                                    ลูกค้าขาจร (<b>0000</b>) ถูกห้ามค้างชำระอัตโนมัติในทุกกรณี และบาร์โค้ดคำสั่ง <b>8888</b> จะอิงตามกฎนี้ค่ะ
+                                </div>
+                            </div>
+
+                            <!-- 3. ปุ่มราคาด่วน -->
+                            <div class="pos-set-card">
+                                <div class="pos-set-head">
+                                    <div>
+                                        <div class="pos-set-title">3. ปุ่ม "ราคาด่วน" (Quick POS)</div>
+                                        <div class="pos-set-desc">ปรับราคาที่ขายบ่อยสำหรับแตะเพิ่มลงตะกร้าบน iPad</div>
+                                    </div>
+                                    <span class="pos-new-badge">ใหม่</span>
+                                </div>
+                                <div class="pos-set-row">
+                                    <div style="font-size:0.9rem; font-weight:500;">แสดงแถบปุ่มราคาด่วน</div>
+                                    <label class="pos-switch">
+                                        <input type="checkbox" id="cfg-show-quick-prices" onchange="updatePosSetting('showQuickPrices', this.checked)">
+                                        <span class="pos-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="pos-tag-wrap" id="cfg-quick-prices-list"></div>
+                                <div class="form-row" style="margin-bottom:0;">
+                                    <input type="number" id="input-new-qprice" placeholder="เพิ่มราคา (เช่น 7, 12)..." style="flex:1;" min="1" max="999">
+                                    <button class="btn-blue" onclick="addQuickPriceSetting()">+ เพิ่ม</button>
+                                </div>
+                            </div>
+
+                            <!-- 4. ตัวช่วยคิดเงิน & คีย์ลัด -->
+                            <div class="pos-set-card">
+                                <div class="pos-set-head">
+                                    <div>
+                                        <div class="pos-set-title">4. ตัวช่วยคิดเงิน & ปุ่มลัด</div>
+                                        <div class="pos-set-desc">ปรับปุ่มธนบัตรด่วน ปุ่มขาจร และคีย์ลัด F10</div>
+                                    </div>
+                                    <span class="pos-new-badge">ใหม่</span>
+                                </div>
+                                <div class="pos-set-row">
+                                    <div style="font-size:0.88rem; font-weight:500;">แสดงเครื่องคิดเงินสด / เงินทอน</div>
+                                    <label class="pos-switch"><input type="checkbox" id="cfg-show-cash-calc" onchange="updatePosSetting('showCashCalc', this.checked)"><span class="pos-slider"></span></label>
+                                </div>
+                                <div class="pos-set-row">
+                                    <div style="font-size:0.88rem; font-weight:500;">แสดงปุ่มลัด "ขาจร (0000)"</div>
+                                    <label class="pos-switch"><input type="checkbox" id="cfg-show-guest-btn" onchange="updatePosSetting('showGuestBtn', this.checked)"><span class="pos-slider"></span></label>
+                                </div>
+                                <div class="pos-set-row">
+                                    <div style="font-size:0.88rem; font-weight:500;">เปิดใช้คีย์ลัด F10 เพื่อบันทึกการขาย</div>
+                                    <label class="pos-switch"><input type="checkbox" id="cfg-enable-f10" onchange="updatePosSetting('enableF10', this.checked)"><span class="pos-slider"></span></label>
+                                </div>
+                                <div style="border-top:1px solid var(--ui-border); padding-top:8px;">
+                                    <div style="font-size:0.8rem; color:var(--ui-muted); margin-bottom:6px;">ปุ่มธนบัตรด่วน (สูงสุด 4 ปุ่ม คู่กับปุ่มพอดี/ล้าง)</div>
+                                    <div class="pos-tag-wrap" id="cfg-denom-list" style="margin-bottom:8px;"></div>
+                                    <div class="form-row" style="margin-bottom:0;">
+                                        <input type="number" id="input-new-denom" placeholder="เพิ่มธนบัตร/เหรียญ (เช่น 10, 1000)..." style="flex:1;" min="1">
+                                        <button class="btn-blue" onclick="addDenomSetting()">+ เพิ่ม</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 5. รายการสินค้าบาร์โค้ด -->
+                            <div class="pos-set-card full">
+                                <div class="pos-set-head">
+                                    <div>
+                                        <div class="pos-set-title">5. รายการสินค้าบาร์โค้ด (สำหรับขยายสเกลในอนาคต)</div>
+                                        <div class="pos-set-desc">สแกนรหัสสินค้าตรงกับตารางนี้จะขึ้นชื่อสินค้าอัตโนมัติ (บาร์โค้ดราคา 4 หลักแบบเดิมยังใช้ได้ปกติ)</div>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:10px;">
+                                        <span class="pos-new-badge">ใหม่</span>
+                                        <label class="pos-switch">
+                                            <input type="checkbox" id="cfg-enable-catalog" onchange="updatePosSetting('enableProductCatalog', this.checked)">
+                                            <span class="pos-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div id="cfg-catalog-body">
+                                                                        <div class="form-row" style="flex-wrap:wrap;">
+                                        <input type="text" id="prod-code" placeholder="รหัสบาร์โค้ด (เช่น 88505)" style="width:160px;">
+                                        <input type="text" id="prod-name" placeholder="ชื่อสินค้า (เช่น ปากกาน้ำเงิน)" style="flex:1;">
+                                        <input type="number" id="prod-price" placeholder="ราคา (บาท)" style="width:115px;" min="1">
+                                        <input type="number" id="prod-stock" placeholder="สต็อก (ชิ้น)" style="width:115px;" min="0" value="50">
+                                        <button class="btn-blue" onclick="addProductItem()">+ เพิ่มสินค้า</button>
+                                    </div>
+                                    <div class="admin-table-container" style="max-height:220px; margin-top:6px;">
+                                        <table class="admin-table" style="min-width:560px;">
+                                            <thead><tr><th style="width:140px;">รหัสบาร์โค้ด</th><th>ชื่อสินค้า</th><th class="text-right" style="width:110px;">ราคา (บาท)</th><th class="text-right" style="width:110px;">คงเหลือ</th><th style="width:80px; text-align:center;">ลบ</th></tr></thead>
+                                            <tbody id="cfg-product-tbody"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
@@ -798,14 +1712,19 @@
             appId: "1:383328934393:web:0a326b1e0098b7d6cf4528"
         };
         
-        // 🌟 1. สั่งเริ่มเปิดระบบ Firebase
-        firebase.initializeApp(firebaseConfig); 
-        
-        // 🌟 2. เชื่อมต่อฐานข้อมูล
-        const db = firebase.firestore();
-        db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
-        console.warn("เปิดโหมดออฟไลน์ไม่สำเร็จ:", err.code);
-       });
+        // 🛡️ false = เชื่อมฐานข้อมูล Firebase + Google Sheets จริง
+        const SANDBOX_NO_DB = false;
+        let db = null;
+
+        if (!SANDBOX_NO_DB) {
+            // 🌟 1. สั่งเริ่มเปิดระบบ Firebase
+            firebase.initializeApp(firebaseConfig); 
+            // 🌟 2. เชื่อมต่อฐานข้อมูล
+            db = firebase.firestore();
+            db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
+                console.warn("เปิดโหมดออฟไลน์ไม่สำเร็จ:", err.code);
+            });
+        }
 
         // ==========================================
         // UI & คู่มือการใช้งานฉบับสมบูรณ์ (อัปเดตล่าสุด)
@@ -903,12 +1822,14 @@
                 loginModal.style.display = 'none'; 
                 posSection.style.display = 'none'; 
                 adminSection.style.display = 'flex';
+                document.body.classList.add('in-admin');
                 
                 // คืนค่าปุ่ม
                 btn.innerText = oldText;
                 btn.disabled = false;
 
                 if(!adminInitialized) { initRealtimeListeners(); adminInitialized = true; }
+                if(typeof window.onAdminLoggedIn === 'function') window.onAdminLoggedIn();
                 Swal.fire({ title: 'เข้าสู่ระบบสำเร็จ', icon: 'success', timer: 1000, showConfirmButton: false });
                 
             } catch(e) { 
@@ -1301,8 +2222,8 @@ if (lbAmt)        { lbAmt.innerText = "2. สแกนบาร์โค้ด�
             if (!nameInput) return Swal.fire('แจ้งเตือน', 'กรุณาระบุชื่อผู้ทำรายการค่ะ', 'warning');
             if (!pwdInput) return Swal.fire('แจ้งเตือน', 'กรุณาระบุรหัสผ่านค่ะ', 'warning');
 
-            // 🌟 เพิ่มลูกเล่น: ปรับปุ่มให้เป็นสถานะโหลด
-            const btn = document.querySelector('#pos-login-modal button');
+                        // 🌟 เพิ่มลูกเล่น: ปรับปุ่มให้เป็นสถานะโหลด (เจาะจงปุ่มเข้าสู่ระบบ ไม่ไปจับปุ่ม TH/EN)
+            const btn = document.querySelector('#pos-login-modal .login-btn-primary');
             const oldHtml = btn.innerHTML;
             btn.innerHTML = "⏳ กำลังตรวจสอบ...";
             btn.disabled = true;
@@ -1314,7 +2235,7 @@ if (lbAmt)        { lbAmt.innerText = "2. สแกนบาร์โค้ด�
 
                 window.currentCashierName = nameInput || "เจ้าหน้าที่";
                 document.getElementById('pos-login-modal').style.display = 'none'; 
-                document.getElementById('input-student-id').focus(); 
+                if(typeof window.onPosLoggedIn === 'function') window.onPosLoggedIn(); 
                 
                 // คืนค่าปุ่มเดิมเผื่อล็อกเอาต์
                 btn.innerHTML = oldHtml;
@@ -2870,14 +3791,1433 @@ let weeklyData = weekKeys.map(k => weekMap[k]);
                 }
             }
         };
-        // 🌟 ปลุกพ่อบ้าน Service Worker ให้ทำงานเตรียมออฟไลน์
-        if ('serviceWorker' in navigator) {
+          // 🌟 ปลุกพ่อบ้าน Service Worker เฉพาะตอนใช้งานจริง (ปิดไว้ในโหมดทดสอบเพื่อไม่ให้ติดแคช)
+        if (!SANDBOX_NO_DB && 'serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./service-worker.js')
                 .then((reg) => console.log('✅ ระบบออฟไลน์พร้อมทำงาน!'))
                 .catch((err) => console.error('❌ เปิดระบบออฟไลน์ไม่สำเร็จ:', err));
             });
         }
+                
+        // ==========================================================
+        // 🌟 [Production Ready] Dual POS + Quick Access + TH/EN + Firestore + Google Sheets
+        //    รองรับทั้ง SANDBOX_NO_DB = false (ใช้งานจริง) และ true (ทดสอบ)
+        // ==========================================================
+        (function initDualPosModule() {
+            const IS_SANDBOX = (typeof SANDBOX_NO_DB !== 'undefined' && SANDBOX_NO_DB);
+            const STORAGE_KEY = 'bhsp_pos_config_v2';
+
+            // ⚠️ ใส่อีเมล Google จริงของครู/ผู้ดูแลที่อนุญาตให้เข้าหน้า Admin
+            const ALLOWED_ADMIN_EMAILS = [
+                'admin@banhadsompan.ac.th',
+                'lalita@banhadsompan.ac.th'
+            ];
+
+            const DEFAULT_POS_CONFIG = {
+                enableQuickPos: true,
+                defaultPosView: 'classic',      // 'classic' | 'quick'
+                creditRule: 'teacher_only',     // 'teacher_only' | 'all' | 'disabled'
+                showQuickPrices: true,
+                quickPrices: [5, 10, 15, 20, 25, 30],
+                showCashCalc: true,
+                denominations: [20, 50, 100, 500],
+                showGuestBtn: true,
+                enableF10: true,
+                enableProductCatalog: true,
+                lang: 'th',
+                products: {}
+            };
+
+            const I18N = {
+                th: {
+                    appTitle: 'ระบบสหกรณ์โรงเรียนบ้านหาดส้มแป้น',
+                    loginTitle: 'สหกรณ์โรงเรียนบ้านหาดส้มแป้น',
+                    loginNameLabel: 'ชื่อผู้ทำรายการ (Cashier Name)',
+                    loginPwdLabel: 'รหัสผ่าน (Password)',
+                    loginSubmitBtn: 'เข้าสู่ระบบ',
+                    orText: 'หรือ',
+                    googleSignInBtn: 'เข้าสู่ระบบด้วย Google',
+                    quickAccessBtn: 'ระบบขายหน้าร้านด่วน (POS Quick Access)',
+                    quickPosBtn: 'ขายหน้าร้านด่วน (Quick POS)',
+                    manualBtn: 'คู่มือ',
+                    adminBtn: 'ตั้งค่า (Admin)',
+                    logoutBtn: 'ออกจากระบบ',
+                    txDateLabel: 'วันที่บันทึกรายการ:',
+                    step1Label: '1. พิมพ์ / สแกน รหัสนักเรียน (4 หลัก)',
+                    step2Label: '2. รับชำระเงิน',
+                    changeMember: 'ยกเลิก / เปลี่ยนคน',
+                    changeMemberShort: 'เปลี่ยนคน',
+                    creditBtn: 'ค้างไว้ก่อน',
+                    payBtn: 'ชำระเงิน',
+                    colItem: 'รายการสินค้า',
+                    colPrice: 'ราคา (บาท)',
+                    colPriceShort: 'ราคา',
+                    colQty: 'จำนวน',
+                    colSubtotal: 'รวม',
+                    colDel: 'ลบ',
+                    colAction: 'จัดการ',
+                    netTotal: 'ยอดเงินสุทธิ',
+                    cashierLabel: 'ผู้ขายสินค้า',
+                    changeCashierBtn: 'เปลี่ยนผู้ขาย',
+                    setCashierBtn: 'ระบุผู้ขาย',
+                    sessionSales: 'ยอดขายรอบนี้',
+                    sessionBills: 'จำนวนบิล',
+                    billsUnit: 'บิล',
+                    guestBtn: 'เลือกลูกค้าขาจร (0000)',
+                    guestShortBtn: 'ขาจร (0000)',
+                    recentBillsTitle: 'รายการล่าสุดรอบนี้',
+                    recentLimit: '5 รายการล่าสุด',
+                    quickHeaderTitle: 'โหมดขายหน้าร้านด่วน (Quick POS)',
+                    quickHeaderSub: 'สหกรณ์โรงเรียนบ้านหาดส้มแป้น — รองรับเครื่องสแกนบาร์โค้ดและ iPad แนวนอน',
+                    exitQuickBtn: 'ออกจากหน้านี้',
+                    searchBtn: 'ค้นหา',
+                    dateTimeLabel: 'วันที่และเวลา',
+                    browseProductsBtn: 'ค้นหาสินค้า',
+                    emptyCartTitle: 'ไม่มีสินค้าในตะกร้า',
+                    emptyCartSub: 'เริ่มต้นโดยเลือกสมาชิกด้านบน แล้วสแกนบาร์โค้ด หรือกดปุ่มค้นหาสินค้า/ราคาด่วน',
+                    totalItemsLabel: 'จำนวนสินค้าทั้งหมด:',
+                    clearCartBtn: 'ล้างตะกร้า',
+                    totalDueLabel: 'ยอดชำระสุทธิ (TOTAL DUE)',
+                    cashTab: 'เงินสด',
+                    creditTab: 'ค้างจ่าย',
+                    cashReceivedLabel: 'เงินสดที่รับมา (฿)',
+                    changeLabel: 'เงินทอน (฿)',
+                    submitSaleBtn: 'บันทึกการขาย (F10)',
+                    fastCheckoutHint: 'โหมดชำระเงินด่วน (กด Enter ว่างๆ หรือ F10 บันทึกทันที)'
+                },
+                en: {
+                    appTitle: 'Ban Had Som Paen School Cooperative',
+                    loginTitle: 'Ban Had Som Paen Cooperative',
+                    loginNameLabel: 'Cashier Name',
+                    loginPwdLabel: 'Password',
+                    loginSubmitBtn: 'Sign In',
+                    orText: 'or',
+                    googleSignInBtn: 'Continue with Google',
+                    quickAccessBtn: 'Quick POS (Express Access)',
+                    quickPosBtn: 'Quick POS',
+                    manualBtn: 'Guide',
+                    adminBtn: 'Admin',
+                    logoutBtn: 'Sign Out',
+                    txDateLabel: 'Transaction Date:',
+                    step1Label: '1. Scan / Enter Student ID (4 digits)',
+                    step2Label: '2. Payment / Scan Items',
+                    changeMember: 'Cancel / Change',
+                    changeMemberShort: 'Change',
+                    creditBtn: 'Credit',
+                    payBtn: 'Pay Now',
+                    colItem: 'Item',
+                    colPrice: 'Price (THB)',
+                    colPriceShort: 'Price',
+                    colQty: 'Qty',
+                    colSubtotal: 'Subtotal',
+                    colDel: 'Del',
+                    colAction: 'Action',
+                    netTotal: 'Net Total',
+                    cashierLabel: 'Cashier',
+                    changeCashierBtn: 'Switch',
+                    setCashierBtn: 'Set Cashier',
+                    sessionSales: 'Session Sales',
+                    sessionBills: 'Bills',
+                    billsUnit: 'bills',
+                    guestBtn: 'Walk-in Guest (0000)',
+                    guestShortBtn: 'Guest (0000)',
+                    recentBillsTitle: 'Recent Transactions',
+                    recentLimit: 'Latest 5',
+                    quickHeaderTitle: 'Quick POS Mode',
+                    quickHeaderSub: 'Ban Had Som Paen School Cooperative — Barcode & iPad Ready',
+                    exitQuickBtn: 'Exit Quick POS',
+                    searchBtn: 'Search',
+                    dateTimeLabel: 'Date & Time',
+                    browseProductsBtn: 'Products',
+                    emptyCartTitle: 'Cart is empty',
+                    emptyCartSub: 'Select a member above, then scan barcode or tap quick price chips',
+                    totalItemsLabel: 'Total Items:',
+                    clearCartBtn: 'Clear Cart',
+                    totalDueLabel: 'TOTAL DUE',
+                    cashTab: 'Cash',
+                    creditTab: 'Credit',
+                    cashReceivedLabel: 'Cash Received (฿)',
+                    changeLabel: 'Change (฿)',
+                    submitSaleBtn: 'Complete Sale (F10)',
+                    fastCheckoutHint: 'Fast checkout (Press empty Enter or F10 to save)'
+                }
+            };
+
+            function loadLocalConfig() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) return Object.assign({}, DEFAULT_POS_CONFIG, JSON.parse(saved));
+                } catch (e) {}
+                return JSON.parse(JSON.stringify(DEFAULT_POS_CONFIG));
+            }
+
+            let posConfig = loadLocalConfig();
+
+            function savePosConfig(syncCloud = true) {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(posConfig)); } catch (e) {}
+                if (!IS_SANDBOX && syncCloud && db && firebase.auth().currentUser) {
+                    db.collection("settings").doc("pos_config").set(posConfig, { merge: true })
+                      .catch(err => console.warn("Sync pos_config warning:", err));
+                }
+            }
+
+            async function loadPosConfigFromCloud() {
+                if (IS_SANDBOX || !db) return;
+                try {
+                    const doc = await db.collection("settings").doc("pos_config").get();
+                    if (doc.exists) {
+                        posConfig = Object.assign({}, DEFAULT_POS_CONFIG, doc.data());
+                        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(posConfig)); } catch (e) {}
+                    }
+                } catch (e) { console.warn("Load pos_config warning:", e); }
+            }
+
+            const SESSION_TRANSACTIONS = [];
+            let isLookingUpMember = false;
+            let isSubmittingSale = false;
+
+            const dualState = {
+                activeView: posConfig.enableQuickPos ? posConfig.defaultPosView : 'classic',
+                quickEntryOrigin: 'classic',
+                posMode: 'cart',
+                paymentMethod: 'cash',
+                member: null,
+                cart: [],
+                manualTotal: 0,
+                heldBill: null
+            };
+
+            // เปลี่ยนภาษา TH / EN
+            window.switchLanguage = function(lang) {
+                posConfig.lang = lang === 'en' ? 'en' : 'th';
+                savePosConfig(false);
+                applyLanguage();
+            };
+            function applyLanguage() {
+                const dict = I18N[posConfig.lang] || I18N.th;
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (dict[key]) el.innerText = dict[key];
+                });
+                document.querySelectorAll('.lang-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.lang === posConfig.lang);
+                });
+                updateHoldBtnUI();
+            }
+
+            // นาฬิกาและวันที่ฝั่ง Quick POS
+            const qDateEl = document.getElementById('q-date');
+            if (qDateEl && dateIn) qDateEl.value = dateIn.value;
+            setInterval(() => {
+                const qClock = document.getElementById('q-clock');
+                if (qClock) qClock.innerText = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }, 1000);
+
+            window.syncPosDate = function(val) {
+                if (dateIn) dateIn.value = val;
+                if (qDateEl) qDateEl.value = val;
+            };
+
+            function canMemberUseCredit() {
+                if (posConfig.creditRule === 'disabled') return { allowed: false, reason: 'ระบบปิดรับการค้างชำระชั่วคราว' };
+                if (!dualState.member) return { allowed: true, reason: '' };
+                if (dualState.member.id === '0000') return { allowed: false, reason: 'ลูกค้าขาจร (0000) ไม่สามารถค้างชำระได้' };
+                if (posConfig.creditRule === 'teacher_only' && !dualState.member.isTeacher) {
+                    return { allowed: false, reason: 'อนุญาตค้างชำระเฉพาะครู / บุคลากรเท่านั้น' };
+                }
+                return { allowed: true, reason: '' };
+            }
+
+            // Hook หลังล็อกอิน POS / Admin จริงสำเร็จ
+            window.onPosLoggedIn = async function() {
+                await loadPosConfigFromCloud();
+                dualState.activeView = posConfig.enableQuickPos ? posConfig.defaultPosView : 'classic';
+                dualState.quickEntryOrigin = 'classic';
+                applyPosViewLayout();
+                renderDualPOS();
+                applyLanguage();
+                focusCurrentPosInput();
+            };
+
+            window.onAdminLoggedIn = async function() {
+                await loadPosConfigFromCloud();
+                window.renderPosSettingsUI();
+            };
+
+            // เข้าโหมด Quick POS จากหน้าล็อกอิน (ถ้าใช้งานจริงจะยืนยันรหัส POS เพื่อเปิดสิทธิ์ Firestore)
+            window.enterQuickPosFromLogin = async function() {
+                if (!posConfig.enableQuickPos) {
+                    return Swal.fire('ปิดใช้งานอยู่', 'ผู้ดูแลระบบปิดโหมด Quick POS ไว้ในการตั้งค่าค่ะ', 'info');
+                }
+                const typedName = (document.getElementById('pos-cashier-name')?.value || '').trim();
+                let typedPwd = (document.getElementById('pos-cashier-pwd')?.value || '').trim();
+
+                if (!IS_SANDBOX && !firebase.auth().currentUser) {
+                    if (!typedPwd) {
+                        const { value: form } = await Swal.fire({
+                            title: '⚡ เข้าโหมดขายหน้าร้านด่วน',
+                            html: `
+                                <input id="qp-name" type="text" class="swal-input" placeholder="ชื่อผู้ขาย (ไม่บังคับ)" value="${escapeForHtml(typedName)}" style="margin-bottom:10px;">
+                                <input id="qp-pwd" type="password" class="swal-input" placeholder="กรอกรหัสผ่าน POS เพื่อเชื่อมต่อฐานข้อมูล">
+                            `,
+                            showCancelButton: true,
+                            confirmButtonText: 'เปิด Quick POS',
+                            cancelButtonText: 'ยกเลิก',
+                            confirmButtonColor: '#2563EB',
+                            preConfirm: () => {
+                                const pwd = document.getElementById('qp-pwd').value.trim();
+                                if (!pwd) { Swal.showValidationMessage('กรุณากรอกรหัสผ่าน POS ค่ะ'); return false; }
+                                return { name: document.getElementById('qp-name').value.trim(), pwd };
+                            }
+                        });
+                        if (!form) return;
+                        typedPwd = form.pwd;
+                        window.currentCashierName = form.name || 'ขายด่วน (Quick POS)';
+                    } else {
+                        window.currentCashierName = typedName || 'ขายด่วน (Quick POS)';
+                    }
+                    try {
+                        Swal.fire({ title: 'กำลังเชื่อมต่อ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                        await firebase.auth().signInWithEmailAndPassword("pos@banhadsompan.ac.th", typedPwd);
+                        await loadPosConfigFromCloud();
+                        Swal.close();
+                    } catch (e) {
+                        return Swal.fire('รหัสผ่านไม่ถูกต้อง', 'ไม่สามารถเข้าโหมด Quick POS ได้ค่ะ', 'error');
+                    }
+                } else {
+                    window.currentCashierName = typedName || 'ขายด่วน (Quick POS)';
+                }
+
+                document.getElementById('pos-login-modal').style.display = 'none';
+                window.openQuickPos('login');
+            };
+
+            window.openQuickPos = function(origin = 'classic') {
+                if (!posConfig.enableQuickPos) return;
+                dualState.quickEntryOrigin = origin;
+                dualState.activeView = 'quick';
+                applyPosViewLayout();
+                renderDualPOS();
+                focusCurrentPosInput();
+            };
+
+            window.exitQuickPos = async function() {
+                if (dualState.quickEntryOrigin === 'login') {
+                    await window.logoutPOS();
+                } else {
+                    dualState.activeView = 'classic';
+                    applyPosViewLayout();
+                    renderDualPOS();
+                    focusCurrentPosInput();
+                }
+            };
+
+            window.logoutPOS = async function() {
+                window.resetPOS();
+                if (!IS_SANDBOX && firebase.auth().currentUser) {
+                    try { await firebase.auth().signOut(); } catch (e) {}
+                }
+                const pwdEl = document.getElementById('pos-cashier-pwd');
+                if (pwdEl) pwdEl.value = '';
+                document.getElementById('pos-login-modal').style.display = 'flex';
+                const nEl = document.getElementById('pos-cashier-name');
+                if (nEl) nEl.focus();
+            };
+
+            window.changeCashierPrompt = async function() {
+                const { value: name } = await Swal.fire({
+                    title: posConfig.lang === 'en' ? 'Set Cashier Name' : '👤 ระบุชื่อผู้ขายสินค้า',
+                    input: 'text',
+                    inputValue: window.currentCashierName || '',
+                    inputPlaceholder: 'เช่น ครูลลิตา หรือ นร.เวรสหกรณ์',
+                    showCancelButton: true,
+                    confirmButtonText: posConfig.lang === 'en' ? 'Save' : 'บันทึก',
+                    cancelButtonText: posConfig.lang === 'en' ? 'Cancel' : 'ยกเลิก',
+                    confirmButtonColor: '#2563EB',
+                    inputValidator: v => { if (!v || !v.trim()) return 'กรุณาระบุชื่อผู้ขายค่ะ'; }
+                });
+                if (name) {
+                    window.currentCashierName = name.trim();
+                    renderDualPOS();
+                }
+            };
+
+            function applyPosViewLayout() {
+                const vClassic = document.getElementById('pos-view-classic');
+                const vQuick = document.getElementById('pos-view-quick');
+                const openQuickBtn = document.getElementById('btn-open-quick-from-classic');
+                if (!posConfig.enableQuickPos && dualState.activeView === 'quick') dualState.activeView = 'classic';
+                if (openQuickBtn) openQuickBtn.style.display = posConfig.enableQuickPos ? 'inline-flex' : 'none';
+
+                const isQuick = dualState.activeView === 'quick';
+                if (posSection) posSection.classList.toggle('quick-active', isQuick);
+                document.body.classList.toggle('in-quick-pos', isQuick);
+                if (vClassic) vClassic.classList.toggle('active', !isQuick);
+                if (vQuick) vQuick.classList.toggle('active', isQuick);
+            }
+
+            function focusCurrentPosInput() {
+                if (posSection && posSection.style.display === 'none') return;
+                const loginEl = document.getElementById('pos-login-modal');
+                if (loginEl && loginEl.style.display !== 'none') return;
+                if (dualState.activeView === 'classic') {
+                    const idEl = document.getElementById('input-student-id');
+                    const amtEl = document.getElementById('input-amount');
+                    if (!dualState.member && idEl) idEl.focus();
+                    else if (amtEl) amtEl.focus();
+                } else {
+                    const qId = document.getElementById('q-input-id');
+                    const qScan = document.getElementById('q-input-scan');
+                    const qTot = document.getElementById('q-total-input');
+                    if (!dualState.member && qId) qId.focus();
+                    else if (dualState.posMode === 'total' && qTot) qTot.focus();
+                    else if (qScan) qScan.focus();
+                }
+            }
+
+            function getTotal() {
+                if (dualState.posMode === 'total') return dualState.manualTotal;
+                return dualState.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+            }
+
+            // ==========================================
+            // ค้นหาสมาชิกจาก Firestore จริง (รองรับ 0000 / ตัด 0 / เติม 0 / เลขไทย)
+            // ==========================================
+            window.qSelectMember = async function(rawId) {
+                if (isLookingUpMember) return;
+                let val = toArabic(String(rawId || '').trim());
+                if (!val) return;
+                if (dateIn && !dateIn.value) return Swal.fire('Error', 'กรุณาระบุวันที่ทำรายการ', 'warning');
+
+                // ล็อกช่องรหัสทันที (ป้องกันสแกนสินค้าต่อท้ายรหัสนักเรียนระหว่างรอ DB)
+                isLookingUpMember = true;
+                const cId = document.getElementById('input-student-id');
+                const cLbId = document.getElementById('label-student-id');
+                const qId = document.getElementById('q-input-id');
+                if (cId) { cId.value = ''; cId.disabled = true; }
+                if (qId) { qId.value = ''; qId.disabled = true; }
+                if (cLbId) cLbId.innerText = 'กำลังค้นหา...';
+
+                try {
+                    // 1) ลูกค้าขาจร 0000
+                    if (val === '0000') {
+                        dualState.member = { id: '0000', name: 'ลูกค้าบุคคลภายนอก', class: 'บุคคลภายนอก', isTeacher: false };
+                        if (dualState.paymentMethod === 'credit') dualState.paymentMethod = 'cash';
+                        renderDualPOS();
+                        focusCurrentPosInput();
+                        return;
+                    }
+
+                    // 2) ค้นหาใน Firestore จริง (ตรงๆ -> ตัด 0 -> เติม 0 ครบ 4 หลัก -> เลขไทย)
+                    let doc = await db.collection("members").doc(val).get();
+                    if (!doc.exists) {
+                        const stripped = val.replace(/^0+/, '') || '0';
+                        const d2 = await db.collection("members").doc(stripped).get();
+                        if (d2.exists) { doc = d2; val = stripped; }
+                    }
+                    if (!doc.exists) {
+                        const padded = val.padStart(4, '0');
+                        const d3 = await db.collection("members").doc(padded).get();
+                        if (d3.exists) { doc = d3; val = padded; }
+                    }
+                    if (!doc.exists) {
+                        const thaiVal = toThai(val);
+                        const d4 = await db.collection("members").doc(thaiVal).get();
+                        if (d4.exists) { doc = d4; val = thaiVal; }
+                    }
+
+                    if (doc.exists) {
+                        const d = doc.data();
+                        const isTeacher = window.isTeacherInfo(val, d.class);
+                        dualState.member = { id: val, name: d.name || '-', class: isTeacher ? 'ครู' : (d.class || '-'), isTeacher };
+                        if (!canMemberUseCredit().allowed && dualState.paymentMethod === 'credit') {
+                            dualState.paymentMethod = 'cash';
+                        }
+                        renderDualPOS();
+                        focusCurrentPosInput();
+                    } else {
+                        Swal.fire({ icon: 'warning', title: 'ไม่พบข้อมูล', text: 'กรุณาตรวจสอบรหัสสมาชิกอีกครั้ง' });
+                        if (cId) cId.disabled = false;
+                        if (qId) qId.disabled = false;
+                        if (cLbId) cLbId.innerText = I18N[posConfig.lang].step1Label;
+                        focusCurrentPosInput();
+                    }
+                } catch (err) {
+                    console.error("Lookup member error:", err);
+                    Swal.fire('Error', 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาลองใหม่ค่ะ', 'error');
+                    if (cId) cId.disabled = false;
+                    if (qId) qId.disabled = false;
+                    if (cLbId) cLbId.innerText = I18N[posConfig.lang].step1Label;
+                    focusCurrentPosInput();
+                } finally {
+                    isLookingUpMember = false;
+                    if (qId && !dualState.member) qId.disabled = false;
+                }
+            };
+
+            window.qSearchMember = function() {
+                const qId = document.getElementById('q-input-id');
+                if (qId && qId.value.trim()) window.qSelectMember(qId.value.trim());
+            };
+
+            // หน้าต่าง "ค้นหาสินค้า"
+            window.openProductPickerModal = function() {
+                if (!dualState.member) {
+                    return Swal.fire({ icon: 'info', title: 'กรุณาเลือกสมาชิกก่อนค่ะ', text: 'ระบุรหัสนักเรียน หรือกดปุ่ม "ขาจร (0000)" ด้านบนก่อนเลือกสินค้านะคะ' });
+                }
+                const codes = Object.keys(posConfig.products || {});
+                if (codes.length === 0) {
+                    return Swal.fire('ยังไม่มีรายการสินค้า', 'สามารถเพิ่มสินค้าได้ที่ ตั้งค่า (Admin) → ตั้งค่าจุดขาย (POS ใหม่) ค่ะ', 'info');
+                }
+                const cardsHtml = codes.map(code => {
+                    const p = posConfig.products[code];
+                    const stockText = (typeof p.stock === 'number') ? `คงเหลือ ${p.stock}` : '';
+                    const lowStyle = (typeof p.stock === 'number' && p.stock <= 5) ? 'color:#B91C1C;' : 'color:#64748B;';
+                    return `
+                        <button onclick="window.pickProductFromModal('${escapeForJs(code)}')"
+                            style="text-align:left; padding:12px 14px; border:1px solid #E2E8F0; border-radius:11px; background:#F8FAFC; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; transition:0.15s;"
+                            onmouseover="this.style.borderColor='#2563EB'; this.style.background='#EFF6FF';"
+                            onmouseout="this.style.borderColor='#E2E8F0'; this.style.background='#F8FAFC';">
+                            <div>
+                                <div style="font-weight:600; color:#0F172A; font-size:0.95rem;">${escapeForHtml(p.name)}</div>
+                                <div style="font-size:0.78rem; ${lowStyle}">รหัส ${escapeForHtml(code)} ${stockText ? '• ' + stockText : ''}</div>
+                            </div>
+                            <div style="font-weight:700; color:#2563EB; font-size:1.05rem; white-space:nowrap;">฿${Number(p.price).toFixed(2)}</div>
+                        </button>
+                    `;
+                }).join('');
+
+                Swal.fire({
+                    title: '🔍 เลือกสินค้าลงตะกร้า',
+                    width: '620px',
+                    html: `
+                        <input id="swal-prod-search" type="text" placeholder="พิมพ์ชื่อสินค้าหรือรหัสเพื่อกรอง..." style="width:100%; padding:10px 14px; border:1.5px solid #CBD5E1; border-radius:10px; margin-bottom:14px; font-family:'Kanit'; outline:none;" oninput="window.filterProductModal(this.value)">
+                        <div id="swal-prod-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; max-height:52vh; overflow-y:auto; padding:2px;">${cardsHtml}</div>
+                    `,
+                    showConfirmButton: false,
+                    showCloseButton: true
+                });
+            };
+            window.filterProductModal = function(query) {
+                const q = String(query || '').toLowerCase().trim();
+                document.querySelectorAll('#swal-prod-grid button').forEach(btn => {
+                    btn.style.display = btn.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+                });
+            };
+            window.pickProductFromModal = function(code) {
+                const p = posConfig.products[code];
+                if (!p) return;
+                addDualItem(code, p.name, Number(p.price));
+                Swal.fire({ icon: 'success', title: `เพิ่ม ${p.name} (+1)`, timer: 700, showConfirmButton: false, toast: true, position: 'top-end' });
+            };
+
+            // พักบิล / เรียกบิลคืน
+            function updateHoldBtnUI() {
+                const el = document.getElementById('q-hold-text');
+                if (!el) return;
+                el.innerText = dualState.heldBill
+                    ? (posConfig.lang === 'en' ? 'Recall (1)' : 'เรียกบิลพัก (1)')
+                    : (posConfig.lang === 'en' ? 'Hold' : 'พักบิล');
+            }
+            window.handleHoldOrRecallBill = function() {
+                if (dualState.heldBill) {
+                    if (dualState.cart.length > 0) return Swal.fire('มีสินค้าอยู่ในตะกร้า', 'กรุณาจบบิลหรือล้างตะกร้าปัจจุบันก่อนเรียกบิลที่พักไว้ค่ะ', 'warning');
+                    dualState.member = dualState.heldBill.member;
+                    dualState.cart = dualState.heldBill.cart;
+                    dualState.heldBill = null;
+                    renderDualPOS();
+                    updateHoldBtnUI();
+                    Swal.fire({ icon: 'info', title: 'เรียกบิลที่พักไว้กลับมาแล้ว', timer: 1100, showConfirmButton: false, toast: true, position: 'top-end' });
+                    return;
+                }
+                if (!dualState.member || dualState.cart.length === 0) {
+                    return Swal.fire('ไม่มีรายการให้พัก', 'ต้องเลือกสมาชิกและมีสินค้าในตะกร้าก่อนกดพักบิลค่ะ', 'info');
+                }
+                dualState.heldBill = { member: Object.assign({}, dualState.member), cart: JSON.parse(JSON.stringify(dualState.cart)) };
+                window.resetPOS();
+                updateHoldBtnUI();
+                Swal.fire({ icon: 'success', title: 'พักบิลไว้ชั่วคราวแล้ว', timer: 1300, showConfirmButton: false, toast: true, position: 'top-end' });
+            };
+
+            function handleBarcodeInput(rawStr, fromClassic = false) {
+                const val = toArabic(String(rawStr || '').trim()).toUpperCase();
+                const fastChecked = document.getElementById('q-fast-checkout') ? document.getElementById('q-fast-checkout').checked : true;
+
+                if (dualState.posMode === 'total') {
+                    if (getTotal() > 0) window.qSubmitSale('cash');
+                    return;
+                }
+                if (val === '') {
+                    if (getTotal() > 0 && (fromClassic || fastChecked)) window.qSubmitSale(fromClassic ? 'cash' : undefined);
+                    return;
+                }
+                if (val === 'PAY' || val === '9999') { if (getTotal() > 0) window.qSubmitSale('cash'); return; }
+                if (val === 'CREDIT' || val === '8888') {
+                    const check = canMemberUseCredit();
+                    if (!check.allowed) return Swal.fire('ไม่สามารถค้างชำระได้', check.reason, 'warning');
+                    if (getTotal() > 0) window.qSubmitSale('credit');
+                    return;
+                }
+                if (dualState.member && val === dualState.member.id) {
+                    return Swal.fire('⚠️ สแกนผิดพลาด!', 'เผลอยิง "บาร์โค้ดรหัสนักเรียน" ซ้ำลงในช่องราคาค่ะ', 'warning');
+                }
+                if (posConfig.enableProductCatalog && posConfig.products && posConfig.products[val]) {
+                    const p = posConfig.products[val];
+                    addDualItem(val, p.name, Number(p.price));
+                    return;
+                }
+                const price = parseFloat(val);
+                if (!isNaN(price) && price > 999) {
+                    return Swal.fire('⚠️ ยอดเงินสูงเกินจริง!', 'ราคาสินค้าต่อชิ้นไม่ควรเกิน 1,000 บาท', 'error');
+                }
+                if (!isNaN(price) && price > 0) {
+                    addDualItem(`PRICE_${price}`, `สินค้าราคา ${price} บาท`, price);
+                } else {
+                    Swal.fire({ icon: 'error', title: 'ราคาไม่ถูกต้อง', timer: 1400, showConfirmButton: false });
+                }
+            }
+
+            function addDualItem(key, name, price) {
+                const existing = dualState.cart.find(i => i.key === key);
+                if (existing) existing.qty += 1;
+                else dualState.cart.push({ key, name, price, qty: 1 });
+                renderDualPOS();
+            }
+
+            window.qAddPrice = function(price) {
+                if (!dualState.member) return;
+                addDualItem(`PRICE_${price}`, `สินค้าราคา ${price} บาท`, price);
+                const qScan = document.getElementById('q-input-scan');
+                if (qScan) qScan.focus();
+            };
+            window.qChangeQty = function(idx, delta) {
+                if (!dualState.cart[idx]) return;
+                dualState.cart[idx].qty += delta;
+                if (dualState.cart[idx].qty <= 0) dualState.cart.splice(idx, 1);
+                renderDualPOS();
+            };
+            window.qRemoveItem = function(idx) { dualState.cart.splice(idx, 1); renderDualPOS(); };
+
+            window.qClearCart = function() {
+                dualState.cart = [];
+                dualState.manualTotal = 0;
+                const cAmt = document.getElementById('input-amount');
+                const qTot = document.getElementById('q-total-input');
+                if (cAmt) cAmt.value = '';
+                if (qTot) qTot.value = '';
+                window.qClearCash();
+                renderDualPOS();
+            };
+
+            window.syncPosMode = function(mode) {
+                dualState.posMode = mode;
+                const cSel = document.getElementById('pos-mode');
+                const qSel = document.getElementById('q-pos-mode');
+                if (cSel) cSel.value = mode;
+                if (qSel) qSel.value = mode;
+                renderDualPOS();
+                focusCurrentPosInput();
+            };
+            window.changePosMode = function() {
+                const cSel = document.getElementById('pos-mode');
+                if (cSel) window.syncPosMode(cSel.value);
+            };
+
+            window.qSyncManualTotal = function(val) {
+                const num = parseFloat(toArabic(String(val || '')));
+                dualState.manualTotal = (!isNaN(num) && num > 0) ? num : 0;
+                const cAmt = document.getElementById('input-amount');
+                const qTot = document.getElementById('q-total-input');
+                if (qTot && qTot.value !== val) qTot.value = val;
+                if (dualState.posMode === 'total' && cAmt && cAmt.value !== val) cAmt.value = val;
+                renderDualSummary();
+            };
+
+            window.qSetPaymentMethod = function(method) {
+                if (method === 'credit') {
+                    const check = canMemberUseCredit();
+                    if (!check.allowed) {
+                        Swal.fire({ icon: 'info', title: 'ไม่สามารถค้างชำระได้', text: check.reason, timer: 1800, showConfirmButton: false });
+                        return;
+                    }
+                }
+                dualState.paymentMethod = method;
+                applyPaymentPanelUI();
+            };
+
+            function applyPaymentPanelUI() {
+                const cashBtn = document.getElementById('q-pay-cash');
+                const creditBtn = document.getElementById('q-pay-credit');
+                const cashArea = document.getElementById('q-cash-area');
+                const creditInfo = document.getElementById('q-credit-info');
+                const submitBtn = document.getElementById('q-submit-btn');
+                const pill = document.getElementById('q-status-pill');
+                const totalCard = document.getElementById('q-total-card');
+                const f10 = posConfig.enableF10 ? ' (F10)' : '';
+                const isEn = posConfig.lang === 'en';
+
+                if (dualState.paymentMethod === 'cash') {
+                    if (cashBtn) cashBtn.className = 'q-pay-btn active-cash';
+                    if (creditBtn) creditBtn.className = 'q-pay-btn';
+                    if (cashArea) cashArea.classList.toggle('hidden', !posConfig.showCashCalc);
+                    if (creditInfo) creditInfo.classList.remove('show');
+                    if (submitBtn) {
+                        submitBtn.classList.remove('credit');
+                        submitBtn.innerHTML = `<svg class="pos-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> ${isEn ? 'Complete Sale' : 'บันทึกการขาย'}${f10}`;
+                    }
+                    if (pill) { pill.className = 'q-pill-status'; pill.innerText = 'READY'; }
+                    if (totalCard) totalCard.classList.remove('credit-active');
+                } else {
+                    if (cashBtn) cashBtn.className = 'q-pay-btn';
+                    if (creditBtn) creditBtn.className = 'q-pay-btn active-credit';
+                    if (cashArea) cashArea.classList.add('hidden');
+                    if (creditInfo) creditInfo.classList.add('show');
+                    if (submitBtn) {
+                        submitBtn.classList.add('credit');
+                        submitBtn.innerHTML = `<svg class="pos-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> ${isEn ? 'Save Credit Bill' : 'บันทึกค้างชำระ'}${f10}`;
+                    }
+                    if (pill) { pill.className = 'q-pill-status credit'; pill.innerText = isEn ? 'CREDIT' : 'ค้างจ่าย'; }
+                    if (totalCard) totalCard.classList.add('credit-active');
+                }
+            }
+
+            window.qAddCash = function(amt) {
+                const el = document.getElementById('q-cash-in');
+                if (el) { el.value = (parseFloat(el.value) || 0) + amt; window.qUpdateChange(); }
+            };
+            window.qSetExactCash = function() {
+                const t = getTotal();
+                const el = document.getElementById('q-cash-in');
+                if (el && t > 0) { el.value = t; window.qUpdateChange(); }
+            };
+            window.qClearCash = function() {
+                const el = document.getElementById('q-cash-in');
+                if (el) el.value = '';
+                window.qUpdateChange();
+            };
+            window.qUpdateChange = function() {
+                const total = getTotal();
+                const el = document.getElementById('q-cash-in');
+                const raw = el ? el.value : '';
+                const valEl = document.getElementById('q-change-val');
+                const lblEl = document.getElementById('q-change-lbl');
+                if (!valEl || !lblEl) return;
+
+                const isEn = posConfig.lang === 'en';
+                if (raw === '' || total === 0) {
+                    lblEl.innerText = isEn ? 'Change (฿)' : 'เงินทอน (฿)'; valEl.innerText = '0.00'; valEl.classList.remove('short'); return;
+                }
+                const diff = (parseFloat(raw) || 0) - total;
+                if (diff >= 0) {
+                    lblEl.innerText = isEn ? 'Change (฿)' : 'เงินทอน (฿)'; valEl.innerText = diff.toFixed(2); valEl.classList.remove('short');
+                } else {
+                    lblEl.innerText = isEn ? 'Short by (฿)' : 'ยังขาดอีก (฿)'; valEl.innerText = Math.abs(diff).toFixed(2); valEl.classList.add('short');
+                }
+            };
+
+            function renderDualPOS() {
+                const hasMember = !!dualState.member;
+                const creditCheck = canMemberUseCredit();
+                const cashierDisplay = window.currentCashierName || 'เจ้าหน้าที่';
+
+                const cCashier = document.getElementById('c-cashier-name');
+                const qCashier = document.getElementById('q-cashier-name');
+                if (cCashier) cCashier.innerText = cashierDisplay;
+                if (qCashier) qCashier.innerText = cashierDisplay;
+
+                const paidTxs = SESSION_TRANSACTIONS.filter(t => t.status === 'paid');
+                const sumSales = paidTxs.reduce((s, t) => s + t.amount, 0);
+                const cSales = document.getElementById('c-today-sales');
+                const cCount = document.getElementById('c-today-count');
+                const qMini = document.getElementById('q-session-mini');
+                if (cSales) cSales.innerText = '฿' + sumSales.toLocaleString(undefined, { minimumFractionDigits: 2 });
+                if (cCount) cCount.innerText = SESSION_TRANSACTIONS.length;
+                if (qMini) qMini.innerText = `${SESSION_TRANSACTIONS.length} บิล • ฿${sumSales.toFixed(0)}`;
+
+                const recentList = document.getElementById('c-recent-list');
+                if (recentList) {
+                    if (SESSION_TRANSACTIONS.length === 0) {
+                        recentList.innerHTML = `<div style="text-align:center; color:#94A3B8; font-size:0.86rem; padding:22px 0;">${posConfig.lang === 'en' ? 'No transactions yet' : 'ยังไม่มีรายการขายในรอบนี้'}</div>`;
+                    } else {
+                        recentList.innerHTML = SESSION_TRANSACTIONS.slice(0, 5).map(tx => `
+                            <div class="classic-recent-item">
+                                <div style="min-width:0;">
+                                    <div style="font-weight:500; color:var(--ui-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeForHtml(tx.member_name)}</div>
+                                    <div style="font-size:0.74rem; color:var(--ui-muted);">${tx.time} • ${tx.status === 'unpaid' ? 'ค้างจ่าย' : 'เงินสด'}</div>
+                                </div>
+                                <div style="font-weight:600; color:${tx.status === 'unpaid' ? 'var(--ui-crimson)' : 'var(--ui-green)'}; white-space:nowrap;">฿${tx.amount.toFixed(2)}</div>
+                            </div>
+                        `).join('');
+                    }
+                }
+
+                const guestBtn = document.getElementById('q-btn-guest');
+                const cGuestCard = document.getElementById('c-guest-card');
+                if (guestBtn) guestBtn.style.display = posConfig.showGuestBtn ? 'inline-flex' : 'none';
+                if (cGuestCard) cGuestCard.style.display = posConfig.showGuestBtn ? 'block' : 'none';
+
+                const chipsWrap = document.getElementById('q-quick-chips');
+                if (chipsWrap) {
+                    if (posConfig.showQuickPrices && posConfig.quickPrices.length > 0 && dualState.posMode === 'cart') {
+                        chipsWrap.style.display = 'flex';
+                        chipsWrap.innerHTML = `<span>${posConfig.lang === 'en' ? 'Quick:' : 'ราคาด่วน:'}</span>` + posConfig.quickPrices.map(p =>
+                            `<button class="q-chip" onclick="qAddPrice(${p})" ${!hasMember ? 'disabled' : ''}>${p} ฿</button>`
+                        ).join('');
+                    } else {
+                        chipsWrap.style.display = 'none';
+                    }
+                }
+
+                const denomGrid = document.getElementById('q-denom-grid');
+                if (denomGrid) {
+                    denomGrid.innerHTML =
+                        `<button class="q-denom exact" onclick="qSetExactCash()">${posConfig.lang === 'en' ? 'Exact' : 'พอดี'}</button>` +
+                        posConfig.denominations.map(d => `<button class="q-denom" onclick="qAddCash(${d})">+${d}</button>`).join('') +
+                        `<button class="q-denom clear" onclick="qClearCash()">${posConfig.lang === 'en' ? 'Clear' : 'ล้างเงินสด'}</button>`;
+                }
+
+                const qPayCredit = document.getElementById('q-pay-credit');
+                const qLockNote = document.getElementById('q-credit-lock-note');
+                if (qPayCredit) qPayCredit.disabled = !creditCheck.allowed;
+                if (qLockNote) {
+                    if (!creditCheck.allowed && (hasMember || posConfig.creditRule === 'disabled')) {
+                        qLockNote.innerText = creditCheck.reason; qLockNote.classList.add('show');
+                    } else {
+                        qLockNote.classList.remove('show');
+                    }
+                }
+
+                // Classic POS
+                const cId = document.getElementById('input-student-id');
+                const cLbId = document.getElementById('label-student-id');
+                const cDisp = document.getElementById('member-display');
+                const cMText = document.getElementById('member-name-text');
+                const cAmt = document.getElementById('input-amount');
+                const cLbAmt = document.getElementById('label-amount');
+                const cBody = document.getElementById('cart-body');
+
+                if (cId) cId.disabled = hasMember;
+                if (cLbId) cLbId.innerText = hasMember ? '1. รหัสสมาชิก (รับข้อมูลสำเร็จ)' : (I18N[posConfig.lang].step1Label);
+                if (cDisp && cMText) {
+                    if (hasMember) {
+                        const status = dualState.member.class === 'ครู' ? 'ครู' : (dualState.member.id === '0000' ? 'ขาจร' : `ชั้น ${dualState.member.class}`);
+                        cMText.innerText = `รหัส ${dualState.member.id}: ${dualState.member.name} (${status})`;
+                        cDisp.style.display = 'flex';
+                    } else {
+                        cDisp.style.display = 'none';
+                    }
+                }
+                if (cAmt) {
+                    cAmt.disabled = !hasMember;
+                    cAmt.placeholder = dualState.posMode === 'total'
+                        ? 'พิมพ์ยอดรวม... กด Enter (สด) หรือคลิกปุ่ม'
+                        : 'สแกนราคาสินค้า... (กด Enter ว่างๆ เพื่อจบบิล)';
+                }
+                if (cLbAmt) {
+                    cLbAmt.innerText = hasMember ? '2. สแกนบาร์โค้ดสินค้า หรือ พิมพ์ราคา' : (I18N[posConfig.lang].step2Label);
+                    cLbAmt.style.color = hasMember ? 'var(--ui-crimson)' : 'var(--text-muted)';
+                }
+                if (cBody) {
+                    cBody.innerHTML = dualState.cart.length === 0
+                        ? `<tr><td colspan="3" style="text-align:center; padding:26px 12px; color:#94A3B8; font-size:0.9rem;">${posConfig.lang === 'en' ? 'No items yet — enter Member ID then scan price' : 'ยังไม่มีรายการสินค้า — ระบุรหัสสมาชิกแล้วสแกนราคาได้เลย'}</td></tr>`
+                        : dualState.cart.map((item, idx) => `
+                            <tr>
+                                <td>${escapeForHtml(item.name)} ${item.qty > 1 ? `<span style="color:var(--ui-muted);">× ${item.qty}</span>` : ''}</td>
+                                <td class="text-right">${(item.price * item.qty).toFixed(2)}</td>
+                                <td style="text-align:center;"><button class="btn-red" style="padding:4px 10px; font-size:0.8rem;" onclick="qRemoveItem(${idx})">ลบ</button></td>
+                            </tr>
+                        `).join('');
+                }
+
+                // Quick POS
+                const qSearchWrap = document.getElementById('q-search-wrap');
+                const qActive = document.getElementById('q-active-member');
+                if (qSearchWrap) qSearchWrap.style.display = hasMember ? 'none' : 'flex';
+                if (qActive) {
+                    if (hasMember) {
+                        document.getElementById('q-member-name').innerText = `${dualState.member.id} • ${dualState.member.name}`;
+                        document.getElementById('q-member-cls').innerText = `(${dualState.member.class})`;
+                        qActive.classList.add('show');
+                    } else {
+                        qActive.classList.remove('show');
+                    }
+                }
+
+                const qScan = document.getElementById('q-input-scan');
+                if (qScan) {
+                    qScan.disabled = !hasMember || dualState.posMode === 'total';
+                    qScan.placeholder = !hasMember
+                        ? 'ระบุสมาชิกด้านบนก่อนเริ่มสแกน...'
+                        : 'สแกนบาร์โค้ดสินค้า หรือพิมพ์ราคาแล้วกด Enter...';
+                }
+
+                const isTotal = dualState.posMode === 'total';
+                const qTableView = document.getElementById('q-table-view');
+                const qTotalView = document.getElementById('q-total-view');
+                if (qTableView) qTableView.style.display = isTotal ? 'none' : 'block';
+                if (qTotalView) qTotalView.classList.toggle('show', isTotal);
+
+                const qBody = document.getElementById('q-cart-body');
+                const qEmpty = document.getElementById('q-empty-state');
+                if (qBody && qEmpty) {
+                    if (dualState.cart.length === 0) {
+                        qBody.innerHTML = '';
+                        qEmpty.style.display = 'flex';
+                    } else {
+                        qEmpty.style.display = 'none';
+                        qBody.innerHTML = dualState.cart.map((item, idx) => `
+                            <tr>
+                                <td style="font-weight:500;">${escapeForHtml(item.name)}</td>
+                                <td class="text-right" style="color:var(--ui-muted);">${item.price.toFixed(2)}</td>
+                                <td style="text-align:center;">
+                                    <div class="q-stepper">
+                                        <button onclick="qChangeQty(${idx}, -1)">−</button>
+                                        <span>${item.qty}</span>
+                                        <button onclick="qChangeQty(${idx}, 1)">+</button>
+                                    </div>
+                                </td>
+                                <td class="text-right" style="font-weight:600; color:var(--ui-text);">${(item.price * item.qty).toFixed(2)}</td>
+                                <td style="text-align:center;">
+                                    <button class="q-del-btn" onclick="qRemoveItem(${idx})" title="ลบ">✕</button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+
+                applyPaymentPanelUI();
+                renderDualSummary();
+                updateHoldBtnUI();
+            }
+
+            function renderDualSummary() {
+                const total = getTotal();
+                const types = dualState.posMode === 'total' ? (total > 0 ? 1 : 0) : dualState.cart.length;
+                const pieces = dualState.posMode === 'total' ? (total > 0 ? 1 : 0) : dualState.cart.reduce((s, i) => s + i.qty, 0);
+                const ready = !!dualState.member && total > 0;
+                const creditAllowed = canMemberUseCredit().allowed;
+
+                if (tPrice) tPrice.innerText = total.toFixed(2);
+                if (btnCheckout) btnCheckout.style.display = ready ? 'block' : 'none';
+                if (btnCredit) btnCredit.style.display = (ready && creditAllowed) ? 'block' : 'none';
+
+                const qNum = document.getElementById('q-total-num');
+                const qFoot = document.getElementById('q-footer-count');
+                const qSubC = document.getElementById('q-sub-count');
+                const qSubM = document.getElementById('q-sub-member');
+                const qSubBtn = document.getElementById('q-submit-btn');
+
+                if (qNum) qNum.innerHTML = `${total.toFixed(2)}<span>฿</span>`;
+                if (qFoot) qFoot.innerText = `${types} รายการ / ${pieces} ชิ้น`;
+                if (qSubC) qSubC.innerText = `ในบิลนี้: ${types} รายการ • ${pieces} ชิ้น`;
+                if (qSubM) qSubM.innerText = dualState.member ? dualState.member.name : 'ยังไม่เลือกสมาชิก';
+                if (qSubBtn) qSubBtn.disabled = !ready;
+
+                window.qUpdateChange();
+            }
+
+            // ==========================================
+            // บันทึกการขายจริงลง Firebase Firestore + Google Sheets
+            // ==========================================
+            window.qSubmitSale = async function(overrideMethod) {
+                if (isSubmittingSale) return;
+                const total = getTotal();
+                if (!dualState.member || total <= 0) return;
+
+                const method = overrideMethod || dualState.paymentMethod;
+                const isCredit = (method === 'credit');
+                if (isCredit) {
+                    const check = canMemberUseCredit();
+                    if (!check.allowed) return Swal.fire('ไม่สามารถค้างชำระได้', check.reason, 'warning');
+                }
+
+                const cashEl = document.getElementById('q-cash-in');
+                const cashRaw = cashEl ? cashEl.value : '';
+                const received = parseFloat(cashRaw) || 0;
+                if (dualState.activeView === 'quick' && posConfig.showCashCalc && !isCredit && cashRaw !== '' && received < total) {
+                    return Swal.fire('เงินสดไม่ครบ', `ขาดอีก ${(total - received).toFixed(2)} บาทค่ะ`, 'warning');
+                }
+                const change = (dualState.activeView === 'quick' && posConfig.showCashCalc && !isCredit && cashRaw !== '') ? (received - total) : 0;
+
+                isSubmittingSale = true;
+                const qSubBtn = document.getElementById('q-submit-btn');
+                if (qSubBtn) qSubBtn.disabled = true;
+                if (btnCheckout) btnCheckout.disabled = true;
+                if (btnCredit) btnCredit.disabled = true;
+
+                try {
+                    const txDate = (dateIn && dateIn.value) ? dateIn.value : new Date().toLocaleDateString('en-CA');
+                    const timeNow = new Date().toLocaleTimeString('th-TH');
+                    const billStatus = isCredit ? "unpaid" : "paid";
+                    const cashierName = window.currentCashierName || 'เจ้าหน้าที่';
+
+                    // 1) เขียนลง Firestore แบบ Batch (โครงสร้างฟิลด์เหมือนระบบเดิม 100%)
+                    const batch = db.batch();
+                    if (!isCredit && dualState.member.id !== '0000') {
+                        const memberRef = db.collection("members").doc(dualState.member.id);
+                        batch.set(memberRef, { total_buy_accumulated: firebase.firestore.FieldValue.increment(total) }, { merge: true });
+                    }
+                    const txRef = db.collection("transactions").doc();
+                    batch.set(txRef, {
+                        member_id: dualState.member.id,
+                        member_name: dualState.member.name,
+                        member_class: dualState.member.class,
+                        amount: total,
+                        date: txDate,
+                        status: billStatus,
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                        recorded_by: cashierName
+                    });
+                    batch.commit().catch(e => console.error("Firestore batch sync error:", e));
+
+                    // 2) ส่งสำเนาไป Google Sheets (เหมือนเดิม 100%)
+                    const sheetStatusText = isCredit ? `${cashierName} (ติดค้างชำระ)` : cashierName;
+                    if (typeof sendToGoogleSheets === "function") {
+                        sendToGoogleSheets("Transactions", [txDate, timeNow, dualState.member.id, dualState.member.name, total, sheetStatusText]);
+                    }
+
+                    // 3) ตัดสต็อกสินค้าบาร์โค้ด (ถ้ามีลงทะเบียนไว้)
+                    if (dualState.posMode === 'cart') {
+                        let stockUpdated = false;
+                        dualState.cart.forEach(item => {
+                            if (posConfig.products && posConfig.products[item.key] && typeof posConfig.products[item.key].stock === 'number') {
+                                posConfig.products[item.key].stock = Math.max(0, posConfig.products[item.key].stock - item.qty);
+                                stockUpdated = true;
+                            }
+                        });
+                        if (stockUpdated) savePosConfig(true);
+                    }
+
+                    // 4) เก็บประวัติแสดงในแผงด้านขวาของรอบปัจจุบัน
+                    SESSION_TRANSACTIONS.unshift({
+                        date: txDate, time: timeNow,
+                        member_id: dualState.member.id, member_name: dualState.member.name,
+                        member_class: dualState.member.class, amount: total,
+                        status: billStatus, recorded_by: cashierName
+                    });
+
+                    const totalPieces = dualState.posMode === 'cart' ? dualState.cart.reduce((s, i) => s + i.qty, 0) : 1;
+                    const detail = isCredit
+                        ? `<div style="color:var(--ui-crimson); font-weight:600; margin-top:6px;">📝 บันทึกเป็น "ยอดค้างชำระ" เรียบร้อยแล้ว</div>`
+                        : `<div style="color:var(--ui-green); font-weight:600; margin-top:6px;">💵 ชำระเงินสดสำเร็จ${change > 0 ? ` • เงินทอน ฿${change.toFixed(2)}` : ''}</div>`;
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'บันทึกสำเร็จ!',
+                        html: `<div>สมาชิก: <b>${escapeForHtml(dualState.member.name)}</b></div><div style="font-size:1.5rem; font-weight:600; color:var(--ui-text); margin-top:4px;">฿${total.toFixed(2)}</div><small style="color:#64748B;">(${totalPieces} ชิ้น)</small>${detail}`,
+                        timer: 1800,
+                        showConfirmButton: false
+                    });
+                    window.resetPOS();
+                } catch (err) {
+                    console.error("Checkout Error:", err);
+                    Swal.fire('Error', 'บันทึกไม่สำเร็จ ข้อมูลในตะกร้ายังอยู่นะคะ', 'error');
+                } finally {
+                    isSubmittingSale = false;
+                    if (btnCheckout) btnCheckout.disabled = false;
+                    if (btnCredit) btnCredit.disabled = false;
+                    renderDualSummary();
+                }
+            };
+
+            // ==========================================
+            // เครื่องมือแอดมิน: ปิดยอดประจำวัน & ส่งออก Excel (CSV) จากฐานข้อมูลจริง
+            // ==========================================
+            window.openDailyClosingReport = async function() {
+                const today = new Date().toLocaleDateString('en-CA');
+                Swal.fire({ title: 'กำลังดึงยอดขายวันนี้...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+                try {
+                    const snap = await db.collection("transactions").where("date", "==", today).get();
+                    const todayTxs = [];
+                    snap.forEach(doc => todayTxs.push(doc.data()));
+
+                    const paidList = todayTxs.filter(t => t.status !== 'unpaid');
+                    const creditList = todayTxs.filter(t => t.status === 'unpaid');
+                    const cashSum = paidList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+                    const creditSum = creditList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+                    const byCashier = {};
+                    paidList.forEach(t => {
+                        const who = t.recorded_by || 'ไม่ระบุ';
+                        byCashier[who] = (byCashier[who] || 0) + (Number(t.amount) || 0);
+                    });
+                    const cashierRows = Object.keys(byCashier).length === 0
+                        ? '<tr><td colspan="2" style="text-align:center; color:#94A3B8; padding:8px;">ยังไม่มียอดรับเงินสดวันนี้</td></tr>'
+                        : Object.keys(byCashier).map(who => `<tr><td style="padding:6px 8px; border-bottom:1px solid #E2E8F0;">${escapeForHtml(who)}</td><td style="padding:6px 8px; border-bottom:1px solid #E2E8F0; text-align:right; font-weight:600;">฿${byCashier[who].toFixed(2)}</td></tr>`).join('');
+
+                    const res = await Swal.fire({
+                        title: '🧾 ใบสรุปปิดยอดประจำวัน',
+                        width: '540px',
+                        html: `
+                            <div style="text-align:left; font-size:0.94rem; color:#1E293B; line-height:1.6;">
+                                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:14px; margin-bottom:14px;">
+                                    <div>วันที่สรุปยอด: <b>${formatDisplayDate(today)}</b></div>
+                                    <div>จำนวนบิลทั้งหมด: <b>${todayTxs.length} บิล</b> (เงินสด ${paidList.length} / ค้างจ่าย ${creditList.length})</div>
+                                </div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+                                    <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:10px; padding:12px;">
+                                        <div style="font-size:0.8rem; color:#047857;">เงินสดในลิ้นชัก (ต้องส่ง)</div>
+                                        <div style="font-size:1.35rem; font-weight:700; color:#059669;">฿${cashSum.toFixed(2)}</div>
+                                    </div>
+                                    <div style="background:#FFF1F2; border:1px solid #FECDD3; border-radius:10px; padding:12px;">
+                                        <div style="font-size:0.8rem; color:#991B1B;">ยอดค้างชำระวันนี้</div>
+                                        <div style="font-size:1.35rem; font-weight:700; color:#B91C1C;">฿${creditSum.toFixed(2)}</div>
+                                    </div>
+                                </div>
+                                <div style="font-weight:600; margin-bottom:6px;">สรุปเงินสดแยกตามผู้ขาย:</div>
+                                <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">${cashierRows}</table>
+                            </div>
+                        `,
+                        showCancelButton: true,
+                        confirmButtonText: '🖨️ พิมพ์ใบส่งเงิน',
+                        cancelButtonText: 'ปิด',
+                        confirmButtonColor: '#059669'
+                    });
+
+                    if (res.isConfirmed) {
+                        const w = window.open('', '', 'width=700,height=700');
+                        w.document.write(`<html><head><title>ใบสรุปปิดยอดประจำวัน</title><link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&display=swap" rel="stylesheet"><style>body{font-family:'Kanit',sans-serif;padding:30px;color:#0F172A;}table{width:100%;border-collapse:collapse;margin-top:12px;}td,th{border:1px solid #CBD5E1;padding:8px;}</style></head><body><h2 style="text-align:center;">ใบสรุปปิดยอดประจำวัน สหกรณ์โรงเรียนบ้านหาดส้มแป้น</h2><p style="text-align:center;">วันที่ ${formatDisplayDate(today)}</p><table><tr><th>รายการ</th><th style="text-align:right;">จำนวนเงิน (บาท)</th></tr><tr><td>ยอดรับเงินสดสุทธิ (${paidList.length} บิล)</td><td style="text-align:right;font-weight:600;">${cashSum.toFixed(2)}</td></tr><tr><td>ยอดค้างชำระ (${creditList.length} บิล)</td><td style="text-align:right;">${creditSum.toFixed(2)}</td></tr><tr><td><b>รวมยอดขายทั้งหมด</b></td><td style="text-align:right;"><b>${(cashSum + creditSum).toFixed(2)}</b></td></tr></table><br><br><div style="display:flex;justify-content:space-around;margin-top:40px;text-align:center;"><div>ลงชื่อ .......................................<br>(ผู้ส่งเงิน / แคชเชียร์)</div><div>ลงชื่อ .......................................<br>(ครูผู้ตรวจรับเงิน)</div></div></body></html>`);
+                        w.document.close();
+                        setTimeout(() => { w.print(); w.close(); }, 400);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    Swal.fire('Error', 'ไม่สามารถดึงข้อมูลสรุปยอดวันนี้ได้ค่ะ', 'error');
+                }
+            };
+
+            window.exportSandboxCSV = async function(type) {
+                Swal.fire({ title: 'กำลังเตรียมไฟล์ CSV...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                try {
+                    let csv = '\uFEFF';
+                    let filename = '';
+                    const today = new Date().toLocaleDateString('en-CA');
+
+                    if (type === 'members') {
+                        const snap = await db.collection("members").get();
+                        const rows = [];
+                        snap.forEach(doc => rows.push({ id: doc.id, ...doc.data() }));
+                        rows.sort((a, b) => (parseInt(a.id) || 0) - (parseInt(b.id) || 0));
+                        csv += 'รหัส,ชื่อ-นามสกุล,ชั้นเรียน,วันที่สมัคร,จำนวนหุ้น,ยอดซื้อสะสม\n';
+                        rows.forEach(m => {
+                            csv += `"${m.id}","${(m.name||'').replace(/"/g,'""')}","${(m.class||'').replace(/"/g,'""')}","${formatDisplayDate(m.register_date)}",${m.shares||0},${m.total_buy_accumulated||0}\n`;
+                        });
+                        filename = `members_${today}.csv`;
+                    } else {
+                        const snap = await db.collection("transactions").get();
+                        const rows = [];
+                        snap.forEach(doc => {
+                            const d = doc.data();
+                            const ts = d.timestamp ? d.timestamp.toDate() : new Date();
+                            rows.push({ ...d, _ts: ts });
+                        });
+                        rows.sort((a, b) => b._ts - a._ts);
+                        csv += 'วันที่,เวลา,รหัสสมาชิก,ชื่อ-สกุล,ชั้นเรียน,ยอดเงิน,สถานะ,ผู้บันทึก\n';
+                        rows.forEach(t => {
+                            csv += `"${t.date||''}","${t._ts.toLocaleTimeString('th-TH')}","${t.member_id||''}","${(t.member_name||'').replace(/"/g,'""')}","${(t.member_class||'').replace(/"/g,'""')}",${t.amount||0},"${t.status === 'unpaid' ? 'ค้างจ่าย' : 'เงินสด'}","${(t.recorded_by||'').replace(/"/g,'""')}"\n`;
+                        });
+                        filename = `sales_${today}.csv`;
+                    }
+
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url; a.download = filename; a.click();
+                    URL.revokeObjectURL(url);
+                    Swal.fire({ icon: 'success', title: 'ดาวน์โหลดไฟล์ Excel (CSV) แล้ว', timer: 1300, showConfirmButton: false });
+                } catch (err) {
+                    console.error(err);
+                    Swal.fire('Error', 'ส่งออกไฟล์ไม่สำเร็จค่ะ', 'error');
+                }
+            };
+
+            // ==========================================
+            // จัดการตั้งค่า POS ใหม่ 5 กล่อง (บันทึกลง Firestore อัตโนมัติ)
+            // ==========================================
+            window.renderPosSettingsUI = function() {
+                const setCheck = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+                setCheck('cfg-enable-quick', posConfig.enableQuickPos);
+                setCheck('cfg-show-quick-prices', posConfig.showQuickPrices);
+                setCheck('cfg-show-cash-calc', posConfig.showCashCalc);
+                setCheck('cfg-show-guest-btn', posConfig.showGuestBtn);
+                setCheck('cfg-enable-f10', posConfig.enableF10);
+                setCheck('cfg-enable-catalog', posConfig.enableProductCatalog);
+
+                document.querySelectorAll('#cfg-default-view-pills .pos-opt-pill').forEach(btn => {
+                    btn.classList.toggle('selected', btn.dataset.val === posConfig.defaultPosView);
+                });
+                document.querySelectorAll('#cfg-credit-rule-pills .pos-opt-pill').forEach(btn => {
+                    btn.classList.remove('selected', 'selected-crimson');
+                    if (btn.dataset.val === posConfig.creditRule) {
+                        btn.classList.add(posConfig.creditRule === 'disabled' ? 'selected-crimson' : 'selected');
+                    }
+                });
+
+                const qpList = document.getElementById('cfg-quick-prices-list');
+                if (qpList) {
+                    qpList.innerHTML = posConfig.quickPrices.length === 0
+                        ? '<span style="font-size:0.82rem; color:var(--ui-muted);">ยังไม่มีปุ่มราคาด่วน</span>'
+                        : posConfig.quickPrices.map(p => `<span class="pos-edit-tag">${p} ฿ <button onclick="removeQuickPriceSetting(${p})">×</button></span>`).join('');
+                }
+
+                const dnList = document.getElementById('cfg-denom-list');
+                if (dnList) {
+                    dnList.innerHTML = posConfig.denominations.length === 0
+                        ? '<span style="font-size:0.82rem; color:var(--ui-muted);">ยังไม่มีปุ่มธนบัตรด่วน</span>'
+                        : posConfig.denominations.map(d => `<span class="pos-edit-tag">+${d} <button onclick="removeDenomSetting(${d})">×</button></span>`).join('');
+                }
+
+                const catBody = document.getElementById('cfg-catalog-body');
+                if (catBody) {
+                    catBody.style.opacity = posConfig.enableProductCatalog ? '1' : '0.45';
+                    catBody.style.pointerEvents = posConfig.enableProductCatalog ? 'auto' : 'none';
+                }
+
+                const prodTb = document.getElementById('cfg-product-tbody');
+                if (prodTb) {
+                    const codes = Object.keys(posConfig.products || {});
+                    prodTb.innerHTML = codes.length === 0
+                        ? '<tr><td colspan="5" align="center" style="color:var(--ui-muted);">ยังไม่มีรายการสินค้าบาร์โค้ด</td></tr>'
+                        : codes.map(code => {
+                            const p = posConfig.products[code];
+                            const stock = typeof p.stock === 'number' ? p.stock : 0;
+                            const stockBadge = stock <= 5
+                                ? `<span style="color:#B91C1C; font-weight:600;">${stock} (ใกล้หมด)</span>`
+                                : `<span style="color:#059669; font-weight:500;">${stock} ชิ้น</span>`;
+                            return `<tr>
+                                <td style="font-weight:500; color:var(--ui-navy);">${escapeForHtml(code)}</td>
+                                <td>${escapeForHtml(p.name)}</td>
+                                <td class="text-right">฿${Number(p.price).toFixed(2)}</td>
+                                <td class="text-right">${stockBadge}</td>
+                                <td style="text-align:center;"><button class="btn-red" style="padding:3px 8px; font-size:0.78rem;" onclick="removeProductItem('${escapeForJs(code)}')">ลบ</button></td>
+                            </tr>`;
+                        }).join('');
+                }
+            };
+
+            window.updatePosSetting = function(key, value) {
+                posConfig[key] = value;
+                if (key === 'enableQuickPos' && !value) {
+                    posConfig.defaultPosView = 'classic';
+                    dualState.activeView = 'classic';
+                }
+                if (key === 'defaultPosView' && value === 'quick') {
+                    posConfig.enableQuickPos = true;
+                }
+                savePosConfig(true);
+                window.renderPosSettingsUI();
+                applyPosViewLayout();
+                renderDualPOS();
+            };
+
+            window.addQuickPriceSetting = function() {
+                const el = document.getElementById('input-new-qprice');
+                const val = parseFloat(el ? el.value : '');
+                if (isNaN(val) || val <= 0 || val > 999) return Swal.fire('ราคาไม่ถูกต้อง', 'ระบุ 1–999 บาทค่ะ', 'warning');
+                if (!posConfig.quickPrices.includes(val)) {
+                    posConfig.quickPrices.push(val);
+                    posConfig.quickPrices.sort((a, b) => a - b);
+                    savePosConfig(true);
+                }
+                if (el) el.value = '';
+                window.renderPosSettingsUI(); renderDualPOS();
+            };
+            window.removeQuickPriceSetting = function(val) {
+                posConfig.quickPrices = posConfig.quickPrices.filter(p => p !== val);
+                savePosConfig(true); window.renderPosSettingsUI(); renderDualPOS();
+            };
+            window.addDenomSetting = function() {
+                const el = document.getElementById('input-new-denom');
+                const val = parseInt(el ? el.value : '');
+                if (isNaN(val) || val <= 0) return Swal.fire('ตัวเลขไม่ถูกต้อง', 'ระบุจำนวนเต็มค่ะ', 'warning');
+                if (posConfig.denominations.length >= 4) return Swal.fire('ครบจำนวนแล้ว', 'ใส่ปุ่มธนบัตรด่วนได้สูงสุด 4 ปุ่มค่ะ', 'info');
+                if (!posConfig.denominations.includes(val)) {
+                    posConfig.denominations.push(val);
+                    posConfig.denominations.sort((a, b) => a - b);
+                    savePosConfig(true);
+                }
+                if (el) el.value = '';
+                window.renderPosSettingsUI(); renderDualPOS();
+            };
+            window.removeDenomSetting = function(val) {
+                posConfig.denominations = posConfig.denominations.filter(d => d !== val);
+                savePosConfig(true); window.renderPosSettingsUI(); renderDualPOS();
+            };
+            window.addProductItem = function() {
+                const cEl = document.getElementById('prod-code');
+                const nEl = document.getElementById('prod-name');
+                const pEl = document.getElementById('prod-price');
+                const sEl = document.getElementById('prod-stock');
+                const code = (cEl ? cEl.value : '').trim().toUpperCase();
+                const name = (nEl ? nEl.value : '').trim();
+                const price = parseFloat(pEl ? pEl.value : '');
+                const stock = parseInt(sEl ? sEl.value : '50') || 0;
+                if (!code || !name || isNaN(price) || price <= 0) return Swal.fire('ข้อมูลไม่ครบ', 'กรุณากรอกรหัส ชื่อ และราคาให้ครบค่ะ', 'warning');
+                if (!posConfig.products) posConfig.products = {};
+                posConfig.products[code] = { name, price, stock };
+                savePosConfig(true);
+                if (cEl) cEl.value = ''; if (nEl) nEl.value = ''; if (pEl) pEl.value = ''; if (sEl) sEl.value = '50';
+                window.renderPosSettingsUI();
+            };
+            window.removeProductItem = function(code) {
+                if (posConfig.products) delete posConfig.products[code];
+                savePosConfig(true); window.renderPosSettingsUI();
+            };
+            window.resetPosConfigToDefault = function() {
+                posConfig = JSON.parse(JSON.stringify(DEFAULT_POS_CONFIG));
+                savePosConfig(true);
+                dualState.activeView = posConfig.defaultPosView;
+                window.renderPosSettingsUI();
+                applyPosViewLayout();
+                renderDualPOS();
+                applyLanguage();
+                Swal.fire({ icon: 'success', title: 'คืนค่าเริ่มต้นแล้ว', timer: 1200, showConfirmButton: false });
+            };
+
+            window.switchSettingsSubTab = function(subId, btnEl) {
+                document.querySelectorAll('.settings-subpane').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.settings-subtab-btn').forEach(b => b.classList.remove('active'));
+                const target = document.getElementById('settings-pane-' + subId);
+                if (target) target.classList.add('active');
+                if (btnEl) btnEl.classList.add('active');
+            };
+
+            // ==========================================
+            // ผูกช่องกรอก Classic POS & Quick POS ให้ใช้เครื่องยนต์เดียวกัน
+            // ==========================================
+            ['input-student-id', 'input-amount'].forEach(id => {
+                const oldEl = document.getElementById(id);
+                if (oldEl) oldEl.replaceWith(oldEl.cloneNode(true));
+            });
+
+            const newCId = document.getElementById('input-student-id');
+            if (newCId) newCId.addEventListener('keypress', e => {
+                if (e.key === 'Enter' && newCId.value.trim() !== '') window.qSelectMember(newCId.value.trim());
+            });
+            const newCAmt = document.getElementById('input-amount');
+            if (newCAmt) {
+                newCAmt.addEventListener('keypress', e => {
+                    if (e.key === 'Enter') { const v = newCAmt.value; if (dualState.posMode !== 'total') newCAmt.value = ''; handleBarcodeInput(v, true); }
+                });
+                newCAmt.addEventListener('input', e => {
+                    if (dualState.posMode === 'total') window.qSyncManualTotal(e.target.value);
+                });
+            }
+
+            const qIdInput = document.getElementById('q-input-id');
+            if (qIdInput) qIdInput.addEventListener('keypress', e => { if (e.key === 'Enter') window.qSearchMember(); });
+            const qScanInput = document.getElementById('q-input-scan');
+            if (qScanInput) qScanInput.addEventListener('keypress', e => {
+                if (e.key === 'Enter') { const v = qScanInput.value; qScanInput.value = ''; handleBarcodeInput(v, false); }
+            });
+            const qTotInput = document.getElementById('q-total-input');
+            if (qTotInput) qTotInput.addEventListener('keypress', e => { if (e.key === 'Enter' && getTotal() > 0) window.qSubmitSale(); });
+
+            const cashierNameEl = document.getElementById('pos-cashier-name');
+            if (cashierNameEl) cashierNameEl.addEventListener('keypress', e => {
+                if (e.key === 'Enter') { const p = document.getElementById('pos-cashier-pwd'); if (p) p.focus(); }
+            });
+
+            document.addEventListener('keydown', e => {
+                const fastEl = document.getElementById('q-fast-checkout');
+                const fastOk = !fastEl || fastEl.checked;
+                if (e.key === 'F10' && posConfig.enableF10 && fastOk && posSection && posSection.style.display !== 'none') {
+                    e.preventDefault();
+                    window.qSubmitSale();
+                }
+            });
+
+            window.resetPOS = function() {
+                dualState.member = null;
+                dualState.cart = [];
+                dualState.manualTotal = 0;
+                dualState.paymentMethod = 'cash';
+                const cAmt = document.getElementById('input-amount');
+                const qScan = document.getElementById('q-input-scan');
+                const qTot = document.getElementById('q-total-input');
+                if (cAmt) cAmt.value = '';
+                if (qScan) qScan.value = '';
+                if (qTot) qTot.value = '';
+                window.qClearCash();
+                renderDualPOS();
+                focusCurrentPosInput();
+            };
+
+            window.checkout = function(isCredit = false) {
+                window.qSubmitSale(isCredit ? 'credit' : 'cash');
+            };
+
+            // ==========================================
+            // ระบบเข้าสู่ระบบด้วย Google จริง (Firebase Auth Google Provider)
+            // ==========================================
+            window.loginPosWithGoogle = async function() {
+                try {
+                    const provider = new firebase.auth.GoogleAuthProvider();
+                    provider.setCustomParameters({ prompt: 'select_account' });
+                    const result = await firebase.auth().signInWithPopup(provider);
+                    const user = result.user;
+
+                    const typedName = (document.getElementById('pos-cashier-name')?.value || '').trim();
+                    window.currentCashierName = typedName || user.displayName || user.email;
+                    document.getElementById('pos-login-modal').style.display = 'none';
+                    await window.onPosLoggedIn();
+
+                    Swal.fire({
+                        title: `ยินดีต้อนรับคุณ ${window.currentCashierName}`,
+                        text: `เข้าสู่ระบบด้วย Google (${user.email})`,
+                        icon: 'success', timer: 1800, showConfirmButton: false, toast: true, position: 'top-end'
+                    });
+                } catch (err) {
+                    if (err && err.code === 'auth/popup-closed-by-user') return;
+                    console.error('Google POS Login Error:', err);
+                    Swal.fire('เข้าสู่ระบบไม่สำเร็จ', 'กรุณาตรวจสอบว่าเปิดใช้งาน Google Sign-In ใน Firebase Console แล้วค่ะ', 'error');
+                }
+            };
+
+            window.loginAdminWithGoogle = async function() {
+                try {
+                    const provider = new firebase.auth.GoogleAuthProvider();
+                    provider.setCustomParameters({ prompt: 'select_account' });
+                    const result = await firebase.auth().signInWithPopup(provider);
+                    const user = result.user;
+
+                    const emailLower = (user.email || '').toLowerCase();
+                    const isAllowed = ALLOWED_ADMIN_EMAILS.map(e => e.toLowerCase()).includes(emailLower);
+
+                    if (!isAllowed) {
+                        await firebase.auth().signOut();
+                        return Swal.fire({
+                            icon: 'error',
+                            title: 'ไม่มีสิทธิ์เข้าถึง (Admin)',
+                            html: `บัญชี <b>${escapeForHtml(user.email)}</b> ไม่ได้อยู่ในรายชื่อผู้ดูแลระบบค่ะ`
+                        });
+                    }
+
+                    const adminNameEl = document.getElementById('admin-name');
+                    if (adminNameEl) adminNameEl.innerText = user.displayName || user.email;
+
+                    loginModal.style.display = 'none';
+                    posSection.style.display = 'none';
+                    adminSection.style.display = 'flex';
+                    document.body.classList.add('in-admin');
+
+                    if (!adminInitialized) { initRealtimeListeners(); adminInitialized = true; }
+                    await window.onAdminLoggedIn();
+
+                    Swal.fire({ title: 'เข้าสู่ระบบ Admin สำเร็จ', text: user.email, icon: 'success', timer: 1400, showConfirmButton: false });
+                } catch (err) {
+                    if (err && err.code === 'auth/popup-closed-by-user') return;
+                    console.error('Google Admin Login Error:', err);
+                    Swal.fire('เข้าสู่ระบบไม่สำเร็จ', 'กรุณาตรวจสอบว่าเปิดใช้งาน Google Sign-In ใน Firebase Console แล้วค่ะ', 'error');
+                }
+            };
+
+            applyPosViewLayout();
+            renderDualPOS();
+            applyLanguage();
+        })();
     </script>
 </body>
 </html>

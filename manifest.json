@@ -1,20 +1,26 @@
 {
+  "id": "./",
   "name": "ระบบสหกรณ์โรงเรียนบ้านหาดส้มแป้น",
   "short_name": "สหกรณ์โรงเรียน",
-  "start_url": "./index.html",
+  "description": "ระบบบริหารจัดการและจุดขาย (POS) สหกรณ์โรงเรียนบ้านหาดส้มแป้น",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#F8FAFC",
-  "theme_color": "#1A365D",
+  "theme_color": "#2563EB",
   "icons": [
     {
-      "src": "https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

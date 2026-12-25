@@ -3869,7 +3869,7 @@ let weeklyData = weekKeys.map(k => weekMap[k]);
                     recentBillsTitle: 'รายการล่าสุดรอบนี้',
                     recentLimit: '5 รายการล่าสุด',
                     quickHeaderTitle: 'โหมดขายหน้าร้านด่วน (Quick POS)',
-                    quickHeaderSub: 'สหกรณ์โรงเรียนบ้านหาดส้มแป้น — รองรับเครื่องสแกนบาร์โค้ดและ iPad แนวนอน',
+                    quickHeaderSub: 'สหกรณ์โรงเรียนบ้านหาดส้มแป้น — ต้องระบุชื่อผู้ทำรายการและรหัสผ่านทุกครั้งขณะบันทึกการขาย',
                     exitQuickBtn: 'ออกจากหน้านี้',
                     searchBtn: 'ค้นหา',
                     dateTimeLabel: 'วันที่และเวลา',
@@ -4045,53 +4045,18 @@ let weeklyData = weekKeys.map(k => weekMap[k]);
                 window.renderPosSettingsUI();
             };
 
-            // เข้าโหมด Quick POS จากหน้าล็อกอิน (ถ้าใช้งานจริงจะยืนยันรหัส POS เพื่อเปิดสิทธิ์ Firestore)
+            // เข้าโหมด Quick POS จากหน้าล็อกอินได้ทันที (อนุมัติด้วยชื่อ+รหัสผ่านตอนกดบันทึกทุกบิล)
             window.enterQuickPosFromLogin = async function() {
                 if (!posConfig.enableQuickPos) {
                     return Swal.fire('ปิดใช้งานอยู่', 'ผู้ดูแลระบบปิดโหมด Quick POS ไว้ในการตั้งค่าค่ะ', 'info');
                 }
                 const typedName = (document.getElementById('pos-cashier-name')?.value || '').trim();
-                let typedPwd = (document.getElementById('pos-cashier-pwd')?.value || '').trim();
-
-                if (!IS_SANDBOX && !firebase.auth().currentUser) {
-                    if (!typedPwd) {
-                        const { value: form } = await Swal.fire({
-                            title: '⚡ เข้าโหมดขายหน้าร้านด่วน',
-                            html: `
-                                <input id="qp-name" type="text" class="swal-input" placeholder="ชื่อผู้ขาย (ไม่บังคับ)" value="${escapeForHtml(typedName)}" style="margin-bottom:10px;">
-                                <input id="qp-pwd" type="password" class="swal-input" placeholder="กรอกรหัสผ่าน POS เพื่อเชื่อมต่อฐานข้อมูล">
-                            `,
-                            showCancelButton: true,
-                            confirmButtonText: 'เปิด Quick POS',
-                            cancelButtonText: 'ยกเลิก',
-                            confirmButtonColor: '#2563EB',
-                            preConfirm: () => {
-                                const pwd = document.getElementById('qp-pwd').value.trim();
-                                if (!pwd) { Swal.showValidationMessage('กรุณากรอกรหัสผ่าน POS ค่ะ'); return false; }
-                                return { name: document.getElementById('qp-name').value.trim(), pwd };
-                            }
-                        });
-                        if (!form) return;
-                        typedPwd = form.pwd;
-                        window.currentCashierName = form.name || 'ขายด่วน (Quick POS)';
-                    } else {
-                        window.currentCashierName = typedName || 'ขายด่วน (Quick POS)';
-                    }
-                    try {
-                        Swal.fire({ title: 'กำลังเชื่อมต่อ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-                        await firebase.auth().signInWithEmailAndPassword("pos@banhadsompan.ac.th", typedPwd);
-                        await loadPosConfigFromCloud();
-                        Swal.close();
-                    } catch (e) {
-                        return Swal.fire('รหัสผ่านไม่ถูกต้อง', 'ไม่สามารถเข้าโหมด Quick POS ได้ค่ะ', 'error');
-                    }
-                } else {
-                    window.currentCashierName = typedName || 'ขายด่วน (Quick POS)';
-                }
-
+                window.currentCashierName = typedName || '';
+                await loadPosConfigFromCloud();
                 document.getElementById('pos-login-modal').style.display = 'none';
                 window.openQuickPos('login');
             };
+
 
             window.openQuickPos = function(origin = 'classic') {
                 if (!posConfig.enableQuickPos) return;
@@ -4519,12 +4484,10 @@ let weeklyData = weekKeys.map(k => weekMap[k]);
             function renderDualPOS() {
                 const hasMember = !!dualState.member;
                 const creditCheck = canMemberUseCredit();
-                const cashierDisplay = window.currentCashierName || 'เจ้าหน้าที่';
-
                 const cCashier = document.getElementById('c-cashier-name');
                 const qCashier = document.getElementById('q-cashier-name');
-                if (cCashier) cCashier.innerText = cashierDisplay;
-                if (qCashier) qCashier.innerText = cashierDisplay;
+                if (cCashier) cCashier.innerText = window.currentCashierName || 'เจ้าหน้าที่';
+                if (qCashier) qCashier.innerText = window.currentCashierName || (posConfig.lang === 'en' ? 'Not specified' : 'ยังไม่ได้ระบุผู้ขาย');
 
                 const paidTxs = SESSION_TRANSACTIONS.filter(t => t.status === 'paid');
                 const sumSales = paidTxs.reduce((s, t) => s + t.amount, 0);
@@ -4717,6 +4680,85 @@ let weeklyData = weekKeys.map(k => weekMap[k]);
                 window.qUpdateChange();
             }
 
+                        // ==========================================
+            // ป๊อปอัปยืนยันชื่อผู้ทำรายการ + รหัสผ่านทุกครั้งก่อนส่งข้อมูลในโหมด Quick POS
+            // ==========================================
+            async function verifyQuickPosApproval(total, isCredit) {
+                const defaultName = (window.currentCashierName && window.currentCashierName !== 'เจ้าหน้าที่')
+                    ? window.currentCashierName : '';
+                const isEn = posConfig.lang === 'en';
+                const badgeColor = isCredit ? '#B91C1C' : '#059669';
+                const badgeBg = isCredit ? '#FFF1F2' : '#ECFDF5';
+                const methodLabel = isCredit
+                    ? (isEn ? 'Credit Bill' : 'ค้างจ่าย')
+                    : (isEn ? 'Cash' : 'เงินสด');
+
+                const { value: approved } = await Swal.fire({
+                    title: isEn ? 'Confirm Cashier' : 'ยืนยันผู้ทำรายการ',
+                    width: '440px',
+                    html: `
+                        <p style="font-size:0.9rem; color:#64748B; margin-bottom:14px;">
+                            ${isEn ? 'Enter cashier name and password to approve this sale' : 'กรุณาระบุชื่อผู้ทำรายการและรหัสผ่านเพื่ออนุมัติการขาย'}
+                        </p>
+                        <div style="display:flex; justify-content:space-between; align-items:center; background:${badgeBg}; border:1px solid ${badgeColor}33; border-radius:10px; padding:10px 14px; margin-bottom:16px;">
+                            <span style="font-size:0.86rem; color:${badgeColor}; font-weight:500;">${methodLabel}</span>
+                            <span style="font-size:1.25rem; font-weight:700; color:${badgeColor};">฿${total.toFixed(2)}</span>
+                        </div>
+                        <div style="text-align:left; margin-bottom:12px;">
+                            <label style="display:block; font-size:0.86rem; color:#334155; font-weight:500; margin-bottom:5px;">
+                                ${isEn ? 'Cashier Name' : 'ชื่อผู้ทำรายการ'}
+                            </label>
+                            <input id="qp-approve-name" type="text" class="swal-input" value="${escapeForHtml(defaultName)}" placeholder="${isEn ? 'e.g. Kru Lalita' : 'ระบุชื่อผู้ทำรายการ (เช่น ครูลลิตา)'}" autocomplete="off">
+                        </div>
+                        <div style="text-align:left; margin-bottom:4px;">
+                            <label style="display:block; font-size:0.86rem; color:#334155; font-weight:500; margin-bottom:5px;">
+                                ${isEn ? 'Password' : 'รหัสผ่าน (Password)'}
+                            </label>
+                            <input id="qp-approve-pwd" type="password" class="swal-input" placeholder="${isEn ? 'Enter password' : 'กรอกรหัสผ่าน POS หรือ Admin'}" autocomplete="off">
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: isEn ? 'Confirm (Enter)' : 'ยืนยัน (Enter)',
+                    cancelButtonText: isEn ? 'Cancel' : 'ยกเลิก',
+                    confirmButtonColor: badgeColor,
+                    cancelButtonColor: '#94A3B8',
+                    showLoaderOnConfirm: true,
+                    didOpen: () => {
+                        const nameEl = document.getElementById('qp-approve-name');
+                        const pwdEl = document.getElementById('qp-approve-pwd');
+                        if (nameEl && pwdEl) {
+                            if (nameEl.value.trim()) pwdEl.focus();
+                            else nameEl.focus();
+                            nameEl.addEventListener('keypress', e => { if (e.key === 'Enter') pwdEl.focus(); });
+                            pwdEl.addEventListener('keypress', e => { if (e.key === 'Enter') Swal.clickConfirm(); });
+                        }
+                    },
+                    preConfirm: async () => {
+                        const name = (document.getElementById('qp-approve-name')?.value || '').trim();
+                        const pwd = (document.getElementById('qp-approve-pwd')?.value || '').trim();
+                        if (!name) { Swal.showValidationMessage('กรุณาระบุชื่อผู้ทำรายการค่ะ'); return false; }
+                        if (!pwd) { Swal.showValidationMessage('กรุณากรอกรหัสผ่านค่ะ'); return false; }
+
+                        if (!IS_SANDBOX) {
+                            try {
+                                await firebase.auth().signInWithEmailAndPassword("pos@banhadsompan.ac.th", pwd);
+                            } catch (e1) {
+                                try {
+                                    await firebase.auth().signInWithEmailAndPassword("admin@banhadsompan.ac.th", pwd);
+                                } catch (e2) {
+                                    Swal.showValidationMessage('รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้งค่ะ');
+                                    return false;
+                                }
+                            }
+                        }
+                        return { name };
+                    },
+                    allowOutsideClick: () => !Swal.isLoading()
+                });
+
+                return approved || null;
+            }
+
             // ==========================================
             // บันทึกการขายจริงลง Firebase Firestore + Google Sheets
             // ==========================================
@@ -4739,6 +4781,15 @@ let weeklyData = weekKeys.map(k => weekMap[k]);
                     return Swal.fire('เงินสดไม่ครบ', `ขาดอีก ${(total - received).toFixed(2)} บาทค่ะ`, 'warning');
                 }
                 const change = (dualState.activeView === 'quick' && posConfig.showCashCalc && !isCredit && cashRaw !== '') ? (received - total) : 0;
+
+                // 🔒 โหมดขายหน้าร้านด่วน (Quick POS): ต้องยืนยันชื่อผู้ทำรายการ + รหัสผ่านทุกครั้งก่อนส่งข้อมูล
+                if (dualState.activeView === 'quick') {
+                    const approval = await verifyQuickPosApproval(total, isCredit);
+                    if (!approval) return; // กดยกเลิก -> ข้อมูลในตะกร้ายังอยู่ครบ
+                    window.currentCashierName = approval.name;
+                    const qCashierEl = document.getElementById('q-cashier-name');
+                    if (qCashierEl) qCashierEl.innerText = approval.name;
+                }
 
                 isSubmittingSale = true;
                 const qSubBtn = document.getElementById('q-submit-btn');
@@ -5123,7 +5174,7 @@ let weeklyData = weekKeys.map(k => weekMap[k]);
             document.addEventListener('keydown', e => {
                 const fastEl = document.getElementById('q-fast-checkout');
                 const fastOk = !fastEl || fastEl.checked;
-                if (e.key === 'F10' && posConfig.enableF10 && fastOk && posSection && posSection.style.display !== 'none') {
+                if (e.key === 'F10' && !Swal.isVisible() && posConfig.enableF10 && fastOk && posSection && posSection.style.display !== 'none') {
                     e.preventDefault();
                     window.qSubmitSale();
                 }

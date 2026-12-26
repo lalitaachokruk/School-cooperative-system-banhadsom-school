@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" href="../icon-192.png" type="image/png">
+    <title>ศูนย์ควบคุมระบบเว็บ — สหกรณ์โรงเรียนบ้านหาดส้มแป้น</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <style>
+        :root {
+            --bg: #F1F5F9; --card: #FFFFFF; --sub: #F8FAFC;
+            --text: #0F172A; --muted: #64748B; --border: #E2E8F0;
+            --primary: #1c43a9; --primary-hover: #153488;
+            --crimson: #A62C2B; --crimson-soft: #FFF1F2; --crimson-border: #FECDD3;
+            --green: #059669; --green-soft: #ECFDF5; --green-border: #A7F3D0;
+            --amber: #D97706; --amber-soft: #FFFBEB; --amber-border: #FDE68A;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Kanit', sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* Login Screen */
+        #auth-screen {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        .auth-card {
+            width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+            border-radius: 20px; padding: 34px 30px; text-align: center;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+        }
+        .auth-card img { height: 70px; margin-bottom: 12px; }
+        .auth-card h1 { font-size: 1.35rem; margin-bottom: 4px; }
+        .auth-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 22px; }
+        .field { text-align: left; margin-bottom: 14px; }
+        .field label { display: block; font-size: 0.86rem; font-weight: 500; margin-bottom: 5px; color: var(--text); }
+        .input, .select, .textarea {
+            width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px;
+            background: var(--sub); color: var(--text); font-size: 0.94rem; outline: none; transition: 0.2s;
+        }
+        .input:focus, .select:focus, .textarea:focus {
+            background: var(--card); border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(28, 67, 169, 0.14);
+        }
+        .textarea { resize: vertical; min-height: 82px; line-height: 1.5; }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            padding: 11px 18px; border-radius: 10px; border: 1px solid var(--border);
+            background: var(--card); color: var(--text); font-size: 0.92rem; font-weight: 500;
+            cursor: pointer; transition: 0.18s; text-decoration: none;
+        }
+        .btn:hover { background: var(--sub); }
+        .btn-primary { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-crimson { background: var(--crimson); color: #FFFFFF; border-color: var(--crimson); }
+        .btn-crimson:hover { filter: brightness(0.92); }
+        .btn-green { background: var(--green); color: #FFFFFF; border-color: var(--green); }
+        .btn-green:hover { filter: brightness(0.92); }
+        .btn-full { width: 100%; }
+        .divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: var(--muted); font-size: 0.82rem; }
+        .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+        /* Main Control Panel */
+        #panel-screen { display: none; padding-bottom: 92px; }
+        .topbar {
+            position: sticky; top: 0; z-index: 50; background: var(--card);
+            border-bottom: 1px solid var(--border); padding: 14px 24px;
+            display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand img { height: 38px; }
+        .brand-title { font-size: 1.1rem; font-weight: 600; line-height: 1.2; }
+        .brand-sub { font-size: 0.78rem; color: var(--muted); }
+        .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .wrap { max-width: 1120px; margin: 22px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 18px; }
+
+        /* Status Strip */
+        .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        .status-tile {
+            background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+            padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .st-label { font-size: 0.8rem; color: var(--muted); }
+        .st-val { font-size: 1.05rem; font-weight: 600; margin-top: 2px; }
+        .badge {
+            padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap;
+        }
+        .badge.ok { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
+        .badge.maint { background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border); }
+        .badge.warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+
+        /* Cards */
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+        .card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 22px 24px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        }
+        .card.full { grid-column: 1 / -1; }
+        .card-head {
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+            padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+        }
+        .card-title { font-size: 1.08rem; font-weight: 600; }
+        .card-desc { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+        /* Toggle Switch */
+        .switch-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            padding: 12px 14px; border-radius: 12px; background: var(--sub); border: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+        .switch-title { font-size: 0.94rem; font-weight: 500; }
+        .switch-sub { font-size: 0.78rem; color: var(--muted); }
+        .switch { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; inset: 0; background: #CBD5E1; border-radius: 999px; cursor: pointer; transition: 0.25s;
+        }
+        .slider:before {
+            content: ""; position: absolute; width: 20px; height: 20px; left: 3px; bottom: 3px;
+            background: #FFFFFF; border-radius: 50%; transition: 0.25s; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .switch input:checked + .slider { background: var(--primary); }
+        .switch.danger input:checked + .slider { background: var(--crimson); }
+        .switch input:checked + .slider:before { transform: translateX(22px); }
+
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .copy-box {
+            display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;
+        }
+        .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+        .log-item {
+            display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px;
+            background: var(--sub); border: 1px solid var(--border); border-radius: 10px; font-size: 0.84rem;
+        }
+
+        /* Sticky Save Bar */
+        .save-bar {
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+            background: var(--card); border-top: 1px solid var(--border);
+            padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+        }
+        .save-hint { font-size: 0.86rem; color: var(--muted); }
+
+        @media (max-width: 860px) {
+            .grid-2, .row-2 { grid-template-columns: 1fr; }
+            .save-bar { flex-direction: column; align-items: stretch; }
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0B1120; --card: #161F30; --sub: #0F172A;
+                --text: #F1F5F9; --muted: #94A3B8; --border: #293548;
+                --primary: #3B82F6; --primary-hover: #2563EB;
+                --crimson: #EF4444; --crimson-soft: rgba(239,68,68,0.16); --crimson-border: rgba(248,113,113,0.35);
+                --green: #10B981; --green-soft: rgba(16,185,129,0.16); --green-border: rgba(52,211,153,0.35);
+                --amber: #F59E0B; --amber-soft: rgba(245,158,11,0.16); --amber-border: rgba(251,191,36,0.35);
+            }
+            .slider { background: #334155; }
+            .swal2-popup { background: #161F30 !important; color: #F1F5F9 !important; border: 1px solid #334155; }
+            .swal2-title, .swal2-html-container { color: #F1F5F9 !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- หน้าล็อกอินเฉพาะผู้ดูแลระบบ -->
+    <section id="auth-screen">
+        <div class="auth-card">
+            <img src="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png" alt="โลโก้โรงเรียน">
+            <h1>ศูนย์ควบคุมระบบเว็บ</h1>
+            <p>Webmaster Control — สหกรณ์โรงเรียนบ้านหาดส้มแป้น</p>
+
+            <div class="field">
+                <label for="login-email">อีเมลผู้ดูแลระบบ</label>
+                <input type="email" id="login-email" class="input" value="admin@banhadsompan.ac.th" autocomplete="username">
+            </div>
+            <div class="field">
+                <label for="login-pwd">รหัสผ่าน</label>
+                <input type="password" id="login-pwd" class="input" placeholder="กรอกรหัสผ่าน Admin" autocomplete="current-password">
+            </div>
+            <button type="button" class="btn btn-primary btn-full" id="btn-login" onclick="loginEmail()">เข้าสู่ศูนย์ควบคุม</button>
+
+            <div class="divider">หรือ</div>
+
+            <button type="button" class="btn btn-full" onclick="loginGoogle()">
+                <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                <span>เข้าสู่ระบบด้วย Google</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- หน้าควบคุมหลัก -->
+    <section id="panel-screen">
+        <header class="topbar">
+            <div class="brand">
+                <img src="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png" alt="Logo">
+                <div>
+                    <div class="brand-title">ศูนย์ควบคุมระบบเว็บ (Web Control)</div>
+                    <div class="brand-sub" id="user-label">ผู้ดูแล: -</div>
+                </div>
+            </div>
+            <div class="top-actions">
+                <a class="btn" href="../" target="_blank">เปิดหน้าหลัก POS</a>
+                <a class="btn" href="../eservice/" target="_blank">เปิด E-Service</a>
+                <button type="button" class="btn btn-crimson" onclick="logoutControl()">ออกจากระบบ</button>
+            </div>
+        </header>
+
+        <main class="wrap">
+            <!-- แถบสถานะปัจจุบัน -->
+            <section class="status-grid">
+                <div class="status-tile">
+                    <div>
+                        <div class="st-label">หน้าหลัก (POS / Admin)</div>
+                        <div class="st-val" id="st-pos-text">กำลังโหลด...</div>
+                    </div>
+                    <span class="badge ok" id="st-pos-badge">-</span>
+                </div>
+                <div class="status-tile">
+                    <div>
+                        <div class="st-label">หน้าบริการสมาชิก (E-Service)</div>
+                        <div class="st-val" id="st-es-text">กำลังโหลด...</div>
+                    </div>
+                    <span class="badge ok" id="st-es-badge">-</span>
+                </div>
+                <div class="status-tile">
+                    <div>
+                        <div class="st-label">เวอร์ชันแคชปัจจุบัน</div>
+                        <div class="st-val" id="st-ver-text">v1.0.0</div>
+                    </div>
+                    <span class="badge warn" id="st-banner-badge">ประกาศปิด</span>
+                </div>
+            </section>
+
+            <section class="grid-2">
+                <!-- 1. โหมดปิดปรับปรุงระบบ -->
+                <div class="card full">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">🛠️ 1. โหมดปิดปรับปรุงเว็บไซต์ (Maintenance Mode)</div>
+                            <div class="card-desc">สั่งปิด-เปิดหน้าเว็บได้ทันทีแบบเรียลไทม์ โดยไม่ต้องแก้โค้ดหรือรอ Deploy</div>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn" onclick="previewMaintenanceModal()">👁️ ดูตัวอย่างหน้าปรับปรุง</button>
+                            <button type="button" class="btn btn-crimson" onclick="quickToggleAll(true)">ปิดปรับปรุงทั้งระบบ</button>
+                            <button type="button" class="btn btn-green" onclick="quickToggleAll(false)">เปิดใช้งานทั้งหมด</button>
+                        </div>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="switch-row">
+                            <div>
+                                <div class="switch-title">ปิดปรับปรุงหน้าหลัก (POS)</div>
+                                <div class="switch-sub">cooperative.banhadsompan.ac.th/</div>
+                            </div>
+                            <label class="switch danger"><input type="checkbox" id="m-pos"><span class="slider"></span></label>
+                        </div>
+                        <div class="switch-row">
+                            <div>
+                                <div class="switch-title">ปิดปรับปรุงหน้า E-Service</div>
+                                <div class="switch-sub">cooperative.banhadsompan.ac.th/eservice/</div>
+                            </div>
+                            <label class="switch danger"><input type="checkbox" id="m-eservice"><span class="slider"></span></label>
+                        </div>
+                    </div>
+
+                    <div class="row-2" style="margin-top:6px;">
+                        <div class="field">
+                            <label for="m-title">หัวข้อที่แสดงหน้าปิดปรับปรุง</label>
+                            <input type="text" id="m-title" class="input" placeholder="เช่น กำลังปรับปรุงระบบชั่วคราว">
+                        </div>
+                        <div class="field">
+                            <label for="m-until">เวลาที่คาดว่าจะเปิดใช้งาน (ไม่บังคับ — มีตัวนับถอยหลังให้)</label>
+                            <input type="datetime-local" id="m-until" class="input">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="m-message">ข้อความชี้แจงผู้ใช้งาน</label>
+                        <textarea id="m-message" class="textarea" placeholder="เช่น กำลังอัปเดตฐานข้อมูลปีการศึกษาใหม่ ขออภัยในความไม่สะดวกค่ะ"></textarea>
+                    </div>
+
+                    <div class="field" style="margin-bottom:0;">
+                        <label for="m-preview-key">รหัสลับผู้ดูแลสำหรับข้ามหน้าปรับปรุง (ใช้เปิดเว็บทดสอบเองขณะที่ปิดปรับปรุงอยู่)</label>
+                        <input type="text" id="m-preview-key" class="input" placeholder="เช่น admin2569 (เว้นว่างหากไม่ต้องการใช้)">
+                        <div class="copy-box">
+                            <button type="button" class="btn" onclick="copyPreviewLink('pos')">📋 คัดลอกลิงก์ทดสอบหน้า POS</button>
+                            <button type="button" class="btn" onclick="copyPreviewLink('eservice')">📋 คัดลอกลิงก์ทดสอบ E-Service</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. แถบประกาศด่วนด้านบนเว็บ -->
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">📢 2. แถบประกาศด่วน (Top Banner)</div>
+                            <div class="card-desc">แถบแจ้งข่าวด้านบนสุดของหน้าเว็บ โดยไม่ต้องปิดเว็บไซต์</div>
+                        </div>
+                    </div>
+
+                    <div class="switch-row">
+                        <div>
+                            <div class="switch-title">เปิดแสดงแถบประกาศ</div>
+                            <div class="switch-sub">ผู้ใช้สามารถกดปุ่ม ✕ ปิดเองได้ในรอบนั้น</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="b-enabled"><span class="slider"></span></label>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="field">
+                            <label for="b-target">แสดงที่หน้า</label>
+                            <select id="b-target" class="select">
+                                <option value="all">ทั้งหน้าหลัก POS และ E-Service</option>
+                                <option value="pos">เฉพาะหน้าหลัก (POS)</option>
+                                <option value="eservice">เฉพาะหน้า E-Service</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="b-tone">สีของแถบ</label>
+                            <select id="b-tone" class="select">
+                                <option value="info">🔵 ข่าวสารทั่วไป (น้ำเงิน)</option>
+                                <option value="warning">🟡 แจ้งเตือน (เหลือง/ส้ม)</option>
+                                <option value="danger">🔴 ด่วนมาก (แดง)</option>
+                                <option value="success">🟢 ข่าวดี / ปันผล (เขียว)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="b-text">ข้อความประกาศ</label>
+                        <input type="text" id="b-text" class="input" placeholder="เช่น สหกรณ์เปิดจ่ายเงินปันผลประจำปีวันที่ 20 มี.ค. นี้">
+                    </div>
+
+                    <div class="row-2" style="margin-bottom:0;">
+                        <div class="field" style="margin-bottom:0;">
+                            <label for="b-link-url">ลิงก์แนบ (ไม่บังคับ)</label>
+                            <input type="url" id="b-link-url" class="input" placeholder="https://...">
+                        </div>
+                        <div class="field" style="margin-bottom:0;">
+                            <label for="b-link-label">ข้อความปุ่มลิงก์</label>
+                            <input type="text" id="b-link-label" class="input" placeholder="ดูรายละเอียด">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. ป๊อปอัปแจ้งข่าวสำคัญ -->
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">💬 3. ป๊อปอัปประกาศหน้าแรก (Popup)</div>
+                            <div class="card-desc">กล่องข้อความเด้งกลางหน้าจอ เหมาะสำหรับประกาศสำคัญมาก</div>
+                        </div>
+                    </div>
+
+                    <div class="switch-row">
+                        <div>
+                            <div class="switch-title">เปิดแสดงป๊อปอัปประกาศ</div>
+                            <div class="switch-sub">แสดงครั้งเดียวต่อ 1 รหัสประกาศ (ไม่เด้งกวนซ้ำ)</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="p-enabled"><span class="slider"></span></label>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="field">
+                            <label for="p-target">แสดงที่หน้า</label>
+                            <select id="p-target" class="select">
+                                <option value="all">ทั้งหน้าหลัก POS และ E-Service</option>
+                                <option value="pos">เฉพาะหน้าหลัก (POS)</option>
+                                <option value="eservice">เฉพาะหน้า E-Service</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="p-id">รหัสประกาศ (เปลี่ยนค่านี้เพื่อให้เด้งใหม่ทุกคน)</label>
+                            <div style="display:flex; gap:6px;">
+                                <input type="text" id="p-id" class="input" readonly>
+                                <button type="button" class="btn" onclick="resetPopupId()" title="สร้างรหัสใหม่ให้เด้งทุกคน">🔄 ใหม่</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="p-title">หัวข้อป๊อปอัป</label>
+                        <input type="text" id="p-title" class="input" placeholder="เช่น ประกาศแจ้งปิดปรับปรุงประจำเดือน">
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <label for="p-message">รายละเอียดประกาศ</label>
+                        <textarea id="p-message" class="textarea" placeholder="พิมพ์รายละเอียดที่ต้องการแจ้งนักเรียน/ครู..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 4. ล้างแคช PWA และควบคุมฟีเจอร์ฉุกเฉิน -->
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">🚀 4. อัปเดตเวอร์ชัน & ควบคุมฉุกเฉิน</div>
+                            <div class="card-desc">แก้ปัญหาเครื่อง iPad / คอมฯ ติดแคชเก่าหลังอัปเดตโค้ดใหม่</div>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="c-version">เวอร์ชันปัจจุบันของหน้าเว็บ (App Version)</label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="text" id="c-version" class="input" value="1.0.0">
+                            <button type="button" class="btn btn-primary" style="white-space:nowrap;" onclick="forcePushNewVersion()">🚀 สั่งล้างแคช & รีโหลดทุกเครื่อง</button>
+                        </div>
+                        <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">
+                            เมื่อกดปุ่มนี้ ระบบจะเปลี่ยนเลขเวอร์ชันและบันทึกทันที เครื่องที่เปิดเว็บอยู่จะล้างแคช PWA แล้วรีเฟรชดึงไฟล์ใหม่ให้อัตโนมัติ
+                        </div>
+                    </div>
+
+                    <div class="switch-row" style="margin-bottom:0; margin-top:16px;">
+                        <div>
+                            <div class="switch-title">ซ่อนปุ่มเข้า Quick POS ชั่วคราว</div>
+                            <div class="switch-sub">กรณีฉุกเฉินต้องการบังคับให้เข้าผ่านหน้าล็อกอินปกติเท่านั้น</div>
+                        </div>
+                        <label class="switch danger"><input type="checkbox" id="c-lock-quick"><span class="slider"></span></label>
+                    </div>
+                </div>
+
+                <!-- 5. ประวัติการสั่งงานล่าสุด -->
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">📑 5. ประวัติการสั่งงานล่าสุด</div>
+                            <div class="card-desc">เก็บ 10 รายการล่าสุดเพื่อตรวจสอบย้อนหลัง</div>
+                        </div>
+                    </div>
+                    <div class="log-list" id="control-logs">
+                        <div style="text-align:center; color:var(--muted); padding:20px;">ยังไม่มีประวัติการสั่งงาน</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div class="save-bar">
+            <div class="save-hint" id="save-hint">ปรับค่าเสร็จแล้วกด "บันทึกและเผยแพร่ทันที" เพื่อส่งคำสั่งไปยังทุกอุปกรณ์</div>
+            <button type="button" class="btn btn-primary" style="padding:12px 26px; font-size:0.98rem;" onclick="saveControlSettings()">💾 บันทึกและเผยแพร่ทันที</button>
+        </div>
+    </section>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAYaXrrNOCRbC7uDVc4tXHMDQcSiwswxoo",
+            authDomain: "school-cooperative-system.firebaseapp.com",
+            projectId: "school-cooperative-system",
+            storageBucket: "school-cooperative-system.firebasestorage.app",
+            messagingSenderId: "383328934393",
+            appId: "1:383328934393:web:0a326b1e0098b7d6cf4528"
+        };
+
+        // ใส่อีเมลที่อนุญาตให้เข้าศูนย์ควบคุมนี้
+        const ALLOWED_CONTROL_EMAILS = [
+            'admin@banhadsompan.ac.th',
+            'lalita@banhadsompan.ac.th'
+        ];
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const DOC_REF = db.collection('settings').doc('web_control');
+
+        let currentLogs = [];
+        let unsubDoc = null;
+
+        function esc(str) {
+            return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        document.getElementById('login-pwd').addEventListener('keypress', e => {
+            if (e.key === 'Enter') loginEmail();
+        });
+
+        async function loginEmail() {
+            const email = document.getElementById('login-email').value.trim();
+            const pwd = document.getElementById('login-pwd').value.trim();
+            if (!email || !pwd) return Swal.fire('แจ้งเตือน', 'กรุณากรอกอีเมลและรหัสผ่านค่ะ', 'warning');
+            const btn = document.getElementById('btn-login');
+            btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ...';
+            try {
+                await auth.signInWithEmailAndPassword(email, pwd);
+            } catch (err) {
+                Swal.fire('เข้าสู่ระบบไม่สำเร็จ', 'อีเมลหรือรหัสผ่านไม่ถูกต้องค่ะ', 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'เข้าสู่ศูนย์ควบคุม';
+            }
+        }
+
+        async function loginGoogle() {
+            try {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                await auth.signInWithPopup(provider);
+            } catch (err) {
+                if (err.code !== 'auth/popup-closed-by-user') {
+                    Swal.fire('เข้าสู่ระบบไม่สำเร็จ', err.message, 'error');
+                }
+            }
+        }
+
+        async function logoutControl() {
+            if (unsubDoc) { unsubDoc(); unsubDoc = null; }
+            await auth.signOut();
+        }
+
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                document.getElementById('auth-screen').style.display = 'flex';
+                document.getElementById('panel-screen').style.display = 'none';
+                return;
+            }
+            const emailLower = (user.email || '').toLowerCase();
+            if (!ALLOWED_CONTROL_EMAILS.map(e => e.toLowerCase()).includes(emailLower)) {
+                await auth.signOut();
+                return Swal.fire('ไม่มีสิทธิ์เข้าถึง', `บัญชี ${user.email} ไม่ได้รับอนุญาตให้เข้าศูนย์ควบคุมค่ะ`, 'error');
+            }
+
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('panel-screen').style.display = 'block';
+            document.getElementById('user-label').textContent = `ผู้ดูแล: ${user.displayName || user.email}`;
+            startControlListener();
+        });
+
+        function startControlListener() {
+            if (unsubDoc) unsubDoc();
+            unsubDoc = DOC_REF.onSnapshot((doc) => {
+                const d = doc.exists ? doc.data() : {};
+                const m = d.maintenance || {};
+                const b = d.banner || {};
+                const p = d.popup || {};
+                const c = d.controls || {};
+
+                document.getElementById('m-pos').checked = Boolean(m.pos || m.all);
+                document.getElementById('m-eservice').checked = Boolean(m.eservice || m.all);
+                document.getElementById('m-title').value = m.title || 'กำลังปรับปรุงระบบชั่วคราว';
+                document.getElementById('m-message').value = m.message || 'ขออภัยในความไม่สะดวก ระบบกำลังอัปเดตข้อมูลเพื่อพัฒนาประสิทธิภาพการให้บริการค่ะ';
+                document.getElementById('m-until').value = m.until || '';
+                document.getElementById('m-preview-key').value = m.previewKey || '';
+
+                document.getElementById('b-enabled').checked = Boolean(b.enabled);
+                document.getElementById('b-target').value = b.target || 'all';
+                document.getElementById('b-tone').value = b.tone || 'info';
+                document.getElementById('b-text').value = b.text || '';
+                document.getElementById('b-link-url').value = b.linkUrl || '';
+                document.getElementById('b-link-label').value = b.linkLabel || '';
+
+                document.getElementById('p-enabled').checked = Boolean(p.enabled);
+                document.getElementById('p-target').value = p.target || 'all';
+                document.getElementById('p-id').value = p.id || ('notice_' + Date.now());
+                document.getElementById('p-title').value = p.title || '';
+                document.getElementById('p-message').value = p.message || '';
+
+                document.getElementById('c-version').value = d.appVersion || '1.0.0';
+                document.getElementById('c-lock-quick').checked = Boolean(c.lockQuickPos);
+
+                // อัปเดตแถบสถานะ
+                const posOff = Boolean(m.pos || m.all);
+                const esOff = Boolean(m.eservice || m.all);
+                document.getElementById('st-pos-text').textContent = posOff ? 'ปิดปรับปรุงอยู่' : 'เปิดใช้งานปกติ';
+                document.getElementById('st-pos-badge').textContent = posOff ? 'MAINTENANCE' : 'ONLINE';
+                document.getElementById('st-pos-badge').className = 'badge ' + (posOff ? 'maint' : 'ok');
+
+                document.getElementById('st-es-text').textContent = esOff ? 'ปิดปรับปรุงอยู่' : 'เปิดใช้งานปกติ';
+                document.getElementById('st-es-badge').textContent = esOff ? 'MAINTENANCE' : 'ONLINE';
+                document.getElementById('st-es-badge').className = 'badge ' + (esOff ? 'maint' : 'ok');
+
+                document.getElementById('st-ver-text').textContent = 'v' + (d.appVersion || '1.0.0');
+                document.getElementById('st-banner-badge').textContent = b.enabled ? 'แถบประกาศเปิด' : 'แถบประกาศปิด';
+                document.getElementById('st-banner-badge').className = 'badge ' + (b.enabled ? 'warn' : 'ok');
+
+                currentLogs = Array.isArray(d.logs) ? d.logs : [];
+                renderLogs();
+            }, (err) => {
+                console.error(err);
+                Swal.fire('โหลดข้อมูลไม่ได้', 'กรุณาตรวจ Firestore Security Rules ของ settings/web_control ค่ะ', 'error');
+            });
+        }
+
+        function renderLogs() {
+            const box = document.getElementById('control-logs');
+            if (!currentLogs.length) {
+                box.innerHTML = '<div style="text-align:center; color:var(--muted); padding:20px;">ยังไม่มีประวัติการสั่งงาน</div>';
+                return;
+            }
+            box.innerHTML = currentLogs.map(item => `
+                <div class="log-item">
+                    <div>
+                        <div style="font-weight:500;">${esc(item.summary)}</div>
+                        <div style="font-size:0.76rem; color:var(--muted);">โดย ${esc(item.by)}</div>
+                    </div>
+                    <div style="font-size:0.76rem; color:var(--muted); white-space:nowrap;">${esc(item.at)}</div>
+                </div>
+            `).join('');
+        }
+
+        function buildPayload(customNote) {
+            const posMaint = document.getElementById('m-pos').checked;
+            const esMaint = document.getElementById('m-eservice').checked;
+            const bEnabled = document.getElementById('b-enabled').checked;
+            const pEnabled = document.getElementById('p-enabled').checked;
+            const ver = document.getElementById('c-version').value.trim() || '1.0.0';
+
+            const user = auth.currentUser;
+            const who = user ? (user.displayName || user.email) : 'Admin';
+            const nowStr = new Date().toLocaleString('th-TH', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            const summary = customNote || `POS:${posMaint ? 'ปิดปรับปรุง' : 'ปกติ'} | E-Service:${esMaint ? 'ปิดปรับปรุง' : 'ปกติ'} | แถบประกาศ:${bEnabled ? 'เปิด' : 'ปิด'} | ป๊อปอัป:${pEnabled ? 'เปิด' : 'ปิด'}`;
+            const nextLogs = [{ at: nowStr, by: who, summary }, ...currentLogs].slice(0, 10);
+
+            return {
+                appVersion: ver,
+                maintenance: {
+                    all: posMaint && esMaint,
+                    pos: posMaint,
+                    eservice: esMaint,
+                    title: document.getElementById('m-title').value.trim(),
+                    message: document.getElementById('m-message').value.trim(),
+                    until: document.getElementById('m-until').value,
+                    previewKey: document.getElementById('m-preview-key').value.trim()
+                },
+                banner: {
+                    id: 'bn_' + Date.now(),
+                    enabled: bEnabled,
+                    target: document.getElementById('b-target').value,
+                    tone: document.getElementById('b-tone').value,
+                    text: document.getElementById('b-text').value.trim(),
+                    linkUrl: document.getElementById('b-link-url').value.trim(),
+                    linkLabel: document.getElementById('b-link-label').value.trim()
+                },
+                popup: {
+                    id: document.getElementById('p-id').value.trim() || ('notice_' + Date.now()),
+                    enabled: pEnabled,
+                    target: document.getElementById('p-target').value,
+                    title: document.getElementById('p-title').value.trim(),
+                    message: document.getElementById('p-message').value.trim()
+                },
+                controls: {
+                    lockQuickPos: document.getElementById('c-lock-quick').checked
+                },
+                logs: nextLogs,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedBy: who
+            };
+        }
+
+        async function saveControlSettings(customNote) {
+            try {
+                await DOC_REF.set(buildPayload(customNote), { merge: true });
+                Swal.fire({ icon: 'success', title: 'บันทึกและมีผลทันทีแล้ว!', timer: 1400, showConfirmButton: false, toast: true, position: 'top-end' });
+            } catch (err) {
+                console.error(err);
+                Swal.fire('บันทึกไม่สำเร็จ', err.message, 'error');
+            }
+        }
+
+        async function quickToggleAll(turnOff) {
+            const res = await Swal.fire({
+                title: turnOff ? 'ปิดปรับปรุงทั้งระบบ?' : 'เปิดใช้งานทุกหน้าตามปกติ?',
+                text: turnOff ? 'ทั้งหน้าหลัก POS และ E-Service จะแสดงหน้าปิดปรับปรุงทันที' : 'ยกเลิกหน้าปิดปรับปรุงและเปิดใช้งานทุกหน้าทันที',
+                icon: 'warning', showCancelButton: true,
+                confirmButtonText: 'ยืนยัน', cancelButtonText: 'ยกเลิก',
+                confirmButtonColor: turnOff ? '#A62C2B' : '#059669'
+            });
+            if (!res.isConfirmed) return;
+            document.getElementById('m-pos').checked = turnOff;
+            document.getElementById('m-eservice').checked = turnOff;
+            await saveControlSettings(turnOff ? 'สั่งปิดปรับปรุงทั้งระบบ' : 'สั่งเปิดใช้งานทุกหน้าตามปกติ');
+        }
+
+        function resetPopupId() {
+            document.getElementById('p-id').value = 'notice_' + Date.now();
+            Swal.fire({ icon: 'info', title: 'สร้างรหัสประกาศใหม่แล้ว', text: 'กดปุ่ม "บันทึกและเผยแพร่ทันที" เพื่อให้เด้งใหม่ในทุกเครื่องค่ะ', timer: 2000, showConfirmButton: false });
+        }
+
+        async function forcePushNewVersion() {
+            const cur = document.getElementById('c-version').value.trim() || '1.0.0';
+            const parts = cur.split('.');
+            const last = parseInt(parts[parts.length - 1], 10);
+            const nextVer = !isNaN(last)
+                ? [...parts.slice(0, -1), last + 1].join('.')
+                : cur + '.1';
+
+            const res = await Swal.fire({
+                title: 'สั่งล้างแคชและรีโหลดทุกเครื่อง?',
+                html: `เวอร์ชันจะขยับจาก <b>v${esc(cur)}</b> → <b>v${esc(nextVer)}</b><br>เครื่องที่เปิดเว็บอยู่จะล้างแคชเก่าและรีเฟรชอัตโนมัติ`,
+                icon: 'question', showCancelButton: true,
+                confirmButtonText: 'ยืนยันสั่งรีโหลด', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#1c43a9'
+            });
+            if (!res.isConfirmed) return;
+            document.getElementById('c-version').value = nextVer;
+            await saveControlSettings(`สั่งล้างแคชและอัปเดตเป็นเวอร์ชัน v${nextVer}`);
+        }
+
+        function copyPreviewLink(site) {
+            const key = document.getElementById('m-preview-key').value.trim();
+            if (!key) return Swal.fire('ยังไม่ได้ตั้งรหัสลับ', 'กรุณากรอกช่อง "รหัสลับผู้ดูแล" แล้วกดบันทึกก่อนค่ะ', 'warning');
+            const base = site === 'eservice'
+                ? 'https://cooperative.banhadsompan.ac.th/eservice/'
+                : 'https://cooperative.banhadsompan.ac.th/';
+            const link = `${base}?preview=${encodeURIComponent(key)}`;
+            navigator.clipboard.writeText(link).then(() => {
+                Swal.fire({ icon: 'success', title: 'คัดลอกลิงก์ทดสอบแล้ว', text: link, timer: 2000, showConfirmButton: false });
+            });
+        }
+
+        function previewMaintenanceModal() {
+            const title = document.getElementById('m-title').value.trim() || 'กำลังปรับปรุงระบบชั่วคราว';
+            const msg = document.getElementById('m-message').value.trim() || 'ขออภัยในความไม่สะดวก ระบบกำลังอัปเดตข้อมูล';
+            const until = document.getElementById('m-until').value;
+            const etaText = until ? new Date(until).toLocaleString('th-TH', { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }) + ' น.' : '';
+            Swal.fire({
+                width: '480px',
+                html: `
+                    <div style="padding:10px 6px;">
+                        <img src="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png" style="height:68px; margin-bottom:10px;">
+                        <div style="margin-bottom:10px;"><span style="background:#FEF3C7; color:#B45309; padding:4px 12px; border-radius:999px; font-size:0.8rem;">🛠️ ปิดปรับปรุงระบบชั่วคราว</span></div>
+                        <h2 style="font-size:1.3rem; margin-bottom:8px;">${esc(title)}</h2>
+                        <p style="font-size:0.92rem; opacity:0.82; line-height:1.6; white-space:pre-line;">${esc(msg)}</p>
+                        ${etaText ? `<div style="margin-top:14px; padding:10px; border-radius:10px; border:1px solid rgba(148,163,184,0.3); font-size:0.86rem;">คาดว่าจะเปิดใช้งาน: <b>${esc(etaText)}</b></div>` : ''}
+                    </div>
+                `,
+                confirmButtonText: 'ปิดตัวอย่าง',
+                confirmButtonColor: '#1c43a9'
+            });
+        }
+    </script>
+</body>
+</html>

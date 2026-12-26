@@ -681,6 +681,11 @@
                         </div>
                     </div>
 
+                     <div class="field" style="margin-top:12px;">
+                        <label for="c-teacher-cash-pwd">รหัสผ่านอนุมัติ "ครูซื้อและจ่ายเงินสด" (E-Service)</label>
+                        <input type="text" id="c-teacher-cash-pwd" class="input track-dirty" placeholder="กำหนดรหัสผ่าน (เช่น 2569) แล้วกดบันทึกด้านล่าง">
+                    </div>
+
                     <div class="switch-row" style="margin-bottom:0; margin-top:auto;">
                         <div>
                             <div class="switch-title" data-i18n="lockQuickTitle">ซ่อนปุ่มเข้า Quick POS ชั่วคราว</div>
@@ -1126,6 +1131,7 @@
 
                 document.getElementById('c-version').value = d.appVersion || '1.0.0';
                 document.getElementById('c-lock-quick').checked = Boolean(c.lockQuickPos);
+                document.getElementById('c-teacher-cash-pwd').value = c.teacherCashPassword || '';
 
                 updateStatusStrip(d);
                 currentLogs = Array.isArray(d.logs) ? d.logs : [];
@@ -1196,7 +1202,8 @@
                     message: document.getElementById('p-message').value.trim()
                 },
                 controls: {
-                    lockQuickPos: document.getElementById('c-lock-quick').checked
+                    lockQuickPos: document.getElementById('c-lock-quick').checked,
+                    teacherCashPassword: document.getElementById('c-teacher-cash-pwd').value.trim()
                 },
                 logs: nextLogs,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp(),

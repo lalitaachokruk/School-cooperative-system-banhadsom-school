@@ -259,14 +259,14 @@
                                 <div class="switch-title">ปิดปรับปรุงหน้าหลัก (POS)</div>
                                 <div class="switch-sub">cooperative.banhadsompan.ac.th/</div>
                             </div>
-                            <label class="switch danger"><input type="checkbox" id="m-pos"><span class="slider"></span></label>
+                            <label class="switch danger"><input type="checkbox" id="m-pos" onchange="saveControlSettings(this.checked ? 'เปิดโหมดปรับปรุงหน้าหลัก (POS)' : 'เปิดใช้งานหน้าหลัก (POS) ตามปกติ')"><span class="slider"></span></label>
                         </div>
                         <div class="switch-row">
                             <div>
                                 <div class="switch-title">ปิดปรับปรุงหน้า E-Service</div>
                                 <div class="switch-sub">cooperative.banhadsompan.ac.th/eservice/</div>
                             </div>
-                            <label class="switch danger"><input type="checkbox" id="m-eservice"><span class="slider"></span></label>
+                            <label class="switch danger"><input type="checkbox" id="m-eservice" onchange="saveControlSettings(this.checked ? 'เปิดโหมดปรับปรุงหน้า E-Service' : 'เปิดใช้งานหน้า E-Service ตามปกติ')"><span class="slider"></span></label>
                         </div>
                     </div>
 

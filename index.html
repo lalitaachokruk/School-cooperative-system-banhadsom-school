@@ -1580,6 +1580,12 @@
                 </button>
             </div>
 
+                        <nav aria-label="บริการย่อย" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ui-border); display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 0.84rem;">
+                <a href="./eservice/" style="color: var(--ui-primary); text-decoration: none; font-weight: 500;">บริการสมาชิก (E-Service)</a>
+                <span style="color: var(--ui-muted);">•</span>
+                <a href="./quick-pos/" style="color: var(--ui-muted); text-decoration: none; font-weight: 500;">ขายหน้าร้านด่วน (Quick POS)</a>
+            </nav>
+
             <p class="login-credit">
                 จัดทำโดย นางสาวลลิตา โชครักษ์<br>ครูโรงเรียนบ้านหาดส้มแป้น
             </p>
@@ -5814,6 +5820,15 @@ let weeklyData = weekKeys.map(k => weekMap[k]);
                 hideBanner();
             };
         })();
+
+        // เปิดโหมด Quick POS อัตโนมัติเมื่อเข้าผ่านลิงก์ ?mode=quick
+        if (new URLSearchParams(window.location.search).get('mode') === 'quick') {
+            window.addEventListener('load', () => {
+                if (typeof window.enterQuickPosFromLogin === 'function') {
+                    window.enterQuickPosFromLogin();
+                }
+            });
+        }
     </script>
 </body>
 </html>

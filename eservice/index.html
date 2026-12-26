@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+    <title>ระบบบริการสมาชิก (E-Service) - สหกรณ์โรงเรียนบ้านหาดส้มแป้น</title>
+
+    <meta name="description" content="ระบบ E-Service สหกรณ์โรงเรียนบ้านหาดส้มแป้น ให้นักเรียนเช็คยอดค้างชำระ บันทึกการซื้อ และดูเงินปันผลได้ด้วยตัวเอง พร้อมช่วยคุณครูบริหารจัดการระบบสหกรณ์ได้ง่าย รวดเร็ว และโปร่งใส">
+    <meta name="keywords" content="สหกรณ์โรงเรียน, บ้านหาดส้มแป้น, E-Service, เช็คยอดสหกรณ์, เงินปันผลนักเรียน">
+
+    <link rel="icon" type="image/png" href="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-firestore-compat.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+    <style>
+        :root {
+            --navy: #14213d;
+            --navy-2: #1f3a63;
+            --brand-red: #7f0101;
+            --red-soft: #a8342f;
+            --bg: #f3f5f9;
+            --card: #ffffff;
+            --ink: #1c2230;
+            --muted: #7c8698;
+            --line: #e7ebf2;
+            --green: #1f9d63;
+            --green-soft: #e6f7ee;
+            --amber: #d97b23;
+            --amber-soft: #fdf1e3;
+            --red: #d3453b;
+            --red-soft-bg: #fdecec;
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        html { -webkit-text-size-adjust: 100%; }
+
+        body {
+            background: var(--bg); color: var(--ink);
+            display: flex; flex-direction: column; min-height: 100vh;
+            overflow-anchor: none;
+            position: relative;
+        }
+        body::before, body::after {
+            content: ""; position: fixed; z-index: 0; pointer-events: none; border-radius: 50%;
+        }
+        body::before {
+            width: 340px; height: 340px; top: -140px; right: -120px;
+            background: radial-gradient(circle, rgba(20,33,61,0.055), transparent 70%);
+        }
+        body::after {
+            width: 320px; height: 320px; bottom: 12%; left: -150px;
+            background: radial-gradient(circle, rgba(127,1,1,0.09), transparent 70%);
+        }
+        .header, .container { position: relative; z-index: 1; }
+
+        /* Header */
+        .header {
+            background: var(--card); padding: 14px 18px;
+            display: flex; align-items: center; gap: 10px;
+            border-bottom: 1px solid var(--line);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .header img { height: 36px; width: 36px; object-fit: contain; border-radius: 8px; }
+        .header .htext { text-align: left; line-height: 1.25; }
+        .header h1 { font-size: 0.95rem; color: var(--navy); font-weight: 600; }
+        .header p { font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+
+        .container {
+            padding: 18px 16px 90px; max-width: 560px; margin: 0 auto; flex: 1; width: 100%;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+
+        /* Icon chip helper */
+        .ic { display: inline-flex; }
+        .ic svg { width: 1em; height: 1em; stroke-width: 2.1; }
+
+        /* Welcome hero banner (decorative) — bright & lively version, mobile-first proportions */
+        .welcome-hero {
+            position: relative; overflow: hidden;
+            background: linear-gradient(135deg, #dceafe 0%, #eef6ff 42%, #ffe7e1 100%);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: clamp(18px, 6vw, 28px) clamp(16px, 5vw, 22px) clamp(16px, 5vw, 24px);
+            margin-bottom: 16px;
+            color: var(--navy); text-align: center;
+            box-shadow: 0 8px 20px rgba(20,33,61,0.08);
+        }
+        .welcome-hero .blob {
+            position: absolute; border-radius: 50%;
+        }
+        .welcome-hero .blob.b1 { width: 120px; height: 120px; top: -42px; left: -32px; background: rgba(31,58,99,0.18); }
+        .welcome-hero .blob.b2 { width: 90px; height: 90px; bottom: -32px; right: -18px; background: rgba(211,69,59,0.18); }
+        .welcome-hero .hero-icon {
+            position: relative; width: 54px; height: 54px; margin: 0 auto 10px;
+            background: linear-gradient(135deg, #2a4d80, var(--brand-red));
+            color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 6px 16px rgba(127,1,1,0.28);
+            display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+        }
+        .welcome-hero h2 { position: relative; font-size: clamp(1rem, 4.2vw, 1.15rem); font-weight: 600; margin-bottom: 5px; color: var(--navy); }
+        .welcome-hero p {
+            position: relative; font-size: clamp(0.78rem, 3.4vw, 0.88rem); opacity: 0.85; line-height: 1.5;
+            max-width: 320px; margin: 0 auto; color: var(--ink);
+        }
+
+        /* Login / search */
+        .search-box {
+            background: var(--card); padding: 26px 22px; border-radius: var(--radius);
+            box-shadow: 0 8px 24px rgba(20,33,61,0.06); text-align: center; margin-bottom: 18px;
+            border: 1px solid var(--line);
+        }
+        .search-box label { display: block; font-size: 1rem; color: var(--navy); font-weight: 600; margin-bottom: 14px; }
+        .search-input-wrap { position: relative; margin-bottom: 14px; }
+        .search-input-wrap .ic {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            color: var(--muted); font-size: 1.15rem; pointer-events: none;
+        }
+        .search-input {
+            width: 100%; padding: 14px 14px 14px 42px; font-size: 1.1rem; border: 1.5px solid var(--line);
+            border-radius: 12px; text-align: left; outline: none; transition: 0.2s; background: var(--bg);
+        }
+        .search-input:focus { border-color: var(--navy-2); background: var(--card); }
+        .btn-search {
+            width: 100%; padding: 14px; background: var(--navy); color: white;
+            border: none; border-radius: 12px; font-size: 1.02rem; cursor: pointer; font-weight: 500;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            transition: transform 0.15s, background 0.2s;
+        }
+        .btn-search:active { transform: scale(0.98); background: var(--navy-2); }
+
+        /* Features */
+        .features-list {
+            background: var(--card); padding: 18px; border-radius: var(--radius);
+            border: 1px solid var(--line);
+        }
+        .features-list h3 {
+            color: var(--navy); font-size: 0.95rem; margin-bottom: 14px;
+            font-weight: 600; display: flex; align-items: center; gap: 8px;
+        }
+        .feature-item {
+            display: flex; align-items: center; gap: 14px; margin-bottom: 10px;
+            padding: 10px 8px; border-radius: 10px;
+        }
+        .feature-icon {
+            background: #eef3fb; width: 40px; height: 40px; border-radius: 11px;
+            display: flex; justify-content: center; align-items: center; flex-shrink: 0;
+            color: var(--navy-2); font-size: 1.15rem;
+        }
+        .feature-text { font-size: 0.9rem; color: var(--ink); font-weight: 500; text-align: left; line-height: 1.3; }
+        .feature-text span { color: var(--muted); font-size: 0.78rem; font-weight: 400; }
+
+        .profile-card {
+            background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: white;
+            padding: 20px; border-radius: var(--radius); margin-bottom: 14px;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 10px 24px rgba(20,33,61,0.22);
+        }
+        .profile-info h2 { font-size: 1.1rem; margin-bottom: 3px; font-weight: 600; }
+        .profile-info p { font-size: 0.82rem; opacity: 0.8; }
+        .btn-logout {
+            background: rgba(255,255,255,0.14); color: white; border: none; padding: 8px 10px;
+            border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.8rem;
+        }
+
+        /* Debt hero */
+        .debt-summary {
+            position: relative; overflow: hidden;
+            background: var(--card); padding: 26px 20px; border-radius: var(--radius); text-align: center;
+            border: 1px solid var(--line); margin-bottom: 14px;
+        }
+        .debt-summary::before {
+            content: ""; position: absolute; top: -60px; right: -60px; width: 160px; height: 160px;
+            border-radius: 50%; background: radial-gradient(circle, rgba(211,69,59,0.10), transparent 70%);
+        }
+        .debt-summary .label {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            font-size: 0.85rem; font-weight: 500; color: var(--muted); margin-bottom: 6px;
+        }
+        .debt-summary h1 { position: relative; font-size: 2.4rem; font-weight: 700; color: var(--red); line-height: 1.1; }
+        .debt-summary h1.zero { color: var(--green); }
+        .debt-summary .sub { position: relative; font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+        /* Self-service */
+        .self-service-box { margin-bottom: 20px; }
+        .self-service-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .action-btn {
+            padding: 16px 10px; border: none; border-radius: 14px; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            font-size: 0.88rem; font-weight: 500; transition: transform 0.15s;
+        }
+        .action-btn:active { transform: scale(0.97); }
+        .action-btn .ic { font-size: 1.4rem; }
+        .btn-self-record { background: var(--amber-soft); color: var(--amber); border: 1px solid #f5dcb8; }
+        .btn-self-pay { background: var(--green-soft); color: var(--green); border: 1px solid #bfe8d3; }
+
+        /* Shares & Dividend Card */
+        .shares-card {
+            background: var(--card); padding: 18px; border-radius: var(--radius);
+            border: 1px solid var(--line); margin-bottom: 14px; text-align: left;
+        }
+        .shares-header {
+            font-size: 1rem; color: var(--navy); font-weight: 600; margin-bottom: 14px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .shares-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;
+        }
+        .s-box {
+            background: var(--bg); padding: 12px; border-radius: 12px; border: 1px solid var(--line);
+        }
+        .s-lbl { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+        .s-val { font-size: 1.3rem; font-weight: 600; color: var(--navy); }
+        .text-green { color: var(--green) !important; }
+        .accum-buy-box {
+            background: linear-gradient(135deg, var(--navy-2), var(--navy)); color: white; 
+            padding: 14px; border-radius: 12px; font-size: 0.9rem; margin-bottom: 12px; 
+            box-shadow: 0 6px 16px rgba(20,33,61,0.15);
+        }
+        .flex-btwn { display: flex; justify-content: space-between; align-items: center; }
+        .btn-check-dividend {
+            width: 100%; padding: 12px; background: var(--green-soft); color: var(--green);
+            border: 1px solid #bfe8d3; border-radius: 10px; font-size: 0.95rem; font-weight: 600;
+            cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-check-dividend:active { transform: scale(0.98); }
+
+        /* Tabs */
+        .tabs { display: flex; background: #e9ecf3; border-radius: 12px; padding: 4px; margin-bottom: 12px; gap: 4px; }
+        .tab-btn {
+            flex: 1; border: none; background: transparent; padding: 10px 8px; border-radius: 9px;
+            font-size: 0.88rem; font-weight: 500; color: var(--muted); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s;
+        }
+        .tab-btn.active { background: var(--card); color: var(--navy); box-shadow: 0 2px 6px rgba(20,33,61,0.08); }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* Bill cards */
+        .bill-card {
+            background: var(--card); padding: 14px 16px; border-radius: 12px;
+            border: 1px solid var(--line); margin-bottom: 9px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .bill-card.unpaid { border-left: 4px solid var(--red); }
+        .bill-card.paid { border-left: 4px solid var(--green); }
+        .bill-date { font-size: 0.78rem; color: var(--muted); margin-bottom: 3px; }
+        .bill-status { font-size: 0.86rem; font-weight: 500; }
+        .bill-amount { font-size: 1.1rem; font-weight: 600; }
+
+        .empty-state { text-align: center; padding: 32px 10px; color: var(--muted); font-size: 0.9rem; }
+        .empty-state .ic { font-size: 1.8rem; display: block; margin: 0 auto 8px; color: #c3cad8; }
+
+        /* Floating manual button */
+        #floating-manual-btn {
+            position: fixed; bottom: 22px; right: 20px; z-index: 999;
+            background: var(--navy); color: white; border: none; border-radius: 50%;
+            width: 52px; height: 52px; cursor: pointer; box-shadow: 0 8px 20px rgba(20,33,61,0.3);
+            display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+        }
+
+        .footer { text-align: center; font-size: 0.76rem; color: #a8b0bd; padding: 18px 10px; margin-top: auto; line-height: 1.5; }
+
+        /* Toasts */
+        #toast-container {
+            position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+            z-index: 2000; display: flex; flex-direction: column; gap: 8px; align-items: center;
+            width: 100%; max-width: 380px; padding: 0 16px; pointer-events: none;
+        }
+        .toast {
+            display: flex; align-items: center; gap: 10px; background: var(--ink); color: white;
+            padding: 12px 16px; border-radius: 12px; font-size: 0.88rem; font-weight: 500;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.22); width: 100%;
+            opacity: 0; transform: translateY(10px); transition: 0.25s ease;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.success { background: var(--green); }
+        .toast.error { background: var(--red-soft); }
+        .toast .ic { flex-shrink: 0; font-size: 1.1rem; }
+
+        body.swal2-shown { padding-right: 0 !important; overflow-y: auto !important; }
+
+        /* Utility: use a class (not inline styles) to show/hide login vs
+           member sections, so media-query display rules (grid on desktop)
+           aren't overridden by JS-set inline "display:block". */
+        .hidden { display: none !important; }
+
+        /* ===========================================================
+           📱➡️🖥️ Responsive layout — scales from phone up through
+           tablet and desktop instead of staying phone-width only.
+           =========================================================== */
+
+        /* Tablets and up */
+        @media (min-width: 640px) {
+            .container { max-width: 680px; padding: 24px 24px 100px; }
+            .header { padding: 16px 28px; }
+            .header img { height: 40px; width: 40px; }
+            .header h1 { font-size: 1.05rem; }
+            .header p { font-size: 0.78rem; }
+
+            .welcome-hero p { max-width: 420px; }
+
+            .self-service-actions { grid-template-columns: 1fr 1fr; gap: 14px; }
+            .action-btn { padding: 18px 12px; font-size: 0.92rem; }
+
+            .shares-grid { gap: 16px; }
+            .s-val { font-size: 1.45rem; }
+
+            .profile-card, .debt-summary, .shares-card, .search-box, .features-list { padding: 24px; }
+        }
+
+        /* Small desktop / large tablet in LANDSCAPE — use the extra width for
+           side-by-side layout. Restricted to landscape so a tall, narrow
+           tablet portrait (e.g. iPad Pro 12.9" at 1024px wide) doesn't get
+           forced into a 2-column grid that leaves content stranded at the
+           top with empty space below. Portrait keeps the normal stacked
+           layout from the 640px breakpoint above. */
+        @media (min-width: 900px) and (orientation: landscape) {
+            .container { max-width: 920px; }
+
+            .header { padding: 16px 40px; }
+
+            /* Login screen: hero + search/features side-by-side */
+            #login-section {
+                display: grid;
+                grid-template-columns: 1fr 1.1fr;
+                gap: 20px;
+                align-items: start;
+            }
+            #login-section .welcome-hero {
+                grid-column: 1;
+                grid-row: 1 / span 2;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                margin-bottom: 0;
+            }
+            #login-section .search-box { grid-column: 2; grid-row: 1; margin-bottom: 0; }
+            #login-section .features-list { grid-column: 2; grid-row: 2; }
+
+            /* Member view: profile/debt/shares in a summary row, then tabs full width */
+            .profile-card { grid-column: 1 / -1; }
+            #result-section {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+                align-items: start;
+            }
+            #result-section .profile-card { grid-column: 1 / -1; margin-bottom: 0; }
+            #result-section .debt-summary { grid-column: 1; margin-bottom: 0; }
+            #result-section .shares-card { grid-column: 2; margin-bottom: 0; }
+            #result-section .self-service-box { grid-column: 1 / -1; margin-bottom: 0; }
+            #result-section .tabs { grid-column: 1 / -1; margin-bottom: 0; }
+            #result-section .tab-panel { grid-column: 1 / -1; }
+        }
+
+        /* Desktop — a bit more breathing room, cap overall width */
+        @media (min-width: 1200px) {
+            .container { max-width: 1080px; padding-top: 32px; }
+            .welcome-hero h2 { font-size: 1.3rem; }
+            .welcome-hero p { font-size: 0.95rem; max-width: 460px; }
+        }
+        /* ===== กล่อง PIN ครู ===== */
+.pin-popup {
+    width: min(92vw, 360px) !important; padding: 26px 22px 20px !important;
+    border-radius: var(--radius) !important; border: 1px solid var(--line);
+    box-shadow: 0 8px 24px rgba(20,33,61,0.10) !important;
+}
+.pin-icon {
+    width: 54px; height: 54px; margin: 0 auto 12px; border-radius: 15px;
+    background: linear-gradient(135deg, #2a4d80, var(--brand-red)); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+    box-shadow: 0 6px 16px rgba(127,1,1,0.28);
+}
+.pin-title { font-size: 1.1rem; font-weight: 600; color: var(--navy); }
+.pin-name { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+.pin-hint { font-size: 0.78rem; color: var(--muted); margin: 10px 0 14px; }
+.pin-input-wrap { position: relative; }
+.pin-input-wrap .ic {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 1.15rem; pointer-events: none;
+}
+.pin-input {
+    width: 100%; padding: 14px 14px 14px 42px; font-size: 1.1rem; letter-spacing: 4px;
+    border: 1.5px solid var(--line); border-radius: 12px; outline: none;
+    background: var(--bg); transition: 0.2s; text-align: left;
+}
+.pin-input::placeholder { letter-spacing: 0; }
+.pin-input:focus { border-color: var(--navy-2); background: var(--card); }
+.pin-actions { display: flex !important; flex-direction: column; gap: 6px; width: 100%; margin: 14px 0 0 !important; }
+.pin-confirm {
+    width: 100%; padding: 14px; background: var(--navy); color: #fff; border: none;
+    border-radius: 12px; font-size: 1.02rem; font-weight: 500; cursor: pointer; font-family: inherit;
+}
+.pin-confirm:active { background: var(--navy-2); }
+.pin-cancel {
+    background: transparent; border: none; color: var(--muted);
+    font-size: 0.9rem; padding: 8px; cursor: pointer; font-family: inherit;
+}
+        /* ===== กล่อง PIN บนมือถือ: เกาะด้านบน + กะทัดรัด ไม่ให้แป้นพิมพ์บัง ===== */
+@media (max-width: 640px) {
+    .swal2-container.pin-container {
+        align-items: flex-start !important;
+        padding-top: 70px !important;
+    }
+    .pin-popup { padding: 16px 18px 14px !important; }
+    .pin-icon { width: 40px; height: 40px; margin-bottom: 8px; font-size: 1.1rem; border-radius: 12px; }
+    .pin-title { font-size: 1rem; }
+    .pin-name { font-size: 0.8rem; margin-top: 0; }
+    .pin-hint { display: none; }
+    .pin-input-wrap { margin-top: 12px; }
+    .pin-input { padding: 11px 12px 11px 40px; }
+    .pin-actions { flex-direction: row; gap: 8px; margin-top: 12px !important; }
+    .pin-confirm { flex: 1.4; padding: 11px; order: 2; }
+    .pin-cancel { flex: 1; padding: 11px; order: 1; }
+}
+        .pin-eye {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 38px; border: none; background: transparent;
+    color: var(--muted); font-size: 1.15rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; border-radius: 10px;
+}
+.pin-eye svg { width: 1em; height: 1em; stroke-width: 2.1; }
+.pin-eye:active { color: var(--navy); background: var(--bg); }
+.pin-input { padding-right: 50px; }
+
+        /* ===== [เพิ่มใหม่] สวิตช์ภาษา TH/EN + ปุ่มโปรไฟล์ + ปีการศึกษา + กรองรายเดือน ===== */
+        .lang-pill {
+            margin-left: auto; display: inline-flex; background: #eef1f6;
+            border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; flex-shrink: 0;
+        }
+        .lang-btn {
+            border: none; background: transparent; color: var(--muted);
+            padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+            cursor: pointer; transition: 0.18s;
+        }
+        .lang-btn.active { background: #ffffff; color: var(--navy); box-shadow: 0 1px 3px rgba(20,33,61,0.12); }
+
+        .profile-card { gap: 10px; flex-wrap: wrap; }
+        .profile-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .btn-profile-chip {
+            background: rgba(255,255,255,0.16); color: #ffffff; border: 1px solid rgba(255,255,255,0.22);
+            padding: 7px 10px; border-radius: 9px; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 500;
+            transition: 0.15s;
+        }
+        .btn-profile-chip:active { transform: scale(0.96); background: rgba(255,255,255,0.26); }
+
+        .shares-header { justify-content: space-between; flex-wrap: wrap; }
+        .year-badge {
+            font-size: 0.74rem; font-weight: 500; color: var(--navy-2);
+            background: #eef3fb; border: 1px solid #d7e3f7;
+            padding: 3px 10px; border-radius: 999px;
+        }
+
+        .paid-filter-bar {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+            gap: 8px; margin-bottom: 10px; padding: 8px 12px;
+            background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+        }
+        .paid-filter-btns { display: inline-flex; gap: 4px; background: #eef1f6; padding: 3px; border-radius: 9px; }
+        .filter-chip {
+            border: none; background: transparent; color: var(--muted);
+            padding: 5px 12px; border-radius: 7px; font-size: 0.8rem; font-weight: 500; cursor: pointer;
+        }
+        .filter-chip.active { background: #ffffff; color: var(--navy); box-shadow: 0 1px 3px rgba(20,33,61,0.1); }
+        .paid-filter-sum { font-size: 0.82rem; color: var(--muted); }
+        .paid-filter-sum b { color: var(--green); font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <button id="floating-manual-btn" onclick="showMobileManual()"><i data-lucide="book-open"></i></button>
+    <div id="toast-container"></div>
+
+        <div class="header">
+        <img src="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png" alt="โลโก้">
+        <div class="htext">
+            <h1 data-i18n="headerTitle">ระบบบริการสมาชิก (E-Service)</h1>
+            <p data-i18n="headerSub">สหกรณ์โรงเรียนบ้านหาดส้มแป้น</p>
+        </div>
+        <div class="lang-pill" title="เปลี่ยนภาษา">
+            <button type="button" class="lang-btn active" data-lang="th" onclick="switchEsLang('th')">TH</button>
+            <button type="button" class="lang-btn" data-lang="en" onclick="switchEsLang('en')">EN</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="login-section">
+            <div class="welcome-hero">
+                <span class="blob b1"></span>
+                <span class="blob b2"></span>
+                <div class="hero-icon"><i data-lucide="store"></i></div>
+                <h2 data-i18n="welcomeTitle">ยินดีต้อนรับ</h2>
+                <p data-i18n="welcomeSub">ระบบสมาชิกสหกรณ์ร้านค้าโรงเรียน<br>เช็คยอด ซื้อของ และจ่ายเงินได้ด้วยตัวเอง ง่ายและรวดเร็ว</p>
+            </div>
+
+            <div class="search-box">
+                <label data-i18n="loginLabel">ตรวจสอบยอด และ บันทึกการซื้อ</label>
+                <div class="search-input-wrap">
+                    <span class="ic"><i data-lucide="user"></i></span>
+                    <input type="number" id="member-id" class="search-input" placeholder="รหัสประจำตัว (เช่น 0004)" autocomplete="off">
+                </div>
+                <button class="btn-search" onclick="checkData()"><i data-lucide="log-in" class="ic"></i> <span data-i18n="loginBtn">เข้าสู่ระบบ</span></button>
+            </div>
+
+            <div class="features-list">
+                <h3><i data-lucide="smartphone" class="ic"></i> บริการระบบสมาชิก (E-Service)</h3>
+                <div class="feature-item">
+                    <div class="feature-icon"><i data-lucide="wallet"></i></div>
+                    <div class="feature-text">เช็คยอดค้างชำระ<br><span>ตรวจสอบยอดหนี้แบบเรียลไทม์</span></div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i data-lucide="shopping-cart"></i></div>
+                    <div class="feature-text">บริการตัวเอง (Self-Service)<br><span>บันทึกซื้อสินค้า / จ่ายเคลียร์ยอด</span></div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i data-lucide="history"></i></div>
+                    <div class="feature-text">ตรวจสอบประวัติ<br><span>ดูประวัติการซื้อและชำระเงินย้อนหลัง</span></div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i data-lucide="pie-chart"></i></div>
+                    <div class="feature-text">ตรวจสอบหุ้นและปันผล<br><span>เช็คจำนวนหุ้น มูลค่าหุ้น และยอดปันผลประจำปี</span></div>
+                </div>
+            </div>
+        </div>
+
+                <div id="result-section" class="hidden">
+            <div class="profile-card">
+                <div class="profile-info">
+                    <h2 id="display-name">ชื่อ - นามสกุล</h2>
+                    <p id="display-id">รหัส: - | ชั้น: -</p>
+                </div>
+                <div class="profile-actions">
+                    <button class="btn-profile-chip" onclick="showDigitalBarcode()" title="บัตรบาร์โค้ดสมาชิก">
+                        <i data-lucide="scan-barcode" class="ic"></i> <span data-i18n="barcodeBtn">บัตร</span>
+                    </button>
+                    <button class="btn-profile-chip" id="btn-change-pin" onclick="changeTeacherPin()" style="display:none;" title="เปลี่ยนรหัส PIN">
+                        <i data-lucide="key-round" class="ic"></i> <span>PIN</span>
+                    </button>
+                    <button class="btn-logout" onclick="logout()">
+                        <i data-lucide="log-out" class="ic"></i> <span data-i18n="logoutBtn">ออก</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="debt-summary" id="debt-summary-box">
+                <div class="label"><i data-lucide="wallet" class="ic"></i> <span data-i18n="debtLabel">ยอดค้างชำระปัจจุบัน</span></div>
+                <h1 id="display-total-debt">฿0.00</h1>
+                <div class="sub" id="debt-sub">กำลังโหลดข้อมูล...</div>
+            </div>
+
+            <!-- ข้อมูลหุ้นและปันผล + ปีการศึกษา -->
+            <div class="shares-card" id="shares-section">
+                <div class="shares-header">
+                    <span style="display:inline-flex; align-items:center; gap:8px;">
+                        <i data-lucide="pie-chart" class="ic text-navy"></i> <span data-i18n="sharesTitle">ข้อมูลหุ้นและปันผล</span>
+                    </span>
+                    <span id="disp-acad-year" class="year-badge" style="display:none;"></span>
+                </div>
+                <div class="shares-grid">
+                    <div class="s-box">
+                        <div class="s-lbl" data-i18n="sharesCountLbl">จำนวนหุ้นสะสม</div>
+                        <div class="s-val" id="disp-shares">0 <span style="font-size:0.8rem; font-weight:400; color:var(--muted);">หน่วย</span></div>
+                    </div>
+                    <div class="s-box">
+                        <div class="s-lbl" data-i18n="sharesValLbl">มูลค่าหุ้นรวม</div>
+                        <div class="s-val text-green" id="disp-shares-val">฿0.00</div>
+                    </div>
+                </div>
+                <div class="accum-buy-box">
+                    <div class="flex-btwn">
+                        <span><i data-lucide="shopping-bag" class="ic"></i> <span data-i18n="accumBuyLbl">ยอดซื้อสะสม (ฐานคิดปันผล)</span></span>
+                        <strong id="disp-accum-buy">฿0.00</strong>
+                    </div>
+                </div>
+                <button class="btn-check-dividend" onclick="checkDividend()">
+                    <i data-lucide="gift" class="ic"></i> <span data-i18n="checkDivBtn">เช็คสถานะเงินปันผลประจำปี</span>
+                </button>
+            </div>
+
+            <div class="self-service-box" id="teacher-tools">
+                <div class="self-service-actions">
+                    <button class="action-btn btn-self-record" onclick="selfRecordDebt()">
+                        <span class="ic"><i data-lucide="shopping-cart"></i></span> <span data-i18n="selfBuyBtn">ซื้อของ (แปะโป้ง)</span>
+                    </button>
+                    <button class="action-btn btn-self-pay" onclick="selfPayDebt()">
+                        <span class="ic"><i data-lucide="banknote"></i></span> <span data-i18n="selfPayBtn">จ่ายเงินเคลียร์ยอด</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" id="tab-unpaid" onclick="switchTab('unpaid')" style="display:flex;">
+                    <i data-lucide="alert-circle" class="ic"></i> <span data-i18n="tabUnpaid">ค้างชำระ</span>
+                </button>
+                <button class="tab-btn" id="tab-paid" onclick="switchTab('paid')">
+                    <i data-lucide="check-circle-2" class="ic"></i> <span data-i18n="tabPaid">ประวัติ</span>
+                </button>
+            </div>
+
+            <div class="tab-panel active" id="panel-unpaid">
+                <div id="unpaid-list"></div>
+            </div>
+            <div class="tab-panel" id="panel-paid">
+                <!-- แถบกรองประวัติรายเดือน + สรุปยอด -->
+                <div class="paid-filter-bar">
+                    <div class="paid-filter-btns">
+                        <button type="button" class="filter-chip active" id="filter-paid-all" onclick="setPaidFilter('all')" data-i18n="filterAll">ทั้งหมด</button>
+                        <button type="button" class="filter-chip" id="filter-paid-month" onclick="setPaidFilter('month')" data-i18n="filterMonth">เดือนนี้</button>
+                    </div>
+                    <div class="paid-filter-sum" id="paid-filter-summary">รวม <b>฿0.00</b> (0 รายการ)</div>
+                </div>
+                <div id="paid-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        จัดทำโดย<br>
+        ระบบสหกรณ์โรงเรียนบ้านหาดส้มแป้น
+    </div>
+
+    <script>
+        const appSwal = Swal.mixin({ heightAuto: false, scrollbarPadding: false });
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAYaXrrNOCRbC7uDVc4tXHMDQcSiwswxoo",
+            authDomain: "school-cooperative-system.firebaseapp.com",
+            projectId: "school-cooperative-system",
+            storageBucket: "school-cooperative-system.firebasestorage.app",
+            messagingSenderId: "383328934393",
+            appId: "1:383328934393:web:0a326b1e0098b7d6cf4528"
+        };
+                firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        // เปิดแคชในเครื่อง ช่วยให้เปิดรอบถัดไปบนมือถือเร็วขึ้นทันที
+        db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+
+        let currentUserId = '';
+        let currentUserName = '';
+        let currentUserClass = '';
+        let currentTotalDebt = 0;
+        let unsubscribeTransactions = null;
+        let cachedSharePrice = null;
+        let cachedAcademicYear = '';
+        let currentIsTeacher = false;
+        let currentMemberPin = '';
+        let allPaidTransactions = [];
+        let paidFilterMode = 'all';
+        let currentLang = localStorage.getItem('bhsp_eservice_lang') || 'th';
+
+        // ⚡ โหลดล่วงหน้าตั้งแต่เปิดหน้าเว็บ (เฉพาะบิลค้างของครู + ค่าตั้งค่าระบบ)
+        let preloadedUnpaidDocs = [];
+        let isUnpaidPreloaded = false;
+
+        function normalizeMemberId(val) {
+            const s = String(val || '').trim().replace(/^0+/, '');
+            return s === '' ? '0' : s;
+        }
+
+        // 1) วอร์มและแคชราคาหุ้น + ปีการศึกษาทันทีตั้งแต่เปิดหน้าแรก
+        const preloadSystemPromise = db.collection("settings").doc("system").get()
+            .then((sysDoc) => {
+                if (sysDoc.exists) {
+                    const d = sysDoc.data();
+                    cachedSharePrice = d.sharePrice || 10;
+                    if (d.currentYear) cachedAcademicYear = String(d.currentYear);
+                } else {
+                    cachedSharePrice = 10;
+                }
+            })
+            .catch(() => { cachedSharePrice = 10; });
+
+        // 2) โหลดเฉพาะบิลที่ค้างชำระ (status == "unpaid") แบบเรียลไทม์มารอไว้เลย
+        //    ใช้แค่ 1 เงื่อนไข ไม่ติด Composite Index และกินโควตาน้อยมากเพราะค้างได้แค่ครู
+        db.collection("transactions")
+            .where("status", "==", "unpaid")
+            .onSnapshot((snapshot) => {
+                const list = [];
+                snapshot.forEach(doc => {
+                    const d = doc.data();
+                    list.push({
+                        id: doc.id,
+                        member_id: d.member_id,
+                        date: d.date,
+                        status: d.status,
+                        amount: Number(d.amount) || 0,
+                        note: d.note || 'ค้างชำระ',
+                        time: (d.timestamp && typeof d.timestamp.toDate === 'function') ? d.timestamp.toDate() : new Date()
+                    });
+                });
+                list.sort((a, b) => b.time - a.time);
+                preloadedUnpaidDocs = list;
+                isUnpaidPreloaded = true;
+
+                // ถ้าครูล็อกอินอยู่แล้ว ให้อัปเดตยอดหนี้บนหน้าจอทันทีแบบเรียลไทม์
+                if (currentUserId && currentIsTeacher && typeof renderUnpaidFromPreload === 'function') {
+                    renderUnpaidFromPreload();
+                }
+            }, (error) => {
+                console.error("Preload unpaid error:", error);
+                isUnpaidPreloaded = true;
+                if (currentUserId && currentIsTeacher && typeof renderUnpaidFromPreload === 'function') {
+                    renderUnpaidFromPreload();
+                }
+            });
+
+        function refreshIcons() { if (window.lucide) lucide.createIcons(); }
+        refreshIcons();
+
+        // ==========================================
+        // 🔔 Toast notifications (แทน popup สำเร็จเดิม)
+        // ==========================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const iconName = type === 'success' ? 'check-circle-2' : 'x-circle';
+            toast.innerHTML = `<span class="ic"><i data-lucide="${iconName}"></i></span><span>${message}</span>`;
+            container.appendChild(toast);
+            refreshIcons();
+            requestAnimationFrame(() => toast.classList.add('show'));
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 250);
+            }, 2600);
+        }
+
+        // ==========================================
+        // 📌 ป้องกันหน้าจอเด้งกลับด้านบน (scroll lock)
+        // ==========================================
+        let savedScrollY = 0;
+        function lockScroll() { savedScrollY = window.scrollY; }
+        function restoreScroll() {
+            requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
+        }
+
+        // ==========================================
+        // 📖 คู่มือการใช้งาน
+        // ==========================================
+        window.switchManualTab = function(role) {
+            const stuBtn = document.getElementById('manual-tab-student');
+            const teaBtn = document.getElementById('manual-tab-teacher');
+            const stuPanel = document.getElementById('manual-panel-student');
+            const teaPanel = document.getElementById('manual-panel-teacher');
+            if (!stuBtn || !teaBtn || !stuPanel || !teaPanel) return;
+
+            const activeStyle = { background: '#ffffff', color: '#14213d', boxShadow: '0 2px 6px rgba(20,33,61,0.08)' };
+            const inactiveStyle = { background: 'transparent', color: '#7c8698', boxShadow: 'none' };
+
+            if (role === 'student') {
+                stuPanel.style.display = 'block'; teaPanel.style.display = 'none';
+                Object.assign(stuBtn.style, activeStyle);
+                Object.assign(teaBtn.style, inactiveStyle);
+            } else {
+                teaPanel.style.display = 'block'; stuPanel.style.display = 'none';
+                Object.assign(teaBtn.style, activeStyle);
+                Object.assign(stuBtn.style, inactiveStyle);
+            }
+        };
+
+        window.showMobileManual = function() {
+            lockScroll();
+            appSwal.fire({
+                title: 'คู่มือการใช้งาน',
+                html: `
+                <div style="text-align: left; font-size: 0.95rem; line-height: 1.6; color: #1c2230; padding-top: 10px;">
+                    <div style="background: #eef3fb; padding: 12px; border-radius: 10px; margin-bottom: 14px; border-left: 4px solid #14213d;">
+                        <b style="color: #14213d;">1. การเข้าสู่ระบบ</b><br>
+                        <span style="font-size: 0.85rem; color: #4A5568;">พิมพ์รหัสประจำตัวของท่าน (เช่น 0004 หรือ 4) ลงในช่องค้นหา แล้วกดเข้าสู่ระบบ</span>
+                    </div>
+
+                    <div style="display:flex; background:#e9ecf3; border-radius:12px; padding:4px; gap:4px; margin-bottom:14px;">
+                        <button id="manual-tab-student" onclick="switchManualTab('student')" style="flex:1; border:none; padding:11px 8px; border-radius:9px; font-family:'Kanit',sans-serif; font-size:0.92rem; font-weight:600; cursor:pointer; background:#ffffff; color:#14213d; box-shadow:0 2px 6px rgba(20,33,61,0.08);">🎒 นักเรียน</button>
+                        <button id="manual-tab-teacher" onclick="switchManualTab('teacher')" style="flex:1; border:none; padding:11px 8px; border-radius:9px; font-family:'Kanit',sans-serif; font-size:0.92rem; font-weight:600; cursor:pointer; background:transparent; color:#7c8698;">🧑‍🏫 ครู</button>
+                    </div>
+
+                    <div id="manual-panel-student">
+                        <div style="background: #e6f7ee; padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #1f9d63;">
+                            <b style="color: #1f9d63;">ดูหุ้นและปันผล</b><br>
+                            <span style="font-size: 0.88rem;">หลังเข้าสู่ระบบ จะเห็นจำนวนหุ้นสะสม มูลค่าหุ้นรวม และยอดซื้อสะสม (ฐานคิดปันผล)</span>
+                        </div>
+                        <div style="background: #e6f7ee; padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #1f9d63;">
+                            <b style="color: #1f9d63;">เช็คเงินปันผล</b><br>
+                            <span style="font-size: 0.88rem;">กดปุ่ม "เช็คสถานะเงินปันผลประจำปี" เพื่อดูว่าปีนี้ได้รับปันผลเท่าไร</span>
+                        </div>
+                        <div style="background: #eef3fb; padding: 12px; border-radius: 10px; border-left: 4px solid #14213d;">
+                            <b style="color: #14213d;">ดูประวัติการซื้อ</b><br>
+                            <span style="font-size: 0.88rem;">แท็บ "ประวัติ" จะแสดงรายการซื้อสินค้าที่ผ่านมาทั้งหมด</span>
+                        </div>
+                    </div>
+
+                    <div id="manual-panel-teacher" style="display:none;">
+                        <div style="background: #fdecec; padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #d3453b;">
+                            <b style="color: #d3453b;">เช็คยอดค้างชำระ</b><br>
+                            <span style="font-size: 0.88rem;">ระบบจะรวมยอดเงินที่ "ค้างจ่าย" ทั้งหมดมาแสดงตรงกลางหน้าจอ</span>
+                        </div>
+                        <div style="background: #fdf1e3; padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #d97b23;">
+                            <b style="color: #d97b23;">ซื้อของ (แปะโป้ง)</b><br>
+                            <span style="font-size: 0.88rem;">เมื่อแอดมินไม่อยู่ ให้หยิบสินค้าและกดปุ่ม "ซื้อของ" เพื่อบันทึกหนี้ด้วยตนเอง</span>
+                        </div>
+                        <div style="background: #e6f7ee; padding: 12px; border-radius: 10px; border-left: 4px solid #1f9d63;">
+                            <b style="color: #1f9d63;">จ่ายเงินเคลียร์ยอด</b><br>
+                            <span style="font-size: 0.88rem;">สามารถจ่ายเงินเพื่อเคลียร์ยอดค้างชำระได้ด้วยตนเอง (ระบบจะตัดบิลที่เก่าที่สุดให้ก่อน)</span>
+                        </div>
+                    </div>
+                </div>
+                `,
+                confirmButtonText: 'เข้าใจแล้ว',
+                confirmButtonColor: '#14213d',
+                didClose: restoreScroll
+            });
+        };
+
+        document.getElementById('member-id').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); this.blur(); checkData(); }
+        });
+
+        function toArabic(text) { const t=['๐','๑','๒','๓','๔','๕','๖','๗','๘','๙']; return text.replace(/[๐-๙]/g, m => t.indexOf(m)); }
+
+        function switchTab(which) {
+            document.getElementById('tab-unpaid').classList.toggle('active', which === 'unpaid');
+            document.getElementById('tab-paid').classList.toggle('active', which === 'paid');
+            document.getElementById('panel-unpaid').classList.toggle('active', which === 'unpaid');
+            document.getElementById('panel-paid').classList.toggle('active', which === 'paid');
+        }
+
+        function escapeHtmlPin(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+        async function checkData() {
+            let inputEl = document.getElementById('member-id');
+            let rawId = inputEl.value.trim();
+
+            if (!rawId) return appSwal.fire({icon: 'warning', title: 'แจ้งเตือน', text: 'กรุณาระบุรหัสประจำตัวก่อนค่ะ'});
+
+            setTimeout(async () => {
+                let id = toArabic(rawId);
+                appSwal.fire({ title: 'กำลังดึงข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+                try {
+                    const sharePricePromise = (cachedSharePrice !== null)
+                        ? Promise.resolve(null)
+                        : preloadSystemPromise;
+
+                    let doc = await db.collection("members").doc(id).get();
+                    if (!doc.exists) {
+                        let strippedVal = id.replace(/^0+/, '');
+                        if (strippedVal === '') strippedVal = '0';
+                        let strippedDoc = await db.collection("members").doc(strippedVal).get();
+                        if (strippedDoc.exists) { doc = strippedDoc; id = strippedVal; }
+                    }
+
+                    if (!doc.exists) {
+                        return appSwal.fire({icon: 'error', title: 'ไม่พบข้อมูล', text: 'รหัสประจำตัวไม่ถูกต้อง หรือไม่มีในระบบ', confirmButtonColor: '#7f0101'});
+                    }
+
+                    const memberData = doc.data();
+
+                    currentUserId = id;
+                    currentUserName = memberData.name;
+                    // FIX: previously defaulted a missing "class" field to 'ครู' (teacher),
+                    // which silently granted teacher-level access to any member record
+                    // that simply hadn't had a class set. Default to empty string instead.
+                    currentUserClass = memberData.class || '';
+
+                    document.getElementById('display-name').innerText = currentUserName;
+                    document.getElementById('display-id').innerText = `รหัส: ${currentUserId} | ชั้น: ${currentUserClass || '-'}`;
+
+                    // ครู = รหัสสั้น (1-2 หลัก) หรือมีฟิลด์ class ระบุว่าเป็นครู
+                    // นักเรียน = รหัสยาว (เช่น 4 หลัก)
+                    const idStr = currentUserId.toString();
+                    const isTeacher = currentUserClass.includes('ครู') || idStr.length <= 2;
+                    // ===== เพิ่มใหม่: ถาม PIN ก่อนให้ครูเข้า =====
+                    
+                    startRealtimeListener();   // ← เพิ่มบรรทัดนี้ เริ่มดึงธุรกรรมทันที ไม่รอราคาหุ้น
+                    
+if (isTeacher) {
+    const { isConfirmed } = await appSwal.fire({
+        html: `
+            <div class="pin-icon"><i data-lucide="lock-keyhole"></i></div>
+            <div class="pin-title">ยืนยันตัวตนครู</div>
+            <div class="pin-name">${escapeHtmlPin(memberData.name || '')}</div>
+            <div class="pin-hint">ใส่ PIN เพื่อใช้งานเมนูสำหรับครู</div>
+            <div class="pin-input-wrap">
+                <span class="ic"><i data-lucide="key-round"></i></span>
+                <input id="teacher-pin-input" class="pin-input" type="password"
+                       inputmode="numeric" autocomplete="off" maxlength="8" placeholder="ใส่ PIN">
+                       <button type="button" id="pin-eye" class="pin-eye" aria-label="แสดง/ซ่อน PIN">
+        <i data-lucide="eye"></i>
+         </button>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'ยืนยัน',
+        cancelButtonText: 'ยกเลิก',
+        buttonsStyling: false,
+        focusConfirm: false,
+        customClass: {
+    container: 'pin-container',
+    popup: 'pin-popup',
+    actions: 'pin-actions',
+    confirmButton: 'pin-confirm',
+    cancelButton: 'pin-cancel'
+},
+        didOpen: () => {
+    refreshIcons();
+    const el = document.getElementById('teacher-pin-input');
+    const eye = document.getElementById('pin-eye');
+    el.focus();
+    el.addEventListener('keypress', (e) => { if (e.key === 'Enter') Swal.clickConfirm(); });
+
+    // ป้องกันปุ่มตาแย่งโฟกัส (แป้นพิมพ์จะได้ไม่หุบ)
+    eye.addEventListener('mousedown', (e) => e.preventDefault());
+    eye.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+    eye.addEventListener('click', () => {
+        const show = el.type === 'password';
+        el.type = show ? 'text' : 'password';
+        eye.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}"></i>`;
+        refreshIcons();
+        el.focus();
+    });
+},
+        preConfirm: () => {
+            const v = document.getElementById('teacher-pin-input').value.trim();
+            if (!memberData.pin) {
+                Swal.showValidationMessage('ยังไม่ได้ตั้ง PIN กรุณาติดต่อแอดมิน');
+                return false;
+            }
+            if (v !== String(memberData.pin)) {
+                Swal.showValidationMessage('PIN ไม่ถูกต้อง กรุณาลองใหม่');
+                return false;
+            }
+            return true;
+        }
+    });
+
+        if (!isConfirmed) {
+        // กดยกเลิก PIN: ปิดการดึงข้อมูลที่เริ่มไว้ล่วงหน้าเพื่อไม่ให้ค้างในเบื้องหลัง
+        if (unsubscribeTransactions) { unsubscribeTransactions(); unsubscribeTransactions = null; }
+        return;
+    }
+
+    // ใส่ PIN ถูกแล้ว: ให้วงกลมหมุนกลับมา ระหว่างรอสลับหน้า
+    appSwal.fire({ title: 'กำลังเข้าสู่ระบบ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+}
+// ===== จบส่วนที่เพิ่ม =====
+
+                    currentIsTeacher = isTeacher;
+                    currentMemberPin = String(memberData.pin || '');
+                    const pinBtn = document.getElementById('btn-change-pin');
+
+                    if (isTeacher) {
+                        document.getElementById('teacher-tools').style.display = 'block';
+                        document.getElementById('debt-summary-box').style.display = 'block';
+                        document.getElementById('tab-unpaid').style.display = 'flex';
+                        if (pinBtn) pinBtn.style.display = 'inline-flex';
+                        switchTab('unpaid');
+                    } else {
+                        document.getElementById('teacher-tools').style.display = 'none';
+                        document.getElementById('debt-summary-box').style.display = 'none';
+                        document.getElementById('tab-unpaid').style.display = 'none';
+                        if (pinBtn) pinBtn.style.display = 'none';
+                        switchTab('paid');
+                    }
+
+                    // 📊 2. คำนวณและแสดงข้อมูลหุ้น / ยอดซื้อสะสม
+                    window.currentMemberShares = memberData.shares || 0;
+                    window.currentMemberAccumBuy = memberData.total_buy_accumulated || 0;
+                    window.currentMemberDividend = memberData.dividend_amount;
+
+                    if (cachedSharePrice === null) {
+                        await sharePricePromise;
+                        if (cachedSharePrice === null) cachedSharePrice = 10;
+                    }
+                    updateSharesDisplay();
+                    if (isTeacher) renderUnpaidFromPreload();
+
+                    document.getElementById('login-section').classList.add('hidden');
+                    document.getElementById('result-section').classList.remove('hidden');
+
+                    appSwal.close();
+                    refreshIcons();
+
+                } catch (e) {
+                    console.error(e);
+                    appSwal.fire({icon: 'error', title: 'ข้อผิดพลาด', text: 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้'});
+                }
+            }, 150);
+        }
+
+        // ==========================================
+        // 🛒 ซื้อของด้วยตัวเอง (เพิ่มหนี้)
+        // ==========================================
+        window.selfRecordDebt = async function() {
+            lockScroll();
+            const { value: amount } = await appSwal.fire({
+                title: 'บันทึกซื้อสินค้า (แปะโป้ง)',
+                html: `
+                    <p style="font-size: 0.9rem; color: #4A5568; margin-bottom: 10px;">ระบบจะบันทึกยอดนี้เป็น <b>"รายการค้างชำระ"</b> ทันที</p>
+                    <label style="display: block; font-size: 1rem; color: #14213d; font-weight: 500; margin-bottom: 5px; text-align: left;">ระบุราคาสินค้า (บาท):</label>
+                    <input id="self-debt-amount" type="number" placeholder="เช่น 20, 50" style="width: 100%; padding: 12px; border: 2px solid #d97b23; border-radius: 8px; font-family: 'Kanit'; font-size: 1.2rem; outline: none; box-sizing: border-box;">
+                `,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d97b23',
+                confirmButtonText: 'บันทึกซื้อสินค้า',
+                cancelButtonText: 'ยกเลิก',
+                didClose: restoreScroll,
+                preConfirm: () => {
+                    const val = parseFloat(document.getElementById('self-debt-amount').value);
+                    if (isNaN(val) || val <= 0) { Swal.showValidationMessage('กรุณาระบุราคาให้ถูกต้องค่ะ'); return false; }
+                    return val;
+                }
+            });
+
+            if (amount) {
+                try {
+                    const todayDate = new Date().toLocaleDateString('en-CA');
+
+                    await db.collection("transactions").add({
+                        member_id: currentUserId,
+                        member_name: currentUserName,
+                        member_class: currentUserClass,
+                        amount: amount,
+                        date: todayDate,
+                        status: 'unpaid',
+                        note: 'ซื้อสินค้า (บริการตนเอง)',
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                        recorded_by: 'ผู้ใช้บันทึกเอง'
+                    });
+
+                    showToast(`เพิ่มยอดค้างชำระ ฿${amount.toFixed(2)} เรียบร้อยแล้ว`, 'success');
+                } catch (e) {
+                    console.error(e);
+                    showToast('ไม่สามารถบันทึกข้อมูลได้', 'error');
+                }
+            }
+        }
+
+        // ==========================================
+        // 💸 จ่ายเงินด้วยตัวเอง (เคลียร์หนี้)
+        // ==========================================
+        window.selfPayDebt = async function() {
+            if(currentTotalDebt <= 0) {
+                return appSwal.fire({icon: 'info', title: 'แจ้งเตือน', text: 'คุณไม่มีหนี้ค้างชำระเลยค่ะ สุดยอดมาก!', confirmButtonColor: '#1f9d63'});
+            }
+
+            lockScroll();
+            const { value: payAmount } = await appSwal.fire({
+                title: 'จ่ายเงินเคลียร์ยอด',
+                html: `
+                    <p style="font-size: 0.95rem; color: #4A5568; margin-bottom: 5px;">ยอดค้างชำระของคุณคือ <b>฿${currentTotalDebt.toFixed(2)}</b></p>
+                    <p style="font-size: 0.8rem; color: #d97b23; margin-bottom: 15px; font-weight: 500;">* สามารถลบตัวเลขแล้วพิมพ์ยอดจ่ายบางส่วนได้ (เช่น จ่ายแค่ 30)</p>
+                    <label style="display: block; font-size: 1rem; color: #14213d; font-weight: 500; margin-bottom: 5px; text-align: left;">ระบุจำนวนเงินที่จ่าย (บาท):</label>
+                    <input id="self-pay-amount" type="number" value="${currentTotalDebt}" style="width: 100%; padding: 12px; border: 2px solid #1f9d63; border-radius: 8px; font-family: 'Kanit'; font-size: 1.2rem; outline: none; box-sizing: border-box; color: #1f9d63; font-weight: 600;">
+                `,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#1f9d63',
+                confirmButtonText: 'ยืนยันการจ่ายเงิน',
+                cancelButtonText: 'ยกเลิก',
+                didClose: restoreScroll,
+                preConfirm: () => {
+                    const val = parseFloat(document.getElementById('self-pay-amount').value);
+                    if (isNaN(val) || val <= 0) { Swal.showValidationMessage('กรุณาระบุยอดเงินให้ถูกต้องค่ะ'); return false; }
+                    if (val > currentTotalDebt) { Swal.showValidationMessage('คุณระบุยอดจ่ายเกินยอดค้างชำระค่ะ'); return false; }
+                    return val;
+                }
+            });
+
+            if (payAmount) {
+                try {
+                    const transSnap = await db.collection("transactions")
+                        .where("member_id", "==", currentUserId.toString())
+                        .where("status", "==", "unpaid")
+                        .get();
+
+                    let unpaidDocs = [];
+                    transSnap.forEach(doc => unpaidDocs.push({ id: doc.id, ref: doc.ref, data: doc.data() }));
+
+                    unpaidDocs.sort((a, b) => {
+                        let tA = (a.data.timestamp && typeof a.data.timestamp.toDate === 'function') ? a.data.timestamp.toDate() : new Date(0);
+                        let tB = (b.data.timestamp && typeof b.data.timestamp.toDate === 'function') ? b.data.timestamp.toDate() : new Date(0);
+                        return tA - tB;
+                    });
+
+                    let batch = db.batch();
+                    let remainingPay = payAmount;
+
+                    for (let i = 0; i < unpaidDocs.length; i++) {
+                        if (remainingPay <= 0) break;
+
+                        let docObj = unpaidDocs[i];
+                        let billAmt = docObj.data.amount;
+
+                        if (remainingPay >= billAmt) {
+                            batch.update(docObj.ref, {
+                                status: 'paid',
+                                note: (docObj.data.note || '') + ' (จ่ายด้วยตนเอง)',
+                                pay_date: new Date().toLocaleDateString('en-CA')
+                            });
+                            remainingPay -= billAmt;
+                        } else {
+                            batch.update(docObj.ref, { amount: billAmt - remainingPay });
+
+                            let newRef = db.collection("transactions").doc();
+                            batch.set(newRef, {
+                                ...docObj.data,
+                                amount: remainingPay,
+                                status: 'paid',
+                                note: (docObj.data.note || '') + ' (จ่ายบางส่วนด้วยตนเอง)',
+                                pay_date: new Date().toLocaleDateString('en-CA'),
+                                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                            });
+                            remainingPay = 0;
+                        }
+                    }
+
+                    const memberRef = db.collection("members").doc(currentUserId.toString());
+                    batch.set(memberRef, {
+                        total_buy_accumulated: firebase.firestore.FieldValue.increment(payAmount)
+                    }, { merge: true });
+
+                    await batch.commit();
+
+                    showToast(`ตัดยอดค้างชำระ ฿${payAmount.toFixed(2)} เรียบร้อยแล้ว`, 'success');
+                } catch (e) {
+                    console.error("Error Detail:", e);
+                    showToast('ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง', 'error');
+                }
+            }
+        }
+
+        function logout() {
+            if (unsubscribeTransactions) {
+                unsubscribeTransactions();
+                unsubscribeTransactions = null;
+            }
+            currentUserId = ''; currentUserName = ''; currentUserClass = '';
+            document.getElementById('member-id').value = '';
+            document.getElementById('result-section').classList.add('hidden');
+            document.getElementById('login-section').classList.remove('hidden');
+            switchTab('unpaid');
+        }
+
+        // ==========================================
+        // 🚀 ระบบดึงข้อมูลแบบ Real-time
+        // ==========================================
+                function updateSharesDisplay() {
+            const unitTxt = currentLang === 'en' ? 'units' : 'หน่วย';
+            const shares = window.currentMemberShares || 0;
+            const accum = window.currentMemberAccumBuy || 0;
+            const price = cachedSharePrice !== null ? cachedSharePrice : 10;
+
+            document.getElementById('disp-shares').innerHTML = `${shares} <span style="font-size:0.8rem; font-weight:400; color:var(--muted);">${unitTxt}</span>`;
+            document.getElementById('disp-shares-val').innerText = `฿${(shares * price).toFixed(2)}`;
+            document.getElementById('disp-accum-buy').innerText = `฿${accum.toFixed(2)}`;
+
+            const yearEl = document.getElementById('disp-acad-year');
+            if (yearEl) {
+                if (cachedAcademicYear) {
+                    yearEl.innerText = currentLang === 'en' ? `AY ${cachedAcademicYear}` : `ปีการศึกษา ${cachedAcademicYear}`;
+                    yearEl.style.display = 'inline-block';
+                } else {
+                    yearEl.style.display = 'none';
+                }
+            }
+        }
+
+        function cardHtml(t, cls, color) {
+            const timeStr = t.time.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            const safeDate = escapeHtmlPin(t.date || '-');
+            const safeNote = escapeHtmlPin(t.note || '');
+            return `
+                <div class="bill-card ${cls}">
+                    <div><div class="bill-date">${safeDate} · ${timeStr} น.</div><div class="bill-status" style="color:var(--${color});">${safeNote}</div></div>
+                    <div class="bill-amount" style="color:var(--${color});">฿${t.amount.toFixed(2)}</div>
+                </div>`;
+        }
+
+        function renderPaidList() {
+            const nowMonthPrefix = new Date().toLocaleDateString('en-CA').slice(0, 7); // YYYY-MM
+            const filtered = paidFilterMode === 'month'
+                ? allPaidTransactions.filter(t => String(t.date || '').startsWith(nowMonthPrefix))
+                : allPaidTransactions;
+
+            const sum = filtered.reduce((acc, t) => acc + t.amount, 0);
+            const sumEl = document.getElementById('paid-filter-summary');
+            if (sumEl) {
+                sumEl.innerHTML = currentLang === 'en'
+                    ? `Total <b>฿${sum.toFixed(2)}</b> (${filtered.length} bills)`
+                    : `รวม <b>฿${sum.toFixed(2)}</b> (${filtered.length} รายการ)`;
+            }
+
+            let html = '';
+            filtered.forEach(t => { html += cardHtml(t, 'paid', 'green'); });
+            const emptyText = paidFilterMode === 'month'
+                ? (currentLang === 'en' ? 'No transactions this month' : 'ยังไม่มีรายการซื้อในเดือนนี้')
+                : (currentLang === 'en' ? 'No transaction history yet' : 'ยังไม่มีประวัติการทำรายการ');
+
+            document.getElementById('paid-list').innerHTML = html || `<div class="empty-state"><span class="ic"><i data-lucide="inbox"></i></span>${emptyText}</div>`;
+            refreshIcons();
+        }
+
+        window.setPaidFilter = function(mode) {
+            paidFilterMode = mode;
+            document.getElementById('filter-paid-all')?.classList.toggle('active', mode === 'all');
+            document.getElementById('filter-paid-month')?.classList.toggle('active', mode === 'month');
+            renderPaidList();
+        };
+
+                function renderUnpaidFromPreload() {
+            const debtEl = document.getElementById('display-total-debt');
+            const subEl = document.getElementById('debt-sub');
+            const listEl = document.getElementById('unpaid-list');
+            if (!debtEl || !subEl || !listEl) return;
+
+            if (!isUnpaidPreloaded) {
+                subEl.innerText = currentLang === 'en' ? 'Loading...' : 'กำลังโหลดข้อมูล...';
+                return;
+            }
+
+            const normUid = normalizeMemberId(currentUserId);
+            const myUnpaid = preloadedUnpaidDocs.filter(t => normalizeMemberId(t.member_id) === normUid);
+
+            let totalDebt = 0, html = '';
+            myUnpaid.forEach(t => {
+                totalDebt += t.amount;
+                html += cardHtml(t, 'unpaid', 'red');
+            });
+
+            currentTotalDebt = totalDebt;
+            debtEl.innerText = `฿${totalDebt.toFixed(2)}`;
+            debtEl.classList.toggle('zero', totalDebt <= 0);
+            subEl.innerText = totalDebt <= 0
+                ? (currentLang === 'en' ? 'No unpaid balance 🎉' : 'ไม่มีรายการค้างชำระ 🎉')
+                : (currentLang === 'en' ? 'Please settle at your convenience' : 'กรุณาชำระเมื่อสะดวก');
+            listEl.innerHTML = html || `<div class="empty-state"><span class="ic"><i data-lucide="party-popper"></i></span>${currentLang === 'en' ? 'No unpaid bills' : 'ไม่มีรายการค้างชำระ'}</div>`;
+            refreshIcons();
+        }
+
+        function startRealtimeListener() {
+            if (unsubscribeTransactions) {
+                unsubscribeTransactions();
+            }
+
+            const uid = currentUserId;
+
+            // ⚡ แสดงยอดค้างทันทีจากข้อมูลที่โหลดเตรียมไว้ตั้งแต่เปิดหน้าเว็บ (0 วินาที!)
+            renderUnpaidFromPreload();
+
+            // ① ข้อมูลสมาชิกแบบเรียลไทม์ (หุ้น / ยอดซื้อสะสม / ปันผล / PIN)
+            const unsubMember = db.collection("members").doc(uid.toString())
+                .onSnapshot((doc) => {
+                    if (!doc.exists) return;
+                    const d = doc.data();
+                    window.currentMemberShares = d.shares || 0;
+                    window.currentMemberAccumBuy = d.total_buy_accumulated || 0;
+                    window.currentMemberDividend = d.dividend_amount;
+                    currentMemberPin = String(d.pin || '');
+                    updateSharesDisplay();
+                }, (error) => console.error("Member listener error:", error));
+
+            // ② ประวัติการซื้อ: ใช้ query เงื่อนไขเดียว (member_id) แล้วกรอง status ใน JS เพื่อไม่ให้หน่วง
+            const unsubPaid = db.collection("transactions")
+                .where("member_id", "==", uid.toString())
+                .onSnapshot((snapshot) => {
+                    const list = [];
+                    snapshot.forEach(t => {
+                        const d = t.data();
+                        if (d.status !== 'paid') return;
+                        list.push({
+                            date: d.date,
+                            status: d.status,
+                            amount: Number(d.amount) || 0,
+                            note: d.note || 'ซื้อสินค้า/ชำระแล้ว',
+                            time: (d.timestamp && typeof d.timestamp.toDate === 'function') ? d.timestamp.toDate() : new Date()
+                        });
+                    });
+                    list.sort((a, b) => b.time - a.time);
+                    allPaidTransactions = list;
+                    renderPaidList();
+                }, (error) => console.error("Paid listener error:", error));
+
+            unsubscribeTransactions = () => { unsubMember(); unsubPaid(); };
+        }
+        
+        // ==========================================
+        // 🎁 ระบบเช็คยอดปันผลของนักเรียน
+        // ==========================================
+        window.checkDividend = function() {
+            // ถ้าระบบหลังบ้าน(แอดมิน) มีการคำนวณและบันทึกค่ายอดปันผลลงฟิลด์ dividend_amount แล้ว
+            if (window.currentMemberDividend !== undefined && window.currentMemberDividend > 0) {
+                appSwal.fire({
+                    title: '🎉 ยินดีด้วย!',
+                    html: `ปีการศึกษานี้คุณได้รับเงินปันผลรวม:<br><strong style="font-size:2.2rem; color:#1f9d63; display:block; margin:15px 0;">฿${window.currentMemberDividend.toFixed(2)}</strong><span style="font-size:0.85rem; color:#7c8698;">สามารถติดต่อรับเงินสดได้ที่ห้องสหกรณ์ค่ะ</span>`,
+                    confirmButtonColor: '#14213d'
+                });
+            } else {
+                // ถ้าแอดมินยังไม่ประกาศ หรือยังไม่ได้บันทึกยอด
+                                appSwal.fire({
+                    icon: 'info',
+                    title: 'รอการประมวลผล ⏳',
+                    html: `ยอดซื้อสะสมของคุณตอนนี้คือ <b>฿${window.currentMemberAccumBuy.toFixed(2)}</b><br><br><span style="font-size:0.9rem; color:#4A5568;">ขณะนี้ระบบกำลังอยู่ระหว่างรอคณะกรรมการสหกรณ์คำนวณและประกาศยอดเงินปันผลประจำปีค่ะ กรุณาตรวจสอบอีกครั้งในภายหลัง</span>`,
+                    confirmButtonColor: '#14213d'
+                });
+            }
+        }
+
+        // ==========================================
+        // 🪪 1. บาร์โค้ดบัตรสมาชิกดิจิทัล (สแกนที่เครื่อง POS หน้าร้านได้ทันที)
+        // ==========================================
+        window.showDigitalBarcode = function() {
+            if (!currentUserId) return;
+            lockScroll();
+            const safeName = escapeHtmlPin(currentUserName);
+            const safeClass = escapeHtmlPin(currentUserClass || '-');
+            const codeVal = String(currentUserId);
+            const isEn = currentLang === 'en';
+
+            appSwal.fire({
+                title: isEn ? 'Digital Member Card' : 'บัตรสมาชิกดิจิทัล',
+                width: '360px',
+                html: `
+                    <div style="border:2px dashed #14213d; border-radius:14px; padding:16px 12px; background:#ffffff;">
+                        <div style="background:#14213d; color:#ffffff; font-size:0.8rem; font-weight:500; padding:6px 10px; border-radius:8px; margin-bottom:12px;">
+                            สหกรณ์โรงเรียนบ้านหาดส้มแป้น
+                        </div>
+                        <div style="font-size:1.08rem; font-weight:600; color:#14213d;">${safeName}</div>
+                        <div style="font-size:0.84rem; color:#7c8698; margin-bottom:10px;">
+                            ${currentIsTeacher ? (isEn ? 'Role: Teacher' : 'สถานะ: ครู / บุคลากร') : (isEn ? `Class: ${safeClass}` : `ระดับชั้น: ${safeClass}`)}
+                        </div>
+                        <div style="background:#ffffff; padding:6px 0;">
+                            <svg id="eservice-barcode-svg"></svg>
+                        </div>
+                        <div style="font-size:0.76rem; color:#7c8698; margin-top:6px;">
+                            ${isEn ? 'Show this barcode to the POS scanner' : 'ยื่นหน้าจอนี้ให้เครื่องสแกนหน้าร้าน POS ยิงได้เลยค่ะ'}
+                        </div>
+                    </div>
+                `,
+                confirmButtonText: isEn ? 'Close' : 'ปิดหน้าต่าง',
+                confirmButtonColor: '#14213d',
+                didOpen: () => {
+                    if (window.JsBarcode) {
+                        JsBarcode("#eservice-barcode-svg", codeVal, {
+                            format: "CODE128",
+                            displayValue: true,
+                            text: "ID: " + codeVal,
+                            fontSize: 15,
+                            height: 58,
+                            width: codeVal.length <= 2 ? 2.6 : 2.0,
+                            margin: 6
+                        });
+                    }
+                },
+                didClose: restoreScroll
+            });
+        };
+
+        // ==========================================
+        // 🔐 2. ครูเปลี่ยนรหัส PIN ด้วยตนเอง (4–6 หลัก)
+        // ==========================================
+        window.changeTeacherPin = async function() {
+            if (!currentIsTeacher || !currentUserId) return;
+            lockScroll();
+            const isEn = currentLang === 'en';
+
+            const { value: newPin } = await appSwal.fire({
+                title: isEn ? 'Change Teacher PIN' : '🔐 เปลี่ยนรหัส PIN ครู',
+                html: `
+                    <div style="text-align:left; font-size:0.9rem;">
+                        <label style="display:block; margin-bottom:4px; color:#14213d; font-weight:500;">${isEn ? 'Current PIN' : 'รหัส PIN เดิม'}</label>
+                        <input id="cp-old" type="password" inputmode="numeric" maxlength="8" class="pin-input" style="padding:10px 12px; margin-bottom:12px;" placeholder="••••">
+                        <label style="display:block; margin-bottom:4px; color:#14213d; font-weight:500;">${isEn ? 'New PIN (4–6 digits)' : 'รหัส PIN ใหม่ (ตัวเลข 4–6 หลัก)'}</label>
+                        <input id="cp-new" type="password" inputmode="numeric" maxlength="6" class="pin-input" style="padding:10px 12px; margin-bottom:12px;" placeholder="เช่น 1234">
+                        <label style="display:block; margin-bottom:4px; color:#14213d; font-weight:500;">${isEn ? 'Confirm New PIN' : 'ยืนยันรหัส PIN ใหม่อีกครั้ง'}</label>
+                        <input id="cp-confirm" type="password" inputmode="numeric" maxlength="6" class="pin-input" style="padding:10px 12px;" placeholder="กรอก PIN ใหม่อีกครั้ง">
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: isEn ? 'Save PIN' : 'บันทึก PIN ใหม่',
+                cancelButtonText: isEn ? 'Cancel' : 'ยกเลิก',
+                confirmButtonColor: '#14213d',
+                didClose: restoreScroll,
+                preConfirm: () => {
+                    const oldP = (document.getElementById('cp-old')?.value || '').trim();
+                    const newP = (document.getElementById('cp-new')?.value || '').trim();
+                    const cfmP = (document.getElementById('cp-confirm')?.value || '').trim();
+                    if (oldP !== currentMemberPin) { Swal.showValidationMessage('รหัส PIN เดิมไม่ถูกต้องค่ะ'); return false; }
+                    if (!/^\d{4,6}$/.test(newP)) { Swal.showValidationMessage('กรุณาตั้ง PIN เป็นตัวเลข 4–6 หลักค่ะ'); return false; }
+                    if (newP !== cfmP) { Swal.showValidationMessage('PIN ใหม่ทั้งสองช่องไม่ตรงกันค่ะ'); return false; }
+                    if (newP === oldP) { Swal.showValidationMessage('PIN ใหม่ต้องไม่ซ้ำกับ PIN เดิมค่ะ'); return false; }
+                    return newP;
+                }
+            });
+
+            if (newPin) {
+                try {
+                    await db.collection("members").doc(currentUserId.toString()).update({ pin: newPin });
+                    currentMemberPin = newPin;
+                    showToast(isEn ? 'PIN updated successfully' : 'เปลี่ยนรหัส PIN เรียบร้อยแล้ว', 'success');
+                } catch (e) {
+                    console.error("Change PIN error:", e);
+                    showToast('ไม่สามารถเปลี่ยน PIN ได้ กรุณาลองใหม่', 'error');
+                }
+            }
+        };
+
+        // ==========================================
+        // 🌐 3. ระบบสลับภาษา TH / EN
+        // ==========================================
+        const ES_I18N = {
+            th: {
+                headerTitle: 'ระบบบริการสมาชิก (E-Service)',
+                headerSub: 'สหกรณ์โรงเรียนบ้านหาดส้มแป้น',
+                welcomeTitle: 'ยินดีต้อนรับ',
+                welcomeSub: 'ระบบสมาชิกสหกรณ์ร้านค้าโรงเรียน\nเช็คยอด ซื้อของ และจ่ายเงินได้ด้วยตัวเอง ง่ายและรวดเร็ว',
+                loginLabel: 'ตรวจสอบยอด และ บันทึกการซื้อ',
+                loginBtn: 'เข้าสู่ระบบ',
+                barcodeBtn: 'บัตร',
+                logoutBtn: 'ออก',
+                debtLabel: 'ยอดค้างชำระปัจจุบัน',
+                sharesTitle: 'ข้อมูลหุ้นและปันผล',
+                sharesCountLbl: 'จำนวนหุ้นสะสม',
+                sharesValLbl: 'มูลค่าหุ้นรวม',
+                accumBuyLbl: 'ยอดซื้อสะสม (ฐานคิดปันผล)',
+                checkDivBtn: 'เช็คสถานะเงินปันผลประจำปี',
+                selfBuyBtn: 'ซื้อของ (แปะโป้ง)',
+                selfPayBtn: 'จ่ายเงินเคลียร์ยอด',
+                tabUnpaid: 'ค้างชำระ',
+                tabPaid: 'ประวัติ',
+                filterAll: 'ทั้งหมด',
+                filterMonth: 'เดือนนี้'
+            },
+            en: {
+                headerTitle: 'Member E-Service',
+                headerSub: 'Ban Had Som Paen School Cooperative',
+                welcomeTitle: 'Welcome',
+                welcomeSub: 'School Cooperative Member Portal\nCheck shares, dividends, and purchase history easily',
+                loginLabel: 'Check Balance & Member Portal',
+                loginBtn: 'Sign In',
+                barcodeBtn: 'Card',
+                logoutBtn: 'Exit',
+                debtLabel: 'Current Unpaid Balance',
+                sharesTitle: 'Shares & Dividend',
+                sharesCountLbl: 'Total Shares',
+                sharesValLbl: 'Share Value',
+                accumBuyLbl: 'Accumulated Purchases',
+                checkDivBtn: 'Check Annual Dividend',
+                selfBuyBtn: 'Record Credit',
+                selfPayBtn: 'Pay Balance',
+                tabUnpaid: 'Unpaid',
+                tabPaid: 'History',
+                filterAll: 'All',
+                filterMonth: 'This Month'
+            }
+        };
+
+        window.switchEsLang = function(lang) {
+            currentLang = lang === 'en' ? 'en' : 'th';
+            try { localStorage.setItem('bhsp_eservice_lang', currentLang); } catch (e) {}
+            applyEsLang();
+        };
+
+        function applyEsLang() {
+            const dict = ES_I18N[currentLang] || ES_I18N.th;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.innerText = dict[key];
+            });
+            const idInput = document.getElementById('member-id');
+            if (idInput) idInput.placeholder = currentLang === 'en' ? 'Member ID (e.g. 0004)' : 'รหัสประจำตัว (เช่น 0004)';
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === currentLang);
+            });
+            if (currentUserId) {
+                updateSharesDisplay();
+                renderPaidList();
+            }
+        }
+        applyEsLang();
+    </script>
+</body>
+</html>

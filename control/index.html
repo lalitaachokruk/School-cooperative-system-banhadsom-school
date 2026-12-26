@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="color-scheme" content="light dark">
     <link rel="icon" href="../icon-192.png" type="image/png">
     <title>ศูนย์ควบคุมระบบเว็บ — สหกรณ์โรงเรียนบ้านหาดส้มแป้น</title>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -13,157 +12,314 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <style>
-        :root {
-            --bg: #F1F5F9; --card: #FFFFFF; --sub: #F8FAFC;
-            --text: #0F172A; --muted: #64748B; --border: #E2E8F0;
-            --primary: #1c43a9; --primary-hover: #153488;
-            --crimson: #A62C2B; --crimson-soft: #FFF1F2; --crimson-border: #FECDD3;
-            --green: #059669; --green-soft: #ECFDF5; --green-border: #A7F3D0;
-            --amber: #D97706; --amber-soft: #FFFBEB; --amber-border: #FDE68A;
+        /* ==========================================
+           ธีมสว่าง (ค่าเริ่มต้น — ไม่เปลี่ยนเป็นสีดำแม้เครื่องเปิด Dark Mode)
+        ========================================== */
+        :root,
+        html[data-theme="light"] {
+            color-scheme: light;
+            --bg: #F4F6FA;
+            --card: #FFFFFF;
+            --card-glass: rgba(255, 255, 255, 0.86);
+            --sub: #F8FAFC;
+            --sub-hover: #F1F5F9;
+            --text: #0F172A;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --border-strong: #CBD5E1;
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --primary-soft: #EFF6FF;
+            --primary-border: #BFDBFE;
+            --crimson: #DC2626;
+            --crimson-hover: #B91C1C;
+            --crimson-soft: #FEF2F2;
+            --crimson-border: #FECACA;
+            --green: #059669;
+            --green-hover: #047857;
+            --green-soft: #ECFDF5;
+            --green-border: #A7F3D0;
+            --amber: #D97706;
+            --amber-soft: #FFFBEB;
+            --amber-border: #FDE68A;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.10);
+            --radius: 16px;
         }
+
+        /* ==========================================
+           ธีมมืด (ทำงานเฉพาะเมื่อกดเลือกเปิดเองในหน้านี้)
+        ========================================== */
+        html[data-theme="dark"] {
+            color-scheme: dark;
+            --bg: #0B1120;
+            --card: #131C2E;
+            --card-glass: rgba(19, 28, 46, 0.86);
+            --sub: #0F172A;
+            --sub-hover: #1E293B;
+            --text: #F1F5F9;
+            --muted: #94A3B8;
+            --border: #243146;
+            --border-strong: #334155;
+            --primary: #3B82F6;
+            --primary-hover: #2563EB;
+            --primary-soft: rgba(59, 130, 246, 0.15);
+            --primary-border: rgba(96, 165, 250, 0.35);
+            --crimson: #EF4444;
+            --crimson-hover: #DC2626;
+            --crimson-soft: rgba(239, 68, 68, 0.14);
+            --crimson-border: rgba(248, 113, 113, 0.35);
+            --green: #10B981;
+            --green-hover: #059669;
+            --green-soft: rgba(16, 185, 129, 0.14);
+            --green-border: rgba(52, 211, 153, 0.35);
+            --amber: #F59E0B;
+            --amber-soft: rgba(245, 158, 11, 0.14);
+            --amber-border: rgba(251, 191, 36, 0.35);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+            --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+            --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.55);
+        }
+
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Kanit', sans-serif; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            transition: background 0.22s ease, color 0.22s ease;
+        }
+        .ico {
+            width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.9;
+            fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+        }
+
+        /* Language & Theme Controls */
+        .ctrl-group { display: inline-flex; align-items: center; gap: 8px; }
+        .lang-pill {
+            display: inline-flex; background: var(--sub); border: 1px solid var(--border);
+            border-radius: 999px; padding: 3px; gap: 2px;
+        }
+        .lang-btn {
+            border: none; background: transparent; color: var(--muted);
+            padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+            cursor: pointer; transition: 0.18s;
+        }
+        .lang-btn.active {
+            background: var(--card); color: var(--primary);
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+        }
+        .theme-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+            background: var(--sub); color: var(--text); font-size: 0.8rem; font-weight: 500;
+            cursor: pointer; transition: 0.18s; white-space: nowrap;
+        }
+        .theme-btn:hover { background: var(--sub-hover); border-color: var(--border-strong); }
 
         /* Login Screen */
         #auth-screen {
-            min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            padding: 20px; position: relative;
+            background: radial-gradient(circle at top right, var(--primary-soft), transparent 45%), var(--bg);
+        }
+        .auth-float-tools {
+            position: fixed; top: 18px; right: 22px; z-index: 20;
         }
         .auth-card {
-            width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
-            border-radius: 20px; padding: 34px 30px; text-align: center;
-            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+            width: 100%; max-width: 430px; background: var(--card); border: 1px solid var(--border);
+            border-radius: 22px; padding: 36px 32px; text-align: center;
+            box-shadow: var(--shadow-lg);
         }
-        .auth-card img { height: 70px; margin-bottom: 12px; }
-        .auth-card h1 { font-size: 1.35rem; margin-bottom: 4px; }
-        .auth-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 22px; }
+        .auth-card img { height: 74px; margin-bottom: 12px; filter: drop-shadow(0 4px 10px rgba(15,23,42,0.1)); }
+        .auth-card h1 { font-size: 1.42rem; font-weight: 600; margin-bottom: 4px; }
+        .auth-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 24px; }
+
+        /* Form Inputs & Buttons */
         .field { text-align: left; margin-bottom: 14px; }
-        .field label { display: block; font-size: 0.86rem; font-weight: 500; margin-bottom: 5px; color: var(--text); }
+        .field label { display: block; font-size: 0.84rem; font-weight: 500; margin-bottom: 6px; color: var(--text); }
         .input, .select, .textarea {
-            width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px;
-            background: var(--sub); color: var(--text); font-size: 0.94rem; outline: none; transition: 0.2s;
+            width: 100%; padding: 10px 13px; border: 1px solid var(--border); border-radius: 11px;
+            background: var(--sub); color: var(--text); font-size: 0.92rem; outline: none; transition: 0.18s;
         }
         .input:focus, .select:focus, .textarea:focus {
             background: var(--card); border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(28, 67, 169, 0.14);
+            box-shadow: 0 0 0 3px var(--primary-soft);
         }
-        .textarea { resize: vertical; min-height: 82px; line-height: 1.5; }
+        .textarea { resize: vertical; min-height: 88px; line-height: 1.55; }
+
         .btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-            padding: 11px 18px; border-radius: 10px; border: 1px solid var(--border);
-            background: var(--card); color: var(--text); font-size: 0.92rem; font-weight: 500;
-            cursor: pointer; transition: 0.18s; text-decoration: none;
+            padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+            background: var(--card); color: var(--text); font-size: 0.88rem; font-weight: 500;
+            cursor: pointer; transition: 0.18s; text-decoration: none; white-space: nowrap;
         }
-        .btn:hover { background: var(--sub); }
+        .btn:hover { background: var(--sub-hover); border-color: var(--border-strong); }
         .btn-primary { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
-        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
         .btn-crimson { background: var(--crimson); color: #FFFFFF; border-color: var(--crimson); }
-        .btn-crimson:hover { filter: brightness(0.92); }
+        .btn-crimson:hover { background: var(--crimson-hover); border-color: var(--crimson-hover); }
+        .btn-crimson-soft { background: var(--crimson-soft); color: var(--crimson); border-color: var(--crimson-border); }
+        .btn-crimson-soft:hover { background: var(--crimson); color: #FFFFFF; border-color: var(--crimson); }
         .btn-green { background: var(--green); color: #FFFFFF; border-color: var(--green); }
-        .btn-green:hover { filter: brightness(0.92); }
-        .btn-full { width: 100%; }
+        .btn-green:hover { background: var(--green-hover); border-color: var(--green-hover); }
+        .btn-full { width: 100%; padding: 12px 16px; font-size: 0.95rem; }
+
         .divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: var(--muted); font-size: 0.82rem; }
         .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
-        /* Main Control Panel */
-        #panel-screen { display: none; padding-bottom: 92px; }
+        /* Main Control Panel — เต็มจอไม่เว้นขอบซ้ายขวา */
+        #panel-screen { display: none; padding-bottom: 84px; width: 100%; }
         .topbar {
-            position: sticky; top: 0; z-index: 50; background: var(--card);
-            border-bottom: 1px solid var(--border); padding: 14px 24px;
+            position: sticky; top: 0; z-index: 50; width: 100%;
+            background: var(--card-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border); padding: 12px 24px;
             display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
         }
-        .brand { display: flex; align-items: center; gap: 12px; }
-        .brand img { height: 38px; }
-        .brand-title { font-size: 1.1rem; font-weight: 600; line-height: 1.2; }
+        .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .brand img { height: 38px; flex-shrink: 0; }
+        .brand-title { font-size: 1.08rem; font-weight: 600; line-height: 1.2; }
         .brand-sub { font-size: 0.78rem; color: var(--muted); }
         .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-        .wrap { max-width: 1120px; margin: 22px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 18px; }
+        .wrap {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 18px 24px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
 
-        /* Status Strip */
-        .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        /* Status KPI Strip — 4 การ์ดเต็มความกว้าง */
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
         .status-tile {
-            background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-            padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 16px 18px; display: flex; justify-content: space-between; align-items: center;
+            gap: 12px; box-shadow: var(--shadow-sm);
         }
-        .st-label { font-size: 0.8rem; color: var(--muted); }
-        .st-val { font-size: 1.05rem; font-weight: 600; margin-top: 2px; }
+        .st-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .st-icon {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: var(--primary-soft); color: var(--primary);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .st-icon.danger { background: var(--crimson-soft); color: var(--crimson); }
+        .st-icon.ok { background: var(--green-soft); color: var(--green); }
+        .st-icon.warn { background: var(--amber-soft); color: var(--amber); }
+        .st-label { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .st-val { font-size: 1.02rem; font-weight: 600; margin-top: 2px; }
+
         .badge {
-            padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+            letter-spacing: 0.3px; white-space: nowrap; flex-shrink: 0;
         }
+        .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
         .badge.ok { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
         .badge.maint { background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border); }
+        .badge.maint .dot { animation: pulseDot 1.6s infinite; }
         .badge.warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
 
-        /* Cards */
-        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+        /* Modern Bento Grid */
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
         .card {
-            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-            padding: 22px 24px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+            background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 20px 22px; box-shadow: var(--shadow-sm);
+            display: flex; flex-direction: column;
         }
         .card.full { grid-column: 1 / -1; }
         .card-head {
-            display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
             padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
         }
-        .card-title { font-size: 1.08rem; font-weight: 600; }
-        .card-desc { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+        .card-head-left { display: flex; align-items: flex-start; gap: 11px; }
+        .sec-ico {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: var(--primary-soft); color: var(--primary);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .sec-ico.crimson { background: var(--crimson-soft); color: var(--crimson); }
+        .sec-ico.amber { background: var(--amber-soft); color: var(--amber); }
+        .sec-ico.green { background: var(--green-soft); color: var(--green); }
+        .card-title { font-size: 1.04rem; font-weight: 600; line-height: 1.25; }
+        .card-desc { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+        /* Maintenance 2-column internal split */
+        .maint-split {
+            display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start;
+        }
+        .maint-box {
+            background: var(--sub); border: 1px solid var(--border); border-radius: 13px; padding: 14px 16px;
+        }
 
         /* Toggle Switch */
         .switch-row {
             display: flex; justify-content: space-between; align-items: center; gap: 12px;
             padding: 12px 14px; border-radius: 12px; background: var(--sub); border: 1px solid var(--border);
-            margin-bottom: 12px;
+            margin-bottom: 12px; transition: border-color 0.2s;
         }
-        .switch-title { font-size: 0.94rem; font-weight: 500; }
-        .switch-sub { font-size: 0.78rem; color: var(--muted); }
-        .switch { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+        .switch-row:hover { border-color: var(--border-strong); }
+        .switch-title { font-size: 0.92rem; font-weight: 500; }
+        .switch-sub { font-size: 0.77rem; color: var(--muted); }
+        .switch { position: relative; width: 46px; height: 25px; flex-shrink: 0; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider {
-            position: absolute; inset: 0; background: #CBD5E1; border-radius: 999px; cursor: pointer; transition: 0.25s;
+            position: absolute; inset: 0; background: var(--border-strong); border-radius: 999px; cursor: pointer; transition: 0.22s;
         }
         .slider:before {
-            content: ""; position: absolute; width: 20px; height: 20px; left: 3px; bottom: 3px;
-            background: #FFFFFF; border-radius: 50%; transition: 0.25s; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+            content: ""; position: absolute; width: 19px; height: 19px; left: 3px; bottom: 3px;
+            background: #FFFFFF; border-radius: 50%; transition: 0.22s; box-shadow: 0 1px 4px rgba(0,0,0,0.22);
         }
         .switch input:checked + .slider { background: var(--primary); }
         .switch.danger input:checked + .slider { background: var(--crimson); }
-        .switch input:checked + .slider:before { transform: translateX(22px); }
+        .switch input:checked + .slider:before { transform: translateX(21px); }
 
         .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .copy-box {
-            display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;
-        }
-        .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+        .copy-box { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+        .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 255px; overflow-y: auto; padding-right: 2px; }
         .log-item {
-            display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px;
-            background: var(--sub); border: 1px solid var(--border); border-radius: 10px; font-size: 0.84rem;
+            display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 13px;
+            background: var(--sub); border: 1px solid var(--border); border-radius: 11px; font-size: 0.84rem;
         }
 
         /* Sticky Save Bar */
         .save-bar {
             position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
-            background: var(--card); border-top: 1px solid var(--border);
-            padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
-            gap: 12px; box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+            background: var(--card-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border); padding: 12px 24px;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
         }
-        .save-hint { font-size: 0.86rem; color: var(--muted); }
+        .save-hint { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+        .dirty-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+        .dirty-dot.unsaved { background: var(--amber); animation: pulseDot 1.2s infinite; }
 
-        @media (max-width: 860px) {
-            .grid-2, .row-2 { grid-template-columns: 1fr; }
-            .save-bar { flex-direction: column; align-items: stretch; }
+        /* SweetAlert Dark Theme override only when dark mode is enabled */
+        html[data-theme="dark"] .swal2-popup {
+            background: #131C2E !important; color: #F1F5F9 !important; border: 1px solid #243146;
         }
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg: #0B1120; --card: #161F30; --sub: #0F172A;
-                --text: #F1F5F9; --muted: #94A3B8; --border: #293548;
-                --primary: #3B82F6; --primary-hover: #2563EB;
-                --crimson: #EF4444; --crimson-soft: rgba(239,68,68,0.16); --crimson-border: rgba(248,113,113,0.35);
-                --green: #10B981; --green-soft: rgba(16,185,129,0.16); --green-border: rgba(52,211,153,0.35);
-                --amber: #F59E0B; --amber-soft: rgba(245,158,11,0.16); --amber-border: rgba(251,191,36,0.35);
-            }
-            .slider { background: #334155; }
-            .swal2-popup { background: #161F30 !important; color: #F1F5F9 !important; border: 1px solid #334155; }
-            .swal2-title, .swal2-html-container { color: #F1F5F9 !important; }
+        html[data-theme="dark"] .swal2-title,
+        html[data-theme="dark"] .swal2-html-container { color: #F1F5F9 !important; }
+
+        @media (max-width: 1120px) {
+            .status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .maint-split { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 820px) {
+            .topbar { padding: 12px 16px; }
+            .wrap { padding: 14px 16px 20px; }
+            .grid-2, .row-2, .status-grid { grid-template-columns: 1fr; }
+            .save-bar { padding: 12px 16px; flex-direction: column; align-items: stretch; }
         }
     </style>
 </head>
@@ -171,70 +327,132 @@
 
     <!-- หน้าล็อกอินเฉพาะผู้ดูแลระบบ -->
     <section id="auth-screen">
+        <div class="auth-float-tools ctrl-group">
+            <button type="button" class="theme-btn" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">
+                <span class="theme-icon"></span>
+                <span class="theme-label">โหมดสว่าง</span>
+            </button>
+            <div class="lang-pill" aria-label="Language">
+                <button type="button" class="lang-btn active" data-lang="th" onclick="switchLang('th')">TH</button>
+                <button type="button" class="lang-btn" data-lang="en" onclick="switchLang('en')">EN</button>
+            </div>
+        </div>
+
         <div class="auth-card">
             <img src="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png" alt="โลโก้โรงเรียน">
-            <h1>ศูนย์ควบคุมระบบเว็บ</h1>
-            <p>Webmaster Control — สหกรณ์โรงเรียนบ้านหาดส้มแป้น</p>
+            <h1 data-i18n="authTitle">ศูนย์ควบคุมระบบเว็บ</h1>
+            <p data-i18n="authSub">Webmaster Control — สหกรณ์โรงเรียนบ้านหาดส้มแป้น</p>
 
             <div class="field">
-                <label for="login-email">อีเมลผู้ดูแลระบบ</label>
+                <label for="login-email" data-i18n="emailLabel">อีเมลผู้ดูแลระบบ</label>
                 <input type="email" id="login-email" class="input" value="admin@banhadsompan.ac.th" autocomplete="username">
             </div>
             <div class="field">
-                <label for="login-pwd">รหัสผ่าน</label>
-                <input type="password" id="login-pwd" class="input" placeholder="กรอกรหัสผ่าน Admin" autocomplete="current-password">
+                <label for="login-pwd" data-i18n="pwdLabel">รหัสผ่าน</label>
+                <input type="password" id="login-pwd" class="input" data-i18n-ph="pwdPh" placeholder="กรอกรหัสผ่าน Admin" autocomplete="current-password">
             </div>
-            <button type="button" class="btn btn-primary btn-full" id="btn-login" onclick="loginEmail()">เข้าสู่ศูนย์ควบคุม</button>
+            <button type="button" class="btn btn-primary btn-full" id="btn-login" onclick="loginEmail()" data-i18n="loginBtn">เข้าสู่ศูนย์ควบคุม</button>
 
-            <div class="divider">หรือ</div>
+            <div class="divider"><span data-i18n="orText">หรือ</span></div>
 
             <button type="button" class="btn btn-full" onclick="loginGoogle()">
                 <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-                <span>เข้าสู่ระบบด้วย Google</span>
+                <span data-i18n="googleBtn">เข้าสู่ระบบด้วย Google</span>
             </button>
         </div>
     </section>
 
-    <!-- หน้าควบคุมหลัก -->
+    <!-- หน้าควบคุมหลัก (เต็มจอ 100%) -->
     <section id="panel-screen">
         <header class="topbar">
             <div class="brand">
                 <img src="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png" alt="Logo">
                 <div>
-                    <div class="brand-title">ศูนย์ควบคุมระบบเว็บ (Web Control)</div>
-                    <div class="brand-sub" id="user-label">ผู้ดูแล: -</div>
+                    <div class="brand-title" data-i18n="brandTitle">ศูนย์ควบคุมระบบเว็บ (Web Control)</div>
+                    <div class="brand-sub" id="user-label">-</div>
                 </div>
             </div>
+
             <div class="top-actions">
-                <a class="btn" href="../" target="_blank">เปิดหน้าหลัก POS</a>
-                <a class="btn" href="../eservice/" target="_blank">เปิด E-Service</a>
-                <button type="button" class="btn btn-crimson" onclick="logoutControl()">ออกจากระบบ</button>
+                <div class="ctrl-group">
+                    <button type="button" class="theme-btn" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">
+                        <span class="theme-icon"></span>
+                        <span class="theme-label">โหมดสว่าง</span>
+                    </button>
+                    <div class="lang-pill" aria-label="Language">
+                        <button type="button" class="lang-btn active" data-lang="th" onclick="switchLang('th')">TH</button>
+                        <button type="button" class="lang-btn" data-lang="en" onclick="switchLang('en')">EN</button>
+                    </div>
+                </div>
+
+                <a class="btn" href="../" target="_blank">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    <span data-i18n="openPosBtn">หน้าหลัก POS</span>
+                </a>
+                <a class="btn" href="../eservice/" target="_blank">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    <span data-i18n="openEsBtn">E-Service</span>
+                </a>
+                <button type="button" class="btn btn-crimson-soft" onclick="logoutControl()">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span data-i18n="logoutBtn">ออกจากระบบ</span>
+                </button>
             </div>
         </header>
 
         <main class="wrap">
-            <!-- แถบสถานะปัจจุบัน -->
+            <!-- แถบสถานะ 4 ช่อง เต็มความกว้าง -->
             <section class="status-grid">
                 <div class="status-tile">
-                    <div>
-                        <div class="st-label">หน้าหลัก (POS / Admin)</div>
-                        <div class="st-val" id="st-pos-text">กำลังโหลด...</div>
+                    <div class="st-left">
+                        <div class="st-icon ok" id="st-pos-ico">
+                            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                        </div>
+                        <div style="min-width:0;">
+                            <div class="st-label" data-i18n="stPosLabel">หน้าหลัก (POS / Admin)</div>
+                            <div class="st-val" id="st-pos-text">-</div>
+                        </div>
                     </div>
-                    <span class="badge ok" id="st-pos-badge">-</span>
+                    <span class="badge ok" id="st-pos-badge"><span class="dot"></span><span>-</span></span>
                 </div>
+
                 <div class="status-tile">
-                    <div>
-                        <div class="st-label">หน้าบริการสมาชิก (E-Service)</div>
-                        <div class="st-val" id="st-es-text">กำลังโหลด...</div>
+                    <div class="st-left">
+                        <div class="st-icon ok" id="st-es-ico">
+                            <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <div style="min-width:0;">
+                            <div class="st-label" data-i18n="stEsLabel">หน้าบริการสมาชิก (E-Service)</div>
+                            <div class="st-val" id="st-es-text">-</div>
+                        </div>
                     </div>
-                    <span class="badge ok" id="st-es-badge">-</span>
+                    <span class="badge ok" id="st-es-badge"><span class="dot"></span><span>-</span></span>
                 </div>
+
                 <div class="status-tile">
-                    <div>
-                        <div class="st-label">เวอร์ชันแคชปัจจุบัน</div>
-                        <div class="st-val" id="st-ver-text">v1.0.0</div>
+                    <div class="st-left">
+                        <div class="st-icon" id="st-bn-ico">
+                            <svg class="ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        </div>
+                        <div style="min-width:0;">
+                            <div class="st-label" data-i18n="stNoticeLabel">ประกาศหน้าเว็บ</div>
+                            <div class="st-val" id="st-notice-text">-</div>
+                        </div>
                     </div>
-                    <span class="badge warn" id="st-banner-badge">ประกาศปิด</span>
+                    <span class="badge ok" id="st-banner-badge">-</span>
+                </div>
+
+                <div class="status-tile">
+                    <div class="st-left">
+                        <div class="st-icon">
+                            <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        </div>
+                        <div style="min-width:0;">
+                            <div class="st-label" data-i18n="stVerLabel">เวอร์ชันแคชปัจจุบัน</div>
+                            <div class="st-val" id="st-ver-text">v1.0.0</div>
+                        </div>
+                    </div>
+                    <span class="badge ok" id="st-quick-badge">Quick POS</span>
                 </div>
             </section>
 
@@ -242,56 +460,83 @@
                 <!-- 1. โหมดปิดปรับปรุงระบบ -->
                 <div class="card full">
                     <div class="card-head">
-                        <div>
-                            <div class="card-title">🛠️ 1. โหมดปิดปรับปรุงเว็บไซต์ (Maintenance Mode)</div>
-                            <div class="card-desc">สั่งปิด-เปิดหน้าเว็บได้ทันทีแบบเรียลไทม์ โดยไม่ต้องแก้โค้ดหรือรอ Deploy</div>
+                        <div class="card-head-left">
+                            <div class="sec-ico crimson">
+                                <svg class="ico" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                            </div>
+                            <div>
+                                <div class="card-title" data-i18n="sec1Title">1. โหมดปิดปรับปรุงเว็บไซต์ (Maintenance Mode)</div>
+                                <div class="card-desc" data-i18n="sec1Desc">กดสวิตช์แล้วมีผลทันทีแบบเรียลไทม์ โดยไม่ต้องแก้โค้ดหรือรอ Deploy</div>
+                            </div>
                         </div>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                            <button type="button" class="btn" onclick="previewMaintenanceModal()">👁️ ดูตัวอย่างหน้าปรับปรุง</button>
-                            <button type="button" class="btn btn-crimson" onclick="quickToggleAll(true)">ปิดปรับปรุงทั้งระบบ</button>
-                            <button type="button" class="btn btn-green" onclick="quickToggleAll(false)">เปิดใช้งานทั้งหมด</button>
+                            <button type="button" class="btn" onclick="previewMaintenanceModal()">
+                                <svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <span data-i18n="previewBtn">ดูตัวอย่าง</span>
+                            </button>
+                            <button type="button" class="btn btn-crimson" onclick="quickToggleAll(true)" data-i18n="maintAllBtn">ปิดปรับปรุงทั้งระบบ</button>
+                            <button type="button" class="btn btn-green" onclick="quickToggleAll(false)" data-i18n="openAllBtn">เปิดใช้งานทั้งหมด</button>
                         </div>
                     </div>
 
-                    <div class="row-2">
-                        <div class="switch-row">
-                            <div>
-                                <div class="switch-title">ปิดปรับปรุงหน้าหลัก (POS)</div>
-                                <div class="switch-sub">cooperative.banhadsompan.ac.th/</div>
+                    <div class="maint-split">
+                        <!-- ฝั่งซ้าย: สวิตช์ + หัวข้อ + ข้อความ -->
+                        <div>
+                            <div class="row-2">
+                                <div class="switch-row">
+                                    <div>
+                                        <div class="switch-title" data-i18n="swPosTitle">ปิดปรับปรุงหน้าหลัก (POS)</div>
+                                        <div class="switch-sub">cooperative.banhadsompan.ac.th/</div>
+                                    </div>
+                                    <label class="switch danger">
+                                        <input type="checkbox" id="m-pos" onchange="saveControlSettings(this.checked ? 'เปิดโหมดปรับปรุงหน้าหลัก (POS)' : 'เปิดใช้งานหน้าหลัก (POS) ตามปกติ')">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="switch-row">
+                                    <div>
+                                        <div class="switch-title" data-i18n="swEsTitle">ปิดปรับปรุงหน้า E-Service</div>
+                                        <div class="switch-sub">cooperative.banhadsompan.ac.th/eservice/</div>
+                                    </div>
+                                    <label class="switch danger">
+                                        <input type="checkbox" id="m-eservice" onchange="saveControlSettings(this.checked ? 'เปิดโหมดปรับปรุงหน้า E-Service' : 'เปิดใช้งานหน้า E-Service ตามปกติ')">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
                             </div>
-                            <label class="switch danger"><input type="checkbox" id="m-pos" onchange="saveControlSettings(this.checked ? 'เปิดโหมดปรับปรุงหน้าหลัก (POS)' : 'เปิดใช้งานหน้าหลัก (POS) ตามปกติ')"><span class="slider"></span></label>
-                        </div>
-                        <div class="switch-row">
-                            <div>
-                                <div class="switch-title">ปิดปรับปรุงหน้า E-Service</div>
-                                <div class="switch-sub">cooperative.banhadsompan.ac.th/eservice/</div>
+
+                            <div class="field">
+                                <label for="m-title" data-i18n="mTitleLabel">หัวข้อที่แสดงหน้าปิดปรับปรุง</label>
+                                <input type="text" id="m-title" class="input track-dirty" data-i18n-ph="mTitlePh" placeholder="เช่น กำลังปรับปรุงระบบชั่วคราว">
                             </div>
-                            <label class="switch danger"><input type="checkbox" id="m-eservice" onchange="saveControlSettings(this.checked ? 'เปิดโหมดปรับปรุงหน้า E-Service' : 'เปิดใช้งานหน้า E-Service ตามปกติ')"><span class="slider"></span></label>
-                        </div>
-                    </div>
 
-                    <div class="row-2" style="margin-top:6px;">
-                        <div class="field">
-                            <label for="m-title">หัวข้อที่แสดงหน้าปิดปรับปรุง</label>
-                            <input type="text" id="m-title" class="input" placeholder="เช่น กำลังปรับปรุงระบบชั่วคราว">
+                            <div class="field" style="margin-bottom:0;">
+                                <label for="m-message" data-i18n="mMsgLabel">ข้อความชี้แจงผู้ใช้งาน</label>
+                                <textarea id="m-message" class="textarea track-dirty" data-i18n-ph="mMsgPh" placeholder="เช่น กำลังอัปเดตฐานข้อมูลปีการศึกษาใหม่ ขออภัยในความไม่สะดวกค่ะ"></textarea>
+                            </div>
                         </div>
-                        <div class="field">
-                            <label for="m-until">เวลาที่คาดว่าจะเปิดใช้งาน (ไม่บังคับ — มีตัวนับถอยหลังให้)</label>
-                            <input type="datetime-local" id="m-until" class="input">
-                        </div>
-                    </div>
 
-                    <div class="field">
-                        <label for="m-message">ข้อความชี้แจงผู้ใช้งาน</label>
-                        <textarea id="m-message" class="textarea" placeholder="เช่น กำลังอัปเดตฐานข้อมูลปีการศึกษาใหม่ ขออภัยในความไม่สะดวกค่ะ"></textarea>
-                    </div>
+                        <!-- ฝั่งขวา: เวลานับถอยหลัง + รหัสลับทดสอบ -->
+                        <div class="maint-box">
+                            <div class="field">
+                                <label for="m-until" data-i18n="mUntilLabel">เวลาที่คาดว่าจะเปิดใช้งาน (ไม่บังคับ — มีตัวนับถอยหลังให้)</label>
+                                <input type="datetime-local" id="m-until" class="input track-dirty">
+                            </div>
 
-                    <div class="field" style="margin-bottom:0;">
-                        <label for="m-preview-key">รหัสลับผู้ดูแลสำหรับข้ามหน้าปรับปรุง (ใช้เปิดเว็บทดสอบเองขณะที่ปิดปรับปรุงอยู่)</label>
-                        <input type="text" id="m-preview-key" class="input" placeholder="เช่น admin2569 (เว้นว่างหากไม่ต้องการใช้)">
-                        <div class="copy-box">
-                            <button type="button" class="btn" onclick="copyPreviewLink('pos')">📋 คัดลอกลิงก์ทดสอบหน้า POS</button>
-                            <button type="button" class="btn" onclick="copyPreviewLink('eservice')">📋 คัดลอกลิงก์ทดสอบ E-Service</button>
+                            <div class="field" style="margin-bottom:0;">
+                                <label for="m-preview-key" data-i18n="mKeyLabel">รหัสลับผู้ดูแลสำหรับข้ามหน้าปรับปรุง (เข้าทดสอบเองขณะปิดเว็บ)</label>
+                                <input type="text" id="m-preview-key" class="input track-dirty" data-i18n-ph="mKeyPh" placeholder="เช่น admin2569 (เว้นว่างหากไม่ต้องการใช้)">
+                                <div class="copy-box">
+                                    <button type="button" class="btn" onclick="copyPreviewLink('pos')">
+                                        <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                        <span data-i18n="copyPosBtn">คัดลอกลิงก์ทดสอบ POS</span>
+                                    </button>
+                                    <button type="button" class="btn" onclick="copyPreviewLink('eservice')">
+                                        <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                        <span data-i18n="copyEsBtn">คัดลอกลิงก์ทดสอบ E-Service</span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -299,53 +544,58 @@
                 <!-- 2. แถบประกาศด่วนด้านบนเว็บ -->
                 <div class="card">
                     <div class="card-head">
-                        <div>
-                            <div class="card-title">📢 2. แถบประกาศด่วน (Top Banner)</div>
-                            <div class="card-desc">แถบแจ้งข่าวด้านบนสุดของหน้าเว็บ โดยไม่ต้องปิดเว็บไซต์</div>
+                        <div class="card-head-left">
+                            <div class="sec-ico amber">
+                                <svg class="ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                            </div>
+                            <div>
+                                <div class="card-title" data-i18n="sec2Title">2. แถบประกาศด่วน (Top Banner)</div>
+                                <div class="card-desc" data-i18n="sec2Desc">แถบแจ้งข่าวด้านบนสุดของหน้าเว็บ โดยไม่ต้องปิดเว็บไซต์</div>
+                            </div>
                         </div>
                     </div>
 
                     <div class="switch-row">
                         <div>
-                            <div class="switch-title">เปิดแสดงแถบประกาศ</div>
-                            <div class="switch-sub">ผู้ใช้สามารถกดปุ่ม ✕ ปิดเองได้ในรอบนั้น</div>
+                            <div class="switch-title" data-i18n="bEnableTitle">เปิดแสดงแถบประกาศ</div>
+                            <div class="switch-sub" data-i18n="bEnableSub">ผู้ใช้สามารถกดปุ่ม ✕ ปิดเองได้ในรอบนั้น</div>
                         </div>
-                        <label class="switch"><input type="checkbox" id="b-enabled"><span class="slider"></span></label>
+                        <label class="switch"><input type="checkbox" id="b-enabled" class="track-dirty"><span class="slider"></span></label>
                     </div>
 
                     <div class="row-2">
                         <div class="field">
-                            <label for="b-target">แสดงที่หน้า</label>
-                            <select id="b-target" class="select">
-                                <option value="all">ทั้งหน้าหลัก POS และ E-Service</option>
-                                <option value="pos">เฉพาะหน้าหลัก (POS)</option>
-                                <option value="eservice">เฉพาะหน้า E-Service</option>
+                            <label for="b-target" data-i18n="targetLabel">แสดงที่หน้า</label>
+                            <select id="b-target" class="select track-dirty">
+                                <option value="all" data-i18n="optAll">ทั้งหน้าหลัก POS และ E-Service</option>
+                                <option value="pos" data-i18n="optPos">เฉพาะหน้าหลัก (POS)</option>
+                                <option value="eservice" data-i18n="optEs">เฉพาะหน้า E-Service</option>
                             </select>
                         </div>
                         <div class="field">
-                            <label for="b-tone">สีของแถบ</label>
-                            <select id="b-tone" class="select">
-                                <option value="info">🔵 ข่าวสารทั่วไป (น้ำเงิน)</option>
-                                <option value="warning">🟡 แจ้งเตือน (เหลือง/ส้ม)</option>
-                                <option value="danger">🔴 ด่วนมาก (แดง)</option>
-                                <option value="success">🟢 ข่าวดี / ปันผล (เขียว)</option>
+                            <label for="b-tone" data-i18n="toneLabel">สีของแถบ</label>
+                            <select id="b-tone" class="select track-dirty">
+                                <option value="info" data-i18n="toneInfo">ข่าวสารทั่วไป (น้ำเงิน)</option>
+                                <option value="warning" data-i18n="toneWarn">แจ้งเตือน (ส้ม/เหลือง)</option>
+                                <option value="danger" data-i18n="toneDanger">ด่วนมาก (แดง)</option>
+                                <option value="success" data-i18n="toneSuccess">ข่าวดี / ปันผล (เขียว)</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="field">
-                        <label for="b-text">ข้อความประกาศ</label>
-                        <input type="text" id="b-text" class="input" placeholder="เช่น สหกรณ์เปิดจ่ายเงินปันผลประจำปีวันที่ 20 มี.ค. นี้">
+                        <label for="b-text" data-i18n="bTextLabel">ข้อความประกาศ</label>
+                        <input type="text" id="b-text" class="input track-dirty" data-i18n-ph="bTextPh" placeholder="เช่น สหกรณ์เปิดจ่ายเงินปันผลประจำปีวันที่ 20 มี.ค. นี้">
                     </div>
 
                     <div class="row-2" style="margin-bottom:0;">
                         <div class="field" style="margin-bottom:0;">
-                            <label for="b-link-url">ลิงก์แนบ (ไม่บังคับ)</label>
-                            <input type="url" id="b-link-url" class="input" placeholder="https://...">
+                            <label for="b-link-url" data-i18n="bLinkUrlLabel">ลิงก์แนบ (ไม่บังคับ)</label>
+                            <input type="url" id="b-link-url" class="input track-dirty" placeholder="https://...">
                         </div>
                         <div class="field" style="margin-bottom:0;">
-                            <label for="b-link-label">ข้อความปุ่มลิงก์</label>
-                            <input type="text" id="b-link-label" class="input" placeholder="ดูรายละเอียด">
+                            <label for="b-link-label" data-i18n="bLinkTextLabel">ข้อความปุ่มลิงก์</label>
+                            <input type="text" id="b-link-label" class="input track-dirty" data-i18n-ph="bLinkTextPh" placeholder="ดูรายละเอียด">
                         </div>
                     </div>
                 </div>
@@ -353,95 +603,123 @@
                 <!-- 3. ป๊อปอัปแจ้งข่าวสำคัญ -->
                 <div class="card">
                     <div class="card-head">
-                        <div>
-                            <div class="card-title">💬 3. ป๊อปอัปประกาศหน้าแรก (Popup)</div>
-                            <div class="card-desc">กล่องข้อความเด้งกลางหน้าจอ เหมาะสำหรับประกาศสำคัญมาก</div>
+                        <div class="card-head-left">
+                            <div class="sec-ico">
+                                <svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            </div>
+                            <div>
+                                <div class="card-title" data-i18n="sec3Title">3. ป๊อปอัปประกาศหน้าแรก (Popup)</div>
+                                <div class="card-desc" data-i18n="sec3Desc">กล่องข้อความเด้งกลางหน้าจอ เหมาะสำหรับประกาศสำคัญมาก</div>
+                            </div>
                         </div>
                     </div>
 
                     <div class="switch-row">
                         <div>
-                            <div class="switch-title">เปิดแสดงป๊อปอัปประกาศ</div>
-                            <div class="switch-sub">แสดงครั้งเดียวต่อ 1 รหัสประกาศ (ไม่เด้งกวนซ้ำ)</div>
+                            <div class="switch-title" data-i18n="pEnableTitle">เปิดแสดงป๊อปอัปประกาศ</div>
+                            <div class="switch-sub" data-i18n="pEnableSub">แสดงครั้งเดียวต่อ 1 รหัสประกาศ (ไม่เด้งกวนซ้ำ)</div>
                         </div>
-                        <label class="switch"><input type="checkbox" id="p-enabled"><span class="slider"></span></label>
+                        <label class="switch"><input type="checkbox" id="p-enabled" class="track-dirty"><span class="slider"></span></label>
                     </div>
 
                     <div class="row-2">
                         <div class="field">
-                            <label for="p-target">แสดงที่หน้า</label>
-                            <select id="p-target" class="select">
-                                <option value="all">ทั้งหน้าหลัก POS และ E-Service</option>
-                                <option value="pos">เฉพาะหน้าหลัก (POS)</option>
-                                <option value="eservice">เฉพาะหน้า E-Service</option>
+                            <label for="p-target" data-i18n="targetLabel">แสดงที่หน้า</label>
+                            <select id="p-target" class="select track-dirty">
+                                <option value="all" data-i18n="optAll">ทั้งหน้าหลัก POS และ E-Service</option>
+                                <option value="pos" data-i18n="optPos">เฉพาะหน้าหลัก (POS)</option>
+                                <option value="eservice" data-i18n="optEs">เฉพาะหน้า E-Service</option>
                             </select>
                         </div>
                         <div class="field">
-                            <label for="p-id">รหัสประกาศ (เปลี่ยนค่านี้เพื่อให้เด้งใหม่ทุกคน)</label>
+                            <label for="p-id" data-i18n="pIdLabel">รหัสประกาศ (เปลี่ยนเพื่อให้เด้งใหม่ทุกคน)</label>
                             <div style="display:flex; gap:6px;">
                                 <input type="text" id="p-id" class="input" readonly>
-                                <button type="button" class="btn" onclick="resetPopupId()" title="สร้างรหัสใหม่ให้เด้งทุกคน">🔄 ใหม่</button>
+                                <button type="button" class="btn" onclick="resetPopupId()">
+                                    <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                    <span data-i18n="newIdBtn">ใหม่</span>
+                                </button>
                             </div>
                         </div>
                     </div>
 
                     <div class="field">
-                        <label for="p-title">หัวข้อป๊อปอัป</label>
-                        <input type="text" id="p-title" class="input" placeholder="เช่น ประกาศแจ้งปิดปรับปรุงประจำเดือน">
+                        <label for="p-title" data-i18n="pTitleLabel">หัวข้อป๊อปอัป</label>
+                        <input type="text" id="p-title" class="input track-dirty" data-i18n-ph="pTitlePh" placeholder="เช่น ประกาศแจ้งปิดปรับปรุงประจำเดือน">
                     </div>
                     <div class="field" style="margin-bottom:0;">
-                        <label for="p-message">รายละเอียดประกาศ</label>
-                        <textarea id="p-message" class="textarea" placeholder="พิมพ์รายละเอียดที่ต้องการแจ้งนักเรียน/ครู..."></textarea>
+                        <label for="p-message" data-i18n="pMsgLabel">รายละเอียดประกาศ</label>
+                        <textarea id="p-message" class="textarea track-dirty" data-i18n-ph="pMsgPh" placeholder="พิมพ์รายละเอียดที่ต้องการแจ้งนักเรียน/ครู..."></textarea>
                     </div>
                 </div>
 
                 <!-- 4. ล้างแคช PWA และควบคุมฟีเจอร์ฉุกเฉิน -->
                 <div class="card">
                     <div class="card-head">
-                        <div>
-                            <div class="card-title">🚀 4. อัปเดตเวอร์ชัน & ควบคุมฉุกเฉิน</div>
-                            <div class="card-desc">แก้ปัญหาเครื่อง iPad / คอมฯ ติดแคชเก่าหลังอัปเดตโค้ดใหม่</div>
+                        <div class="card-head-left">
+                            <div class="sec-ico green">
+                                <svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            </div>
+                            <div>
+                                <div class="card-title" data-i18n="sec4Title">4. อัปเดตเวอร์ชัน & ควบคุมฉุกเฉิน</div>
+                                <div class="card-desc" data-i18n="sec4Desc">แก้ปัญหาเครื่อง iPad / คอมฯ ติดแคชเก่าหลังอัปเดตโค้ดใหม่</div>
+                            </div>
                         </div>
                     </div>
 
                     <div class="field">
-                        <label for="c-version">เวอร์ชันปัจจุบันของหน้าเว็บ (App Version)</label>
-                        <div style="display:flex; gap:8px;">
-                            <input type="text" id="c-version" class="input" value="1.0.0">
-                            <button type="button" class="btn btn-primary" style="white-space:nowrap;" onclick="forcePushNewVersion()">🚀 สั่งล้างแคช & รีโหลดทุกเครื่อง</button>
+                        <label for="c-version" data-i18n="verLabel">เวอร์ชันปัจจุบันของหน้าเว็บ (App Version)</label>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <input type="text" id="c-version" class="input track-dirty" value="1.0.0" style="flex:1; min-width:140px;">
+                            <button type="button" class="btn btn-primary" onclick="forcePushNewVersion()">
+                                <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                <span data-i18n="forceReloadBtn">สั่งล้างแคช & รีโหลดทุกเครื่อง</span>
+                            </button>
                         </div>
-                        <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">
-                            เมื่อกดปุ่มนี้ ระบบจะเปลี่ยนเลขเวอร์ชันและบันทึกทันที เครื่องที่เปิดเว็บอยู่จะล้างแคช PWA แล้วรีเฟรชดึงไฟล์ใหม่ให้อัตโนมัติ
+                        <div style="font-size:0.78rem; color:var(--muted); margin-top:7px; line-height:1.5;" data-i18n="verHint">
+                            เมื่อกดปุ่มนี้ ระบบจะขยับเลขเวอร์ชันและบันทึกทันที เครื่องที่เปิดเว็บอยู่จะล้างแคช PWA แล้วรีเฟรชดึงไฟล์ใหม่ให้อัตโนมัติ
                         </div>
                     </div>
 
-                    <div class="switch-row" style="margin-bottom:0; margin-top:16px;">
+                    <div class="switch-row" style="margin-bottom:0; margin-top:auto;">
                         <div>
-                            <div class="switch-title">ซ่อนปุ่มเข้า Quick POS ชั่วคราว</div>
-                            <div class="switch-sub">กรณีฉุกเฉินต้องการบังคับให้เข้าผ่านหน้าล็อกอินปกติเท่านั้น</div>
+                            <div class="switch-title" data-i18n="lockQuickTitle">ซ่อนปุ่มเข้า Quick POS ชั่วคราว</div>
+                            <div class="switch-sub" data-i18n="lockQuickSub">กรณีฉุกเฉินต้องการบังคับให้เข้าผ่านหน้าล็อกอินปกติเท่านั้น</div>
                         </div>
-                        <label class="switch danger"><input type="checkbox" id="c-lock-quick"><span class="slider"></span></label>
+                        <label class="switch danger">
+                            <input type="checkbox" id="c-lock-quick" onchange="saveControlSettings(this.checked ? 'ซ่อนปุ่มเข้า Quick POS ชั่วคราว' : 'เปิดแสดงปุ่ม Quick POS ตามปกติ')">
+                            <span class="slider"></span>
+                        </label>
                     </div>
                 </div>
 
                 <!-- 5. ประวัติการสั่งงานล่าสุด -->
                 <div class="card">
                     <div class="card-head">
-                        <div>
-                            <div class="card-title">📑 5. ประวัติการสั่งงานล่าสุด</div>
-                            <div class="card-desc">เก็บ 10 รายการล่าสุดเพื่อตรวจสอบย้อนหลัง</div>
+                        <div class="card-head-left">
+                            <div class="sec-ico">
+                                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            </div>
+                            <div>
+                                <div class="card-title" data-i18n="sec5Title">5. ประวัติการสั่งงานล่าสุด</div>
+                                <div class="card-desc" data-i18n="sec5Desc">เก็บ 10 รายการล่าสุดเพื่อตรวจสอบย้อนหลัง</div>
+                            </div>
                         </div>
                     </div>
-                    <div class="log-list" id="control-logs">
-                        <div style="text-align:center; color:var(--muted); padding:20px;">ยังไม่มีประวัติการสั่งงาน</div>
-                    </div>
+                    <div class="log-list" id="control-logs"></div>
                 </div>
             </section>
         </main>
 
         <div class="save-bar">
-            <div class="save-hint" id="save-hint">ปรับค่าเสร็จแล้วกด "บันทึกและเผยแพร่ทันที" เพื่อส่งคำสั่งไปยังทุกอุปกรณ์</div>
-            <button type="button" class="btn btn-primary" style="padding:12px 26px; font-size:0.98rem;" onclick="saveControlSettings()">💾 บันทึกและเผยแพร่ทันที</button>
+            <div class="save-hint">
+                <span class="dirty-dot" id="dirty-dot"></span>
+                <span id="save-hint-text" data-i18n="saveHintClean">สถานะล่าสุดซิงค์กับระบบเรียบร้อยแล้ว (แก้ไขข้อความแล้วกดบันทึกด้านขวา)</span>
+            </div>
+            <button type="button" class="btn btn-primary" style="padding:11px 24px; font-size:0.95rem;" onclick="saveControlSettings()">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span data-i18n="saveBtn">บันทึกและเผยแพร่ทันที</span>
+            </button>
         </div>
     </section>
 
@@ -455,24 +733,272 @@
             appId: "1:383328934393:web:0a326b1e0098b7d6cf4528"
         };
 
-        // ใส่อีเมลที่อนุญาตให้เข้าศูนย์ควบคุมนี้
         const ALLOWED_CONTROL_EMAILS = [
             'admin@banhadsompan.ac.th',
             'lalitaaa.180@gmail.com',
             'pongpakchokrak@gmail.com'
         ];
 
+        const I18N = {
+            th: {
+                pageTitle: 'ศูนย์ควบคุมระบบเว็บ — สหกรณ์โรงเรียนบ้านหาดส้มแป้น',
+                authTitle: 'ศูนย์ควบคุมระบบเว็บ',
+                authSub: 'Webmaster Control — สหกรณ์โรงเรียนบ้านหาดส้มแป้น',
+                emailLabel: 'อีเมลผู้ดูแลระบบ',
+                pwdLabel: 'รหัสผ่าน',
+                pwdPh: 'กรอกรหัสผ่าน Admin',
+                loginBtn: 'เข้าสู่ศูนย์ควบคุม',
+                loggingIn: 'กำลังตรวจสอบ...',
+                orText: 'หรือ',
+                googleBtn: 'เข้าสู่ระบบด้วย Google',
+                brandTitle: 'ศูนย์ควบคุมระบบเว็บ (Web Control)',
+                adminPrefix: 'ผู้ดูแล',
+                openPosBtn: 'หน้าหลัก POS',
+                openEsBtn: 'E-Service',
+                logoutBtn: 'ออกจากระบบ',
+                themeLight: 'โหมดสว่าง',
+                themeDark: 'โหมดมืด',
+                stPosLabel: 'หน้าหลัก (POS / Admin)',
+                stEsLabel: 'หน้าบริการสมาชิก (E-Service)',
+                stNoticeLabel: 'ประกาศหน้าเว็บ',
+                stVerLabel: 'เวอร์ชันแคชปัจจุบัน',
+                statusOnline: 'เปิดใช้งานปกติ',
+                statusMaint: 'ปิดปรับปรุงอยู่',
+                bannerOn: 'แถบประกาศเปิด',
+                bannerOff: 'แถบประกาศปิด',
+                popupOn: 'ป๊อปอัปเปิด',
+                noticeAllOff: 'ไม่มีประกาศ',
+                quickOn: 'Quick POS เปิด',
+                quickLocked: 'Quick POS ซ่อนอยู่',
+                sec1Title: '1. โหมดปิดปรับปรุงเว็บไซต์ (Maintenance Mode)',
+                sec1Desc: 'กดสวิตช์แล้วมีผลทันทีแบบเรียลไทม์ โดยไม่ต้องแก้โค้ดหรือรอ Deploy',
+                previewBtn: 'ดูตัวอย่าง',
+                maintAllBtn: 'ปิดปรับปรุงทั้งระบบ',
+                openAllBtn: 'เปิดใช้งานทั้งหมด',
+                swPosTitle: 'ปิดปรับปรุงหน้าหลัก (POS)',
+                swEsTitle: 'ปิดปรับปรุงหน้า E-Service',
+                mTitleLabel: 'หัวข้อที่แสดงหน้าปิดปรับปรุง',
+                mTitlePh: 'เช่น กำลังปรับปรุงระบบชั่วคราว',
+                mMsgLabel: 'ข้อความชี้แจงผู้ใช้งาน',
+                mMsgPh: 'เช่น กำลังอัปเดตฐานข้อมูลปีการศึกษาใหม่ ขออภัยในความไม่สะดวกค่ะ',
+                mUntilLabel: 'เวลาที่คาดว่าจะเปิดใช้งาน (ไม่บังคับ — มีตัวนับถอยหลังให้)',
+                mKeyLabel: 'รหัสลับผู้ดูแลสำหรับข้ามหน้าปรับปรุง (เข้าทดสอบเองขณะปิดเว็บ)',
+                mKeyPh: 'เช่น admin2569 (เว้นว่างหากไม่ต้องการใช้)',
+                copyPosBtn: 'คัดลอกลิงก์ทดสอบ POS',
+                copyEsBtn: 'คัดลอกลิงก์ทดสอบ E-Service',
+                sec2Title: '2. แถบประกาศด่วน (Top Banner)',
+                sec2Desc: 'แถบแจ้งข่าวด้านบนสุดของหน้าเว็บ โดยไม่ต้องปิดเว็บไซต์',
+                bEnableTitle: 'เปิดแสดงแถบประกาศ',
+                bEnableSub: 'ผู้ใช้สามารถกดปุ่ม ✕ ปิดเองได้ในรอบนั้น',
+                targetLabel: 'แสดงที่หน้า',
+                optAll: 'ทั้งหน้าหลัก POS และ E-Service',
+                optPos: 'เฉพาะหน้าหลัก (POS)',
+                optEs: 'เฉพาะหน้า E-Service',
+                toneLabel: 'สีของแถบ',
+                toneInfo: 'ข่าวสารทั่วไป (น้ำเงิน)',
+                toneWarn: 'แจ้งเตือน (ส้ม/เหลือง)',
+                toneDanger: 'ด่วนมาก (แดง)',
+                toneSuccess: 'ข่าวดี / ปันผล (เขียว)',
+                bTextLabel: 'ข้อความประกาศ',
+                bTextPh: 'เช่น สหกรณ์เปิดจ่ายเงินปันผลประจำปีวันที่ 20 มี.ค. นี้',
+                bLinkUrlLabel: 'ลิงก์แนบ (ไม่บังคับ)',
+                bLinkTextLabel: 'ข้อความปุ่มลิงก์',
+                bLinkTextPh: 'ดูรายละเอียด',
+                sec3Title: '3. ป๊อปอัปประกาศหน้าแรก (Popup)',
+                sec3Desc: 'กล่องข้อความเด้งกลางหน้าจอ เหมาะสำหรับประกาศสำคัญมาก',
+                pEnableTitle: 'เปิดแสดงป๊อปอัปประกาศ',
+                pEnableSub: 'แสดงครั้งเดียวต่อ 1 รหัสประกาศ (ไม่เด้งกวนซ้ำ)',
+                pIdLabel: 'รหัสประกาศ (เปลี่ยนเพื่อให้เด้งใหม่ทุกคน)',
+                newIdBtn: 'ใหม่',
+                pTitleLabel: 'หัวข้อป๊อปอัป',
+                pTitlePh: 'เช่น ประกาศแจ้งปิดปรับปรุงประจำเดือน',
+                pMsgLabel: 'รายละเอียดประกาศ',
+                pMsgPh: 'พิมพ์รายละเอียดที่ต้องการแจ้งนักเรียน/ครู...',
+                sec4Title: '4. อัปเดตเวอร์ชัน & ควบคุมฉุกเฉิน',
+                sec4Desc: 'แก้ปัญหาเครื่อง iPad / คอมฯ ติดแคชเก่าหลังอัปเดตโค้ดใหม่',
+                verLabel: 'เวอร์ชันปัจจุบันของหน้าเว็บ (App Version)',
+                forceReloadBtn: 'สั่งล้างแคช & รีโหลดทุกเครื่อง',
+                verHint: 'เมื่อกดปุ่มนี้ ระบบจะขยับเลขเวอร์ชันและบันทึกทันที เครื่องที่เปิดเว็บอยู่จะล้างแคช PWA แล้วรีเฟรชดึงไฟล์ใหม่ให้อัตโนมัติ',
+                lockQuickTitle: 'ซ่อนปุ่มเข้า Quick POS ชั่วคราว',
+                lockQuickSub: 'กรณีฉุกเฉินต้องการบังคับให้เข้าผ่านหน้าล็อกอินปกติเท่านั้น',
+                sec5Title: '5. ประวัติการสั่งงานล่าสุด',
+                sec5Desc: 'เก็บ 10 รายการล่าสุดเพื่อตรวจสอบย้อนหลัง',
+                noLogs: 'ยังไม่มีประวัติการสั่งงาน',
+                logBy: 'โดย',
+                saveHintClean: 'สถานะล่าสุดซิงค์กับระบบเรียบร้อยแล้ว (แก้ไขข้อความแล้วกดบันทึกด้านขวา)',
+                saveHintDirty: 'มีการแก้ไขที่ยังไม่ได้บันทึก — กด "บันทึกและเผยแพร่ทันที" เพื่อใช้งานจริง',
+                saveBtn: 'บันทึกและเผยแพร่ทันที',
+                savedToast: 'บันทึกและมีผลทันทีแล้ว!',
+                confirmText: 'ยืนยัน',
+                cancelText: 'ยกเลิก',
+                closePreview: 'ปิดตัวอย่าง'
+            },
+            en: {
+                pageTitle: 'Web Control Center — Ban Had Som Pan Cooperative',
+                authTitle: 'Web Control Center',
+                authSub: 'Webmaster Control — Ban Had Som Pan School Cooperative',
+                emailLabel: 'Administrator Email',
+                pwdLabel: 'Password',
+                pwdPh: 'Enter Admin password',
+                loginBtn: 'Sign In to Control Panel',
+                loggingIn: 'Verifying...',
+                orText: 'or',
+                googleBtn: 'Continue with Google',
+                brandTitle: 'Web Control Center',
+                adminPrefix: 'Admin',
+                openPosBtn: 'Main POS',
+                openEsBtn: 'E-Service',
+                logoutBtn: 'Sign Out',
+                themeLight: 'Light Mode',
+                themeDark: 'Dark Mode',
+                stPosLabel: 'Main Site (POS / Admin)',
+                stEsLabel: 'Member Portal (E-Service)',
+                stNoticeLabel: 'Announcements',
+                stVerLabel: 'Current Cache Version',
+                statusOnline: 'Operational',
+                statusMaint: 'Under Maintenance',
+                bannerOn: 'Banner Active',
+                bannerOff: 'Banner Off',
+                popupOn: 'Popup Active',
+                noticeAllOff: 'No Active Notice',
+                quickOn: 'Quick POS On',
+                quickLocked: 'Quick POS Hidden',
+                sec1Title: '1. Maintenance Mode',
+                sec1Desc: 'Toggles apply in real time without editing code or redeploying',
+                previewBtn: 'Preview',
+                maintAllBtn: 'Maintenance All',
+                openAllBtn: 'Resume All Sites',
+                swPosTitle: 'Maintenance: Main POS',
+                swEsTitle: 'Maintenance: E-Service',
+                mTitleLabel: 'Maintenance Page Title',
+                mTitlePh: 'e.g. Scheduled System Maintenance',
+                mMsgLabel: 'Message to Users',
+                mMsgPh: 'e.g. Updating cooperative database. Sorry for the inconvenience.',
+                mUntilLabel: 'Estimated Reopen Time (Optional — Shows live countdown)',
+                mKeyLabel: 'Admin Bypass Key (Test live sites while maintenance is active)',
+                mKeyPh: 'e.g. admin2569 (leave blank to disable)',
+                copyPosBtn: 'Copy POS Test Link',
+                copyEsBtn: 'Copy E-Service Test Link',
+                sec2Title: '2. Top Announcement Banner',
+                sec2Desc: 'Display a top bar notice without taking the site offline',
+                bEnableTitle: 'Enable Top Banner',
+                bEnableSub: 'Users can dismiss the bar during their session',
+                targetLabel: 'Target Pages',
+                optAll: 'Both Main POS & E-Service',
+                optPos: 'Main POS Only',
+                optEs: 'E-Service Only',
+                toneLabel: 'Banner Style',
+                toneInfo: 'General Info (Blue)',
+                toneWarn: 'Warning (Amber)',
+                toneDanger: 'Urgent (Red)',
+                toneSuccess: 'Good News / Dividend (Green)',
+                bTextLabel: 'Announcement Text',
+                bTextPh: 'e.g. Annual dividend distribution starts March 20',
+                bLinkUrlLabel: 'Optional Link URL',
+                bLinkTextLabel: 'Link Button Label',
+                bLinkTextPh: 'Learn more',
+                sec3Title: '3. Homepage Notice Popup',
+                sec3Desc: 'Center modal dialog for major school cooperative announcements',
+                pEnableTitle: 'Enable Notice Popup',
+                pEnableSub: 'Shown once per Notice ID so users are not prompted repeatedly',
+                pIdLabel: 'Notice ID (Regenerate to show again to all users)',
+                newIdBtn: 'New',
+                pTitleLabel: 'Popup Title',
+                pTitlePh: 'e.g. Monthly System Update Notice',
+                pMsgLabel: 'Popup Details',
+                pMsgPh: 'Write announcement details for students and teachers...',
+                sec4Title: '4. Cache Version & Emergency Controls',
+                sec4Desc: 'Force iPads / computers to clear stale PWA cache after updates',
+                verLabel: 'Current App Version',
+                forceReloadBtn: 'Force Clear Cache & Reload All',
+                verHint: 'Bumps version and saves immediately. Active devices clear PWA caches and reload fresh files automatically.',
+                lockQuickTitle: 'Temporarily Hide Quick POS Button',
+                lockQuickSub: 'Emergency override to require standard login only',
+                sec5Title: '5. Recent Control Activity',
+                sec5Desc: 'Last 10 control actions for audit tracking',
+                noLogs: 'No activity recorded yet',
+                logBy: 'By',
+                saveHintClean: 'All settings are synced. Click Save after editing text fields.',
+                saveHintDirty: 'Unsaved changes — click "Save & Publish Now" to apply.',
+                saveBtn: 'Save & Publish Now',
+                savedToast: 'Saved and applied immediately!',
+                confirmText: 'Confirm',
+                cancelText: 'Cancel',
+                closePreview: 'Close Preview'
+            }
+        };
+
+        const SUN_SVG = '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+        const MOON_SVG = '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+        let currentLang = (() => { try { return localStorage.getItem('bhsp_control_lang') || 'th'; } catch (e) { return 'th'; } })();
+        // ค่าเริ่มต้นเป็น light เพื่อไม่ให้หน้ากลายเป็นสีดำอัตโนมัติเมื่อเครื่องเปิดโหมดมืด
+        let currentTheme = (() => { try { return localStorage.getItem('bhsp_control_theme') || 'light'; } catch (e) { return 'light'; } })();
+        let latestDocData = {};
+        let currentLogs = [];
+        let unsubDoc = null;
+        let isDirty = false;
+
+        function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.th[key] || key; }
+        function esc(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+        function applyTheme(theme) {
+            currentTheme = theme === 'dark' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            try { localStorage.setItem('bhsp_control_theme', currentTheme); } catch (e) {}
+            document.querySelectorAll('.theme-icon').forEach(el => { el.innerHTML = currentTheme === 'dark' ? MOON_SVG : SUN_SVG; });
+            document.querySelectorAll('.theme-label').forEach(el => { el.textContent = currentTheme === 'dark' ? t('themeDark') : t('themeLight'); });
+        }
+        function toggleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+
+        function applyLanguage() {
+            document.documentElement.lang = currentLang;
+            document.title = t('pageTitle');
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.getAttribute('data-i18n');
+                if (I18N[currentLang][k]) el.textContent = I18N[currentLang][k];
+            });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+                const k = el.getAttribute('data-i18n-ph');
+                if (I18N[currentLang][k]) el.placeholder = I18N[currentLang][k];
+            });
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === currentLang);
+            });
+            applyTheme(currentTheme);
+            updateDirtyUI();
+            if (auth && auth.currentUser) {
+                document.getElementById('user-label').textContent = `${t('adminPrefix')}: ${auth.currentUser.displayName || auth.currentUser.email}`;
+            }
+            updateStatusStrip(latestDocData);
+            renderLogs();
+        }
+        function switchLang(lang) {
+            currentLang = lang === 'en' ? 'en' : 'th';
+            try { localStorage.setItem('bhsp_control_lang', currentLang); } catch (e) {}
+            applyLanguage();
+        }
+
+        function setDirty(flag) {
+            isDirty = flag;
+            updateDirtyUI();
+        }
+        function updateDirtyUI() {
+            const dot = document.getElementById('dirty-dot');
+            const hint = document.getElementById('save-hint-text');
+            if (dot) dot.classList.toggle('unsaved', isDirty);
+            if (hint) hint.textContent = isDirty ? t('saveHintDirty') : t('saveHintClean');
+        }
+
+        document.querySelectorAll('.track-dirty').forEach(el => {
+            el.addEventListener('input', () => setDirty(true));
+            el.addEventListener('change', () => setDirty(true));
+        });
+
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.firestore();
         const DOC_REF = db.collection('settings').doc('web_control');
-
-        let currentLogs = [];
-        let unsubDoc = null;
-
-        function esc(str) {
-            return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-        }
 
         document.getElementById('login-pwd').addEventListener('keypress', e => {
             if (e.key === 'Enter') loginEmail();
@@ -481,15 +1007,15 @@
         async function loginEmail() {
             const email = document.getElementById('login-email').value.trim();
             const pwd = document.getElementById('login-pwd').value.trim();
-            if (!email || !pwd) return Swal.fire('แจ้งเตือน', 'กรุณากรอกอีเมลและรหัสผ่านค่ะ', 'warning');
+            if (!email || !pwd) return Swal.fire('Error', currentLang === 'en' ? 'Please enter email and password.' : 'กรุณากรอกอีเมลและรหัสผ่านค่ะ', 'warning');
             const btn = document.getElementById('btn-login');
-            btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ...';
+            btn.disabled = true; btn.textContent = t('loggingIn');
             try {
                 await auth.signInWithEmailAndPassword(email, pwd);
             } catch (err) {
-                Swal.fire('เข้าสู่ระบบไม่สำเร็จ', 'อีเมลหรือรหัสผ่านไม่ถูกต้องค่ะ', 'error');
+                Swal.fire(currentLang === 'en' ? 'Sign In Failed' : 'เข้าสู่ระบบไม่สำเร็จ', currentLang === 'en' ? 'Invalid email or password.' : 'อีเมลหรือรหัสผ่านไม่ถูกต้องค่ะ', 'error');
             } finally {
-                btn.disabled = false; btn.textContent = 'เข้าสู่ศูนย์ควบคุม';
+                btn.disabled = false; btn.textContent = t('loginBtn');
             }
         }
 
@@ -500,7 +1026,7 @@
                 await auth.signInWithPopup(provider);
             } catch (err) {
                 if (err.code !== 'auth/popup-closed-by-user') {
-                    Swal.fire('เข้าสู่ระบบไม่สำเร็จ', err.message, 'error');
+                    Swal.fire(currentLang === 'en' ? 'Sign In Failed' : 'เข้าสู่ระบบไม่สำเร็จ', err.message, 'error');
                 }
             }
         }
@@ -519,19 +1045,60 @@
             const emailLower = (user.email || '').toLowerCase();
             if (!ALLOWED_CONTROL_EMAILS.map(e => e.toLowerCase()).includes(emailLower)) {
                 await auth.signOut();
-                return Swal.fire('ไม่มีสิทธิ์เข้าถึง', `บัญชี ${user.email} ไม่ได้รับอนุญาตให้เข้าศูนย์ควบคุมค่ะ`, 'error');
+                return Swal.fire(
+                    currentLang === 'en' ? 'Access Denied' : 'ไม่มีสิทธิ์เข้าถึง',
+                    currentLang === 'en' ? `${user.email} is not authorized.` : `บัญชี ${user.email} ไม่ได้รับอนุญาตให้เข้าศูนย์ควบคุมค่ะ`,
+                    'error'
+                );
             }
 
             document.getElementById('auth-screen').style.display = 'none';
             document.getElementById('panel-screen').style.display = 'block';
-            document.getElementById('user-label').textContent = `ผู้ดูแล: ${user.displayName || user.email}`;
+            document.getElementById('user-label').textContent = `${t('adminPrefix')}: ${user.displayName || user.email}`;
             startControlListener();
         });
+
+        function updateStatusStrip(d) {
+            const m = (d && d.maintenance) || {};
+            const b = (d && d.banner) || {};
+            const p = (d && d.popup) || {};
+            const c = (d && d.controls) || {};
+
+            const posOff = Boolean(m.pos || m.all);
+            const esOff = Boolean(m.eservice || m.all);
+
+            document.getElementById('st-pos-text').textContent = posOff ? t('statusMaint') : t('statusOnline');
+            const posBadge = document.getElementById('st-pos-badge');
+            posBadge.className = 'badge ' + (posOff ? 'maint' : 'ok');
+            posBadge.innerHTML = `<span class="dot"></span><span>${posOff ? 'MAINTENANCE' : 'ONLINE'}</span>`;
+            document.getElementById('st-pos-ico').className = 'st-icon ' + (posOff ? 'danger' : 'ok');
+
+            document.getElementById('st-es-text').textContent = esOff ? t('statusMaint') : t('statusOnline');
+            const esBadge = document.getElementById('st-es-badge');
+            esBadge.className = 'badge ' + (esOff ? 'maint' : 'ok');
+            esBadge.innerHTML = `<span class="dot"></span><span>${esOff ? 'MAINTENANCE' : 'ONLINE'}</span>`;
+            document.getElementById('st-es-ico').className = 'st-icon ' + (esOff ? 'danger' : 'ok');
+
+            const noticeParts = [];
+            if (b.enabled) noticeParts.push(t('bannerOn'));
+            if (p.enabled) noticeParts.push(t('popupOn'));
+            document.getElementById('st-notice-text').textContent = noticeParts.length ? noticeParts.join(' • ') : t('noticeAllOff');
+            const bnBadge = document.getElementById('st-banner-badge');
+            bnBadge.textContent = b.enabled ? t('bannerOn') : t('bannerOff');
+            bnBadge.className = 'badge ' + (b.enabled ? 'warn' : 'ok');
+            document.getElementById('st-bn-ico').className = 'st-icon ' + (noticeParts.length ? 'warn' : '');
+
+            document.getElementById('st-ver-text').textContent = 'v' + ((d && d.appVersion) || '1.0.0');
+            const qBadge = document.getElementById('st-quick-badge');
+            qBadge.textContent = c.lockQuickPos ? t('quickLocked') : t('quickOn');
+            qBadge.className = 'badge ' + (c.lockQuickPos ? 'maint' : 'ok');
+        }
 
         function startControlListener() {
             if (unsubDoc) unsubDoc();
             unsubDoc = DOC_REF.onSnapshot((doc) => {
                 const d = doc.exists ? doc.data() : {};
+                latestDocData = d;
                 const m = d.maintenance || {};
                 const b = d.banner || {};
                 const p = d.popup || {};
@@ -560,42 +1127,30 @@
                 document.getElementById('c-version').value = d.appVersion || '1.0.0';
                 document.getElementById('c-lock-quick').checked = Boolean(c.lockQuickPos);
 
-                // อัปเดตแถบสถานะ
-                const posOff = Boolean(m.pos || m.all);
-                const esOff = Boolean(m.eservice || m.all);
-                document.getElementById('st-pos-text').textContent = posOff ? 'ปิดปรับปรุงอยู่' : 'เปิดใช้งานปกติ';
-                document.getElementById('st-pos-badge').textContent = posOff ? 'MAINTENANCE' : 'ONLINE';
-                document.getElementById('st-pos-badge').className = 'badge ' + (posOff ? 'maint' : 'ok');
-
-                document.getElementById('st-es-text').textContent = esOff ? 'ปิดปรับปรุงอยู่' : 'เปิดใช้งานปกติ';
-                document.getElementById('st-es-badge').textContent = esOff ? 'MAINTENANCE' : 'ONLINE';
-                document.getElementById('st-es-badge').className = 'badge ' + (esOff ? 'maint' : 'ok');
-
-                document.getElementById('st-ver-text').textContent = 'v' + (d.appVersion || '1.0.0');
-                document.getElementById('st-banner-badge').textContent = b.enabled ? 'แถบประกาศเปิด' : 'แถบประกาศปิด';
-                document.getElementById('st-banner-badge').className = 'badge ' + (b.enabled ? 'warn' : 'ok');
-
+                updateStatusStrip(d);
                 currentLogs = Array.isArray(d.logs) ? d.logs : [];
                 renderLogs();
+                setDirty(false);
             }, (err) => {
                 console.error(err);
-                Swal.fire('โหลดข้อมูลไม่ได้', 'กรุณาตรวจ Firestore Security Rules ของ settings/web_control ค่ะ', 'error');
+                Swal.fire('Error', 'Firestore Rules: settings/web_control', 'error');
             });
         }
 
         function renderLogs() {
             const box = document.getElementById('control-logs');
+            if (!box) return;
             if (!currentLogs.length) {
-                box.innerHTML = '<div style="text-align:center; color:var(--muted); padding:20px;">ยังไม่มีประวัติการสั่งงาน</div>';
+                box.innerHTML = `<div style="text-align:center; color:var(--muted); padding:28px 12px; font-size:0.88rem;">${esc(t('noLogs'))}</div>`;
                 return;
             }
             box.innerHTML = currentLogs.map(item => `
                 <div class="log-item">
-                    <div>
+                    <div style="min-width:0;">
                         <div style="font-weight:500;">${esc(item.summary)}</div>
-                        <div style="font-size:0.76rem; color:var(--muted);">โดย ${esc(item.by)}</div>
+                        <div style="font-size:0.75rem; color:var(--muted);">${esc(t('logBy'))} ${esc(item.by)}</div>
                     </div>
-                    <div style="font-size:0.76rem; color:var(--muted); white-space:nowrap;">${esc(item.at)}</div>
+                    <div style="font-size:0.75rem; color:var(--muted); white-space:nowrap;">${esc(item.at)}</div>
                 </div>
             `).join('');
         }
@@ -652,20 +1207,26 @@
         async function saveControlSettings(customNote) {
             try {
                 await DOC_REF.set(buildPayload(customNote), { merge: true });
-                Swal.fire({ icon: 'success', title: 'บันทึกและมีผลทันทีแล้ว!', timer: 1400, showConfirmButton: false, toast: true, position: 'top-end' });
+                setDirty(false);
+                Swal.fire({ icon: 'success', title: t('savedToast'), timer: 1300, showConfirmButton: false, toast: true, position: 'top-end' });
             } catch (err) {
                 console.error(err);
-                Swal.fire('บันทึกไม่สำเร็จ', err.message, 'error');
+                Swal.fire('Error', err.message, 'error');
             }
         }
 
         async function quickToggleAll(turnOff) {
+            const isEn = currentLang === 'en';
             const res = await Swal.fire({
-                title: turnOff ? 'ปิดปรับปรุงทั้งระบบ?' : 'เปิดใช้งานทุกหน้าตามปกติ?',
-                text: turnOff ? 'ทั้งหน้าหลัก POS และ E-Service จะแสดงหน้าปิดปรับปรุงทันที' : 'ยกเลิกหน้าปิดปรับปรุงและเปิดใช้งานทุกหน้าทันที',
+                title: turnOff
+                    ? (isEn ? 'Enable maintenance for all sites?' : 'ปิดปรับปรุงทั้งระบบ?')
+                    : (isEn ? 'Resume all sites?' : 'เปิดใช้งานทุกหน้าตามปกติ?'),
+                text: turnOff
+                    ? (isEn ? 'Both Main POS and E-Service will show the maintenance page immediately.' : 'ทั้งหน้าหลัก POS และ E-Service จะแสดงหน้าปิดปรับปรุงทันที')
+                    : (isEn ? 'Maintenance mode will be turned off across all sites immediately.' : 'ยกเลิกหน้าปิดปรับปรุงและเปิดใช้งานทุกหน้าทันที'),
                 icon: 'warning', showCancelButton: true,
-                confirmButtonText: 'ยืนยัน', cancelButtonText: 'ยกเลิก',
-                confirmButtonColor: turnOff ? '#A62C2B' : '#059669'
+                confirmButtonText: t('confirmText'), cancelButtonText: t('cancelText'),
+                confirmButtonColor: turnOff ? '#DC2626' : '#059669'
             });
             if (!res.isConfirmed) return;
             document.getElementById('m-pos').checked = turnOff;
@@ -675,22 +1236,29 @@
 
         function resetPopupId() {
             document.getElementById('p-id').value = 'notice_' + Date.now();
-            Swal.fire({ icon: 'info', title: 'สร้างรหัสประกาศใหม่แล้ว', text: 'กดปุ่ม "บันทึกและเผยแพร่ทันที" เพื่อให้เด้งใหม่ในทุกเครื่องค่ะ', timer: 2000, showConfirmButton: false });
+            setDirty(true);
+            Swal.fire({
+                icon: 'info',
+                title: currentLang === 'en' ? 'New Notice ID Generated' : 'สร้างรหัสประกาศใหม่แล้ว',
+                text: currentLang === 'en' ? 'Click "Save & Publish Now" to show the popup again.' : 'กดปุ่ม "บันทึกและเผยแพร่ทันที" เพื่อให้เด้งใหม่ในทุกเครื่องค่ะ',
+                timer: 2000, showConfirmButton: false
+            });
         }
 
         async function forcePushNewVersion() {
             const cur = document.getElementById('c-version').value.trim() || '1.0.0';
             const parts = cur.split('.');
             const last = parseInt(parts[parts.length - 1], 10);
-            const nextVer = !isNaN(last)
-                ? [...parts.slice(0, -1), last + 1].join('.')
-                : cur + '.1';
+            const nextVer = !isNaN(last) ? [...parts.slice(0, -1), last + 1].join('.') : cur + '.1';
+            const isEn = currentLang === 'en';
 
             const res = await Swal.fire({
-                title: 'สั่งล้างแคชและรีโหลดทุกเครื่อง?',
-                html: `เวอร์ชันจะขยับจาก <b>v${esc(cur)}</b> → <b>v${esc(nextVer)}</b><br>เครื่องที่เปิดเว็บอยู่จะล้างแคชเก่าและรีเฟรชอัตโนมัติ`,
+                title: isEn ? 'Clear cache & reload all devices?' : 'สั่งล้างแคชและรีโหลดทุกเครื่อง?',
+                html: isEn
+                    ? `Version will change from <b>v${esc(cur)}</b> → <b>v${esc(nextVer)}</b><br>Active devices will clear PWA cache and reload automatically.`
+                    : `เวอร์ชันจะขยับจาก <b>v${esc(cur)}</b> → <b>v${esc(nextVer)}</b><br>เครื่องที่เปิดเว็บอยู่จะล้างแคชเก่าและรีเฟรชอัตโนมัติ`,
                 icon: 'question', showCancelButton: true,
-                confirmButtonText: 'ยืนยันสั่งรีโหลด', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#1c43a9'
+                confirmButtonText: t('confirmText'), cancelButtonText: t('cancelText'), confirmButtonColor: '#2563EB'
             });
             if (!res.isConfirmed) return;
             document.getElementById('c-version').value = nextVer;
@@ -699,13 +1267,19 @@
 
         function copyPreviewLink(site) {
             const key = document.getElementById('m-preview-key').value.trim();
-            if (!key) return Swal.fire('ยังไม่ได้ตั้งรหัสลับ', 'กรุณากรอกช่อง "รหัสลับผู้ดูแล" แล้วกดบันทึกก่อนค่ะ', 'warning');
+            if (!key) {
+                return Swal.fire(
+                    currentLang === 'en' ? 'No Bypass Key Set' : 'ยังไม่ได้ตั้งรหัสลับ',
+                    currentLang === 'en' ? 'Enter a Bypass Key and save first.' : 'กรุณากรอกช่อง "รหัสลับผู้ดูแล" แล้วกดบันทึกก่อนค่ะ',
+                    'warning'
+                );
+            }
             const base = site === 'eservice'
                 ? 'https://cooperative.banhadsompan.ac.th/eservice/'
                 : 'https://cooperative.banhadsompan.ac.th/';
             const link = `${base}?preview=${encodeURIComponent(key)}`;
             navigator.clipboard.writeText(link).then(() => {
-                Swal.fire({ icon: 'success', title: 'คัดลอกลิงก์ทดสอบแล้ว', text: link, timer: 2000, showConfirmButton: false });
+                Swal.fire({ icon: 'success', title: currentLang === 'en' ? 'Test Link Copied' : 'คัดลอกลิงก์ทดสอบแล้ว', text: link, timer: 2000, showConfirmButton: false });
             });
         }
 
@@ -719,16 +1293,19 @@
                 html: `
                     <div style="padding:10px 6px;">
                         <img src="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png" style="height:68px; margin-bottom:10px;">
-                        <div style="margin-bottom:10px;"><span style="background:#FEF3C7; color:#B45309; padding:4px 12px; border-radius:999px; font-size:0.8rem;">🛠️ ปิดปรับปรุงระบบชั่วคราว</span></div>
+                        <div style="margin-bottom:10px;"><span style="background:#FEF3C7; color:#B45309; padding:4px 12px; border-radius:999px; font-size:0.8rem;">ปิดปรับปรุงระบบชั่วคราว</span></div>
                         <h2 style="font-size:1.3rem; margin-bottom:8px;">${esc(title)}</h2>
                         <p style="font-size:0.92rem; opacity:0.82; line-height:1.6; white-space:pre-line;">${esc(msg)}</p>
                         ${etaText ? `<div style="margin-top:14px; padding:10px; border-radius:10px; border:1px solid rgba(148,163,184,0.3); font-size:0.86rem;">คาดว่าจะเปิดใช้งาน: <b>${esc(etaText)}</b></div>` : ''}
                     </div>
                 `,
-                confirmButtonText: 'ปิดตัวอย่าง',
-                confirmButtonColor: '#1c43a9'
+                confirmButtonText: t('closePreview'),
+                confirmButtonColor: '#2563EB'
             });
         }
+
+        // เริ่มต้นภาษาและธีมทันทีที่เปิดหน้า
+        applyLanguage();
     </script>
 </body>
 </html>

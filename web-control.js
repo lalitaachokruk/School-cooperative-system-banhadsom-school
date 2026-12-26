@@ -304,17 +304,28 @@
         });
     }
 
+        const CACHE_KEY = 'bhsp_wc_maint_cache_' + SITE_KEY;
+
     function startListener() {
         if (typeof firebase === 'undefined' || !firebase.firestore) return;
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         injectStyles();
 
+        // แสดงหน้าปิดปรับปรุงทันทีจากสถานะล่าสุด (กันหน้าล็อกอินแวบขึ้นมาระหว่างรอ Firebase)
+        try {
+            const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+            if (cached) renderMaintenance(cached);
+        } catch (e) {}
+
         const fs = firebase.firestore();
         fs.collection('settings').doc('web_control').onSnapshot((doc) => {
             if (!doc.exists) return;
             const d = doc.data() || {};
+            const maint = d.maintenance || {};
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(maint)); } catch (e) {}
+
             handleVersionSync(d.appVersion);
-            renderMaintenance(d.maintenance || {});
+            renderMaintenance(maint);
             renderBanner(d.banner || {});
             renderPopup(d.popup || {});
             applyPosControls(d.controls || {});
@@ -323,9 +334,10 @@
         });
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', startListener);
-    } else {
+    // ทำงานทันทีเมื่อโหลดสคริปต์ถึงท้าย <body> ไม่ต้องรอโหลดรูป/ฟอนต์ทั้งหน้า
+    if (document.body) {
         startListener();
+    } else {
+        document.addEventListener('DOMContentLoaded', startListener);
     }
 })();

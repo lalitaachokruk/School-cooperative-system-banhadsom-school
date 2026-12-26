@@ -473,6 +473,25 @@
         .filter-chip.active { background: #ffffff; color: var(--navy); box-shadow: 0 1px 3px rgba(20,33,61,0.1); }
         .paid-filter-sum { font-size: 0.82rem; color: var(--muted); }
         .paid-filter-sum b { color: var(--green); font-weight: 600; }
+
+        /* ปุ่มติดต่อเรา (Facebook) ท้ายหน้า */
+        .footer-contact {
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 12px;
+        }
+        .fb-contact-btn {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 8px 16px; border-radius: 999px;
+            background: var(--card); border: 1px solid var(--line);
+            color: var(--navy); font-size: 0.82rem; font-weight: 500;
+            text-decoration: none; box-shadow: 0 2px 8px rgba(20,33,61,0.06);
+            transition: transform 0.15s, border-color 0.2s, background 0.2s, color 0.2s;
+        }
+        .fb-contact-btn:hover {
+            border-color: #1877F2; color: #1877F2; background: #f0f6ff;
+        }
+        .fb-contact-btn:active { transform: scale(0.97); }
+        .fb-contact-btn svg { width: 16px; height: 16px; fill: #1877F2; flex-shrink: 0; }
     </style>
 </head>
 <body>
@@ -623,7 +642,13 @@
         </div>
     </div>
 
-    <div class="footer">
+        <div class="footer">
+        <div class="footer-contact">
+            <a class="fb-contact-btn" href="https://www.facebook.com/Banhadsompan" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.675 0h-21.35C.597 0 0 .597 0 1.326v21.348C0 23.403.597 24 1.326 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116C23.403 24 24 23.403 24 22.674V1.326C24 .597 23.403 0 22.675 0z"/></svg>
+                <span data-i18n="contactFb">ติดต่อเรา : Facebook โรงเรียนบ้านหาดส้มแป้น</span>
+            </a>
+        </div>
         จัดทำโดย<br>
         ระบบสหกรณ์โรงเรียนบ้านหาดส้มแป้น
     </div>
@@ -1439,7 +1464,8 @@ if (isTeacher) {
                 tabUnpaid: 'ค้างชำระ',
                 tabPaid: 'ประวัติ',
                 filterAll: 'ทั้งหมด',
-                filterMonth: 'เดือนนี้'
+                filterMonth: 'เดือนนี้',
+                contactFb: 'ติดต่อเรา : Facebook โรงเรียนบ้านหาดส้มแป้น'
             },
             en: {
                 headerTitle: 'Member E-Service',
@@ -1461,7 +1487,8 @@ if (isTeacher) {
                 tabUnpaid: 'Unpaid',
                 tabPaid: 'History',
                 filterAll: 'All',
-                filterMonth: 'This Month'
+                filterMonth: 'This Month',
+                contactFb: 'Contact Us: Ban Had Som Pan School Facebook'
             }
         };
 

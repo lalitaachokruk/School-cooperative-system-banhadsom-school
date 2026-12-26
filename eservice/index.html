@@ -198,6 +198,10 @@
         .action-btn .ic { font-size: 1.4rem; }
         .btn-self-record { background: var(--amber-soft); color: var(--amber); border: 1px solid #f5dcb8; }
         .btn-self-pay { background: var(--green-soft); color: var(--green); border: 1px solid #bfe8d3; }
+        .btn-self-cash {
+            grid-column: 1 / -1; flex-direction: row; justify-content: center;
+            background: #eef3fb; color: var(--navy-2); border: 1px solid #c9daf6;
+        }
 
         /* Shares & Dividend Card */
         .shares-card {
@@ -306,7 +310,8 @@
 
             .welcome-hero p { max-width: 420px; }
 
-            .self-service-actions { grid-template-columns: 1fr 1fr; gap: 14px; }
+            .self-service-actions { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+            .btn-self-cash { grid-column: auto; flex-direction: column; }
             .action-btn { padding: 18px 12px; font-size: 0.92rem; }
 
             .shares-grid { gap: 16px; }
@@ -612,6 +617,9 @@
                     </button>
                     <button class="action-btn btn-self-pay" onclick="selfPayDebt()">
                         <span class="ic"><i data-lucide="banknote"></i></span> <span data-i18n="selfPayBtn">จ่ายเงินเคลียร์ยอด</span>
+                    </button>
+                    <button class="action-btn btn-self-cash" onclick="selfBuyAndPay()">
+                        <span class="ic"><i data-lucide="badge-check"></i></span> <span data-i18n="selfCashBtn">ซื้อและจ่ายเงินสด</span>
                     </button>
                 </div>
             </div>
@@ -1158,9 +1166,115 @@ if (isTeacher) {
                     await batch.commit();
 
                     showToast(`ตัดยอดค้างชำระ ฿${payAmount.toFixed(2)} เรียบร้อยแล้ว`, 'success');
-                } catch (e) {
+                                } catch (e) {
                     console.error("Error Detail:", e);
                     showToast('ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง', 'error');
+                }
+            }
+        }
+
+        // ==========================================
+        // 💵 ซื้อและจ่ายเงินสดทันที (ต้องใส่รหัสผ่านอนุมัติจากแอดมิน)
+        // ==========================================
+        window.selfBuyAndPay = async function() {
+            lockScroll();
+            const isEn = currentLang === 'en';
+            const { value: amount } = await appSwal.fire({
+                title: isEn ? 'Buy & Pay Cash' : 'ซื้อและจ่ายเงินสดทันที',
+                html: `
+                    <p style="font-size: 0.88rem; color: #4A5568; margin-bottom: 14px;">
+                        ${isEn ? 'Records as paid immediately (requires Admin approval password).' : 'ระบบจะบันทึกเป็น <b>"ชำระเงินแล้ว"</b> และบวกยอดซื้อสะสมทันที (ต้องใช้รหัสอนุมัติจากแอดมิน)'}
+                    </p>
+                    <div style="text-align: left; margin-bottom: 12px;">
+                        <label style="display: block; font-size: 0.95rem; color: #14213d; font-weight: 500; margin-bottom: 5px;">
+                            ${isEn ? 'Amount (THB):' : 'ระบุยอดเงินที่จ่ายสด (บาท):'}
+                        </label>
+                        <input id="self-cash-amount" type="number" placeholder="เช่น 20, 50" style="width: 100%; padding: 12px; border: 2px solid #1f3a63; border-radius: 8px; font-family: 'Kanit'; font-size: 1.15rem; outline: none; box-sizing: border-box;">
+                    </div>
+                    <div style="text-align: left;">
+                        <label style="display: block; font-size: 0.95rem; color: #14213d; font-weight: 500; margin-bottom: 5px;">
+                            ${isEn ? 'Admin Approval Password:' : 'รหัสผ่านอนุมัติจากแอดมิน:'}
+                        </label>
+                        <input id="self-cash-pwd" type="password" autocomplete="off" placeholder="${isEn ? 'Enter approval password' : 'กรอกรหัสผ่านอนุมัติ'}" style="width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-family: 'Kanit'; font-size: 1.05rem; outline: none; box-sizing: border-box;">
+                    </div>
+                `,
+                icon: 'info',
+                showCancelButton: true,
+                showLoaderOnConfirm: true,
+                allowOutsideClick: () => !Swal.isLoading(),
+                confirmButtonColor: '#1f3a63',
+                confirmButtonText: isEn ? 'Approve & Save' : 'อนุมัติและบันทึก',
+                cancelButtonText: isEn ? 'Cancel' : 'ยกเลิก',
+                didOpen: () => {
+                    const amtEl = document.getElementById('self-cash-amount');
+                    const pwdEl = document.getElementById('self-cash-pwd');
+                    if (amtEl) amtEl.focus();
+                    if (amtEl && pwdEl) {
+                        amtEl.addEventListener('keypress', e => { if (e.key === 'Enter') pwdEl.focus(); });
+                        pwdEl.addEventListener('keypress', e => { if (e.key === 'Enter') Swal.clickConfirm(); });
+                    }
+                },
+                didClose: restoreScroll,
+                preConfirm: async () => {
+                    const val = parseFloat(document.getElementById('self-cash-amount').value);
+                    const pwd = (document.getElementById('self-cash-pwd').value || '').trim();
+                    if (isNaN(val) || val <= 0) {
+                        Swal.showValidationMessage(isEn ? 'Please enter a valid amount' : 'กรุณาระบุยอดเงินให้ถูกต้องค่ะ');
+                        return false;
+                    }
+                    if (!pwd) {
+                        Swal.showValidationMessage(isEn ? 'Please enter the approval password' : 'กรุณากรอกรหัสผ่านอนุมัติจากแอดมินค่ะ');
+                        return false;
+                    }
+
+                    try {
+                        const ctrlDoc = await db.collection('settings').doc('web_control').get();
+                        const adminPwd = String((ctrlDoc.exists && ctrlDoc.data().controls && ctrlDoc.data().controls.teacherCashPassword) || '').trim();
+                        if (!adminPwd) {
+                            Swal.showValidationMessage(isEn ? 'Approval password not set by Admin yet' : 'แอดมินยังไม่ได้ตั้งรหัสผ่านอนุมัติในหน้า Control ค่ะ');
+                            return false;
+                        }
+                        if (pwd !== adminPwd) {
+                            Swal.showValidationMessage(isEn ? 'Incorrect approval password' : 'รหัสผ่านอนุมัติไม่ถูกต้อง กรุณาลองใหม่ค่ะ');
+                            return false;
+                        }
+                        return val;
+                    } catch (err) {
+                        Swal.showValidationMessage(isEn ? 'Verification failed, try again' : 'ตรวจสอบรหัสผ่านไม่สำเร็จ กรุณาลองใหม่ค่ะ');
+                        return false;
+                    }
+                }
+            });
+
+            if (amount) {
+                try {
+                    const todayDate = new Date().toLocaleDateString('en-CA');
+                    const batch = db.batch();
+
+                    const txRef = db.collection("transactions").doc();
+                    batch.set(txRef, {
+                        member_id: currentUserId.toString(),
+                        member_name: currentUserName,
+                        member_class: currentUserClass,
+                        amount: amount,
+                        date: todayDate,
+                        pay_date: todayDate,
+                        status: 'paid',
+                        note: 'ซื้อสินค้าและจ่ายเงินสด (อนุมัติแล้ว)',
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                        recorded_by: 'ผู้ใช้บันทึกเอง (แอดมินอนุมัติ)'
+                    });
+
+                    const memberRef = db.collection("members").doc(currentUserId.toString());
+                    batch.set(memberRef, {
+                        total_buy_accumulated: firebase.firestore.FieldValue.increment(amount)
+                    }, { merge: true });
+
+                    await batch.commit();
+                    showToast(isEn ? `Paid ฿${amount.toFixed(2)} recorded` : `บันทึกซื้อและจ่ายเงินสด ฿${amount.toFixed(2)} เรียบร้อยแล้ว`, 'success');
+                } catch (e) {
+                    console.error("Self buy & pay error:", e);
+                    showToast(isEn ? 'Could not save transaction' : 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่', 'error');
                 }
             }
         }
@@ -1461,6 +1575,7 @@ if (isTeacher) {
                 checkDivBtn: 'เช็คสถานะเงินปันผลประจำปี',
                 selfBuyBtn: 'ซื้อของ (แปะโป้ง)',
                 selfPayBtn: 'จ่ายเงินเคลียร์ยอด',
+                selfCashBtn: 'ซื้อและจ่ายเงินสด',
                 tabUnpaid: 'ค้างชำระ',
                 tabPaid: 'ประวัติ',
                 filterAll: 'ทั้งหมด',
@@ -1484,6 +1599,7 @@ if (isTeacher) {
                 checkDivBtn: 'Check Annual Dividend',
                 selfBuyBtn: 'Record Credit',
                 selfPayBtn: 'Pay Balance',
+                selfCashBtn: 'Buy & Pay Cash',
                 tabUnpaid: 'Unpaid',
                 tabPaid: 'History',
                 filterAll: 'All',

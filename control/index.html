@@ -681,9 +681,28 @@
                         </div>
                     </div>
 
-                                         <div class="field" style="margin-top:12px;">
+                                            <div class="field" style="margin-top:12px; padding:14px; background:var(--sub); border:1px solid var(--border); border-radius:12px;">
                         <label for="c-teacher-cash-pwd">รหัสผ่านอนุมัติ "ครูซื้อและจ่ายเงินสด" (E-Service)</label>
-                        <input type="text" id="c-teacher-cash-pwd" class="input track-dirty" placeholder="กำหนดรหัสผ่าน (เช่น 2569) แล้วกดบันทึกด้านล่าง">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                            <input type="text" id="c-teacher-cash-pwd" class="input track-dirty" placeholder="กำหนดรหัสผ่าน (เช่น 2569)" style="flex:1; min-width:130px;">
+                            <button type="button" class="btn" onclick="generateRandomCashPwd()" title="สุ่มรหัส 4 หลักใหม่">🎲 สุ่มรหัส</button>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            <select id="c-teacher-cash-hours" class="select track-dirty" onchange="onCashDurationChange()" style="flex:1; min-width:160px;">
+                                <option value="24">อายุรหัส: 24 ชั่วโมง (ค่าเริ่มต้น)</option>
+                                <option value="1">อายุรหัส: 1 ชั่วโมง</option>
+                                <option value="3">อายุรหัส: 3 ชั่วโมง</option>
+                                <option value="6">อายุรหัส: 6 ชั่วโมง</option>
+                                <option value="12">อายุรหัส: 12 ชั่วโมง</option>
+                                <option value="72">อายุรหัส: 3 วัน (72 ชม.)</option>
+                                <option value="168">อายุรหัส: 7 วัน (168 ชม.)</option>
+                                <option value="custom">กำหนดชั่วโมงเอง...</option>
+                                <option value="0">ไม่หมดอายุ (จนกว่าจะเปลี่ยนเอง)</option>
+                            </select>
+                            <input type="number" id="c-teacher-cash-custom-hrs" class="input track-dirty" min="0.5" step="0.5" placeholder="ชม." style="width:90px; display:none;">
+                            <button type="button" class="btn btn-primary" onclick="applyNewCashPassword()">ตั้งรหัส & เริ่มนับเวลา</button>
+                        </div>
+                        <div id="c-teacher-cash-status" style="font-size:0.78rem; margin-top:8px; color:var(--muted);">ยังไม่ได้ตั้งรหัสผ่าน</div>
                     </div>
 
                     <div class="switch-row" style="margin-bottom:10px;">
@@ -955,9 +974,99 @@
         // ค่าเริ่มต้นเป็น light เพื่อไม่ให้หน้ากลายเป็นสีดำอัตโนมัติเมื่อเครื่องเปิดโหมดมืด
         let currentTheme = (() => { try { return localStorage.getItem('bhsp_control_theme') || 'light'; } catch (e) { return 'light'; } })();
         let latestDocData = {};
-        let currentLogs = [];
+                let currentLogs = [];
         let unsubDoc = null;
         let isDirty = false;
+        let savedCashConfig = { pwd: '', hours: 24, expiresAt: 0 };
+        let forceCashTimerReset = false;
+
+        const CASH_PRESET_HOURS = ['1', '3', '6', '12', '24', '72', '168', '0'];
+
+        function onCashDurationChange() {
+            const sel = document.getElementById('c-teacher-cash-hours');
+            const customEl = document.getElementById('c-teacher-cash-custom-hrs');
+            if (!sel || !customEl) return;
+            customEl.style.display = sel.value === 'custom' ? 'block' : 'none';
+            if (sel.value === 'custom' && !customEl.value) customEl.value = '24';
+        }
+
+        function getSelectedCashHours() {
+            const sel = document.getElementById('c-teacher-cash-hours');
+            const customEl = document.getElementById('c-teacher-cash-custom-hrs');
+            if (!sel) return 24;
+            if (sel.value === 'custom') {
+                const v = parseFloat(customEl ? customEl.value : '');
+                return (!isNaN(v) && v > 0) ? v : 24;
+            }
+            const n = Number(sel.value);
+            return isNaN(n) ? 24 : n;
+        }
+
+        function generateRandomCashPwd() {
+            const rand = String(Math.floor(1000 + Math.random() * 9000));
+            const el = document.getElementById('c-teacher-cash-pwd');
+            if (el) el.value = rand;
+            setDirty(true);
+        }
+
+        function renderCashPwdStatus() {
+            const statusEl = document.getElementById('c-teacher-cash-status');
+            if (!statusEl) return;
+
+            const { pwd, expiresAt } = savedCashConfig;
+            if (!pwd) {
+                statusEl.style.color = 'var(--muted)';
+                statusEl.textContent = 'ยังไม่ได้ตั้งรหัสผ่านอนุมัติ';
+                return;
+            }
+            if (!expiresAt) {
+                statusEl.style.color = 'var(--green)';
+                statusEl.textContent = '🟢 ใช้งานได้ปกติ (ไม่กำหนดวันหมดอายุ)';
+                return;
+            }
+
+            const expDateStr = new Date(expiresAt).toLocaleString('th-TH', {
+                day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit'
+            }) + ' น.';
+            const diff = expiresAt - Date.now();
+
+            if (diff <= 0) {
+                statusEl.style.color = 'var(--crimson)';
+                statusEl.textContent = `🔴 รหัสผ่านหมดอายุแล้ว (เมื่อ ${expDateStr}) — กรุณาตั้งรหัสใหม่`;
+            } else {
+                const hrs = Math.floor(diff / 3600000);
+                const mins = Math.floor((diff % 3600000) / 60000);
+                statusEl.style.color = 'var(--green)';
+                statusEl.textContent = `🟢 ใช้งานได้ — หมดอายุ ${expDateStr} (เหลือ ${hrs} ชม. ${mins} นาที)`;
+            }
+        }
+
+        async function applyNewCashPassword() {
+            const pwd = (document.getElementById('c-teacher-cash-pwd')?.value || '').trim();
+            if (!pwd) {
+                return Swal.fire('แจ้งเตือน', 'กรุณากรอกรหัสผ่าน หรือกดปุ่ม "🎲 สุ่มรหัส" ก่อนค่ะ', 'warning');
+            }
+            const sel = document.getElementById('c-teacher-cash-hours');
+            const customEl = document.getElementById('c-teacher-cash-custom-hrs');
+            if (sel && sel.value === 'custom') {
+                const cv = parseFloat(customEl ? customEl.value : '');
+                if (isNaN(cv) || cv <= 0) {
+                    return Swal.fire('ระยะเวลาไม่ถูกต้อง', 'กรุณาระบุจำนวนชั่วโมงมากกว่า 0 ค่ะ', 'warning');
+                }
+            }
+
+            const hrs = getSelectedCashHours();
+            const label = hrs === 0 ? 'ไม่หมดอายุ' : `อายุ ${hrs} ชม.`;
+            forceCashTimerReset = true;
+            try {
+                await saveControlSettings(`ตั้งรหัสผ่านอนุมัติจ่ายสดใหม่ (${label})`);
+            } finally {
+                forceCashTimerReset = false;
+            }
+        }
+
+        // อัปเดตเวลาที่เหลือบนหน้า Control อัตโนมัติทุก 30 วินาที
+        setInterval(renderCashPwdStatus, 30000);
 
         function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.th[key] || key; }
         function esc(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -1149,6 +1258,28 @@
                 document.getElementById('c-teacher-cash-pwd').value = c.teacherCashPassword || '';
                 document.getElementById('c-disable-teacher-cash').checked = Boolean(c.disableTeacherCash);
 
+                const savedHrs = (c.teacherCashDurationHours !== undefined) ? Number(c.teacherCashDurationHours) : 24;
+                const hrsSel = document.getElementById('c-teacher-cash-hours');
+                const customHrsEl = document.getElementById('c-teacher-cash-custom-hrs');
+                if (hrsSel) {
+                    if (CASH_PRESET_HOURS.includes(String(savedHrs))) {
+                        hrsSel.value = String(savedHrs);
+                        if (customHrsEl) customHrsEl.style.display = 'none';
+                    } else {
+                        hrsSel.value = 'custom';
+                        if (customHrsEl) {
+                            customHrsEl.value = savedHrs;
+                            customHrsEl.style.display = 'block';
+                        }
+                    }
+                }
+                savedCashConfig = {
+                    pwd: String(c.teacherCashPassword || ''),
+                    hours: savedHrs,
+                    expiresAt: Number(c.teacherCashExpiresAt || 0)
+                };
+                renderCashPwdStatus();
+
                 updateStatusStrip(d);
                 currentLogs = Array.isArray(d.logs) ? d.logs : [];
                 renderLogs();
@@ -1217,11 +1348,24 @@
                     title: document.getElementById('p-title').value.trim(),
                     message: document.getElementById('p-message').value.trim()
                 },
-                controls: {
-                    lockQuickPos: document.getElementById('c-lock-quick').checked,
-                    teacherCashPassword: document.getElementById('c-teacher-cash-pwd').value.trim(),
-                    disableTeacherCash: document.getElementById('c-disable-teacher-cash').checked
-                },
+                controls: (() => {
+                    const pwd = document.getElementById('c-teacher-cash-pwd').value.trim();
+                    const hrs = getSelectedCashHours();
+                    const needNewTimer = forceCashTimerReset || pwd !== savedCashConfig.pwd || hrs !== savedCashConfig.hours;
+                    let expiresAt = savedCashConfig.expiresAt;
+                    if (!pwd) {
+                        expiresAt = 0;
+                    } else if (needNewTimer) {
+                        expiresAt = hrs > 0 ? Date.now() + (hrs * 60 * 60 * 1000) : 0;
+                    }
+                    return {
+                        lockQuickPos: document.getElementById('c-lock-quick').checked,
+                        teacherCashPassword: pwd,
+                        teacherCashDurationHours: hrs,
+                        teacherCashExpiresAt: expiresAt,
+                        disableTeacherCash: document.getElementById('c-disable-teacher-cash').checked
+                    };
+                })(),
                 logs: nextLogs,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
                 updatedBy: who

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ขายหน้าร้านด่วน (Quick POS) - สหกรณ์โรงเรียนบ้านหาดส้มแป้น</title>
+    <meta name="description" content="เข้าสู่ระบบขายหน้าร้านด่วน (Quick POS) สหกรณ์โรงเรียนบ้านหาดส้มแป้น รองรับเครื่องสแกนบาร์โค้ด การคิดเงินทอน พักบิล และใช้งานบน iPad">
+    <link rel="icon" href="../icon-192.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { color-scheme: light dark; }
+        * { box-sizing: border-box; font-family: 'Kanit', sans-serif; margin: 0; padding: 0; }
+        body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #F1F5F9; color: #0F172A; }
+        .card { width: 100%; max-width: 440px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: 32px 28px; text-align: center; box-shadow: 0 16px 40px rgba(15,23,42,0.08); }
+        .logo { height: 76px; margin-bottom: 14px; }
+        h1 { font-size: 1.4rem; margin-bottom: 8px; }
+        p { font-size: 0.92rem; color: #64748B; line-height: 1.6; margin-bottom: 22px; }
+        .btn-main { display: block; width: 100%; padding: 13px; border-radius: 11px; background: #2563EB; color: #FFFFFF; text-decoration: none; font-weight: 500; font-size: 1rem; margin-bottom: 10px; }
+        .btn-main:hover { background: #1D4ED8; }
+        .links { display: flex; justify-content: center; gap: 16px; margin-top: 14px; font-size: 0.88rem; }
+        .links a { color: #64748B; text-decoration: none; }
+        .links a:hover { color: #2563EB; text-decoration: underline; }
+        @media (prefers-color-scheme: dark) {
+            body { background: #0B1120; color: #F1F5F9; }
+            .card { background: #161F30; border-color: #293548; }
+            p, .links a { color: #94A3B8; }
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <img class="logo" src="../icon-192.png" alt="โลโก้โรงเรียนบ้านหาดส้มแป้น">
+        <h1>ขายหน้าร้านด่วน (Quick POS)</h1>
+        <p>ระบบจุดขายสหกรณ์โรงเรียนบ้านหาดส้มแป้น รองรับเครื่องสแกนบาร์โค้ด การคำนวณเงินทอน และบันทึกยอดขายแบบเรียลไทม์</p>
+        <a class="btn-main" href="../?mode=quick">เปิดหน้าจอขายหน้าร้านด่วนทันที</a>
+        <div class="links">
+            <a href="../">หน้าหลักระบบสหกรณ์</a>
+            <span>•</span>
+            <a href="../eservice/">บริการสมาชิก (E-Service)</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -681,9 +681,20 @@
                         </div>
                     </div>
 
-                     <div class="field" style="margin-top:12px;">
+                                         <div class="field" style="margin-top:12px;">
                         <label for="c-teacher-cash-pwd">รหัสผ่านอนุมัติ "ครูซื้อและจ่ายเงินสด" (E-Service)</label>
                         <input type="text" id="c-teacher-cash-pwd" class="input track-dirty" placeholder="กำหนดรหัสผ่าน (เช่น 2569) แล้วกดบันทึกด้านล่าง">
+                    </div>
+
+                    <div class="switch-row" style="margin-bottom:10px;">
+                        <div>
+                            <div class="switch-title" data-i18n="disableCashTitle">ปิดปรับปรุงปุ่ม "ซื้อและจ่ายเงินสด" (E-Service)</div>
+                            <div class="switch-sub" data-i18n="disableCashSub">กดเปิดเพื่อระงับปุ่มนี้ชั่วคราวเมื่อพบปัญหา (มีผลทันที)</div>
+                        </div>
+                        <label class="switch danger">
+                            <input type="checkbox" id="c-disable-teacher-cash" onchange="saveControlSettings(this.checked ? 'ปิดปรับปรุงปุ่มซื้อและจ่ายเงินสด (E-Service)' : 'เปิดใช้งานปุ่มซื้อและจ่ายเงินสด (E-Service) ตามปกติ')">
+                            <span class="slider"></span>
+                        </label>
                     </div>
 
                     <div class="switch-row" style="margin-bottom:0; margin-top:auto;">
@@ -824,6 +835,8 @@
                 verLabel: 'เวอร์ชันปัจจุบันของหน้าเว็บ (App Version)',
                 forceReloadBtn: 'สั่งล้างแคช & รีโหลดทุกเครื่อง',
                 verHint: 'เมื่อกดปุ่มนี้ ระบบจะขยับเลขเวอร์ชันและบันทึกทันที เครื่องที่เปิดเว็บอยู่จะล้างแคช PWA แล้วรีเฟรชดึงไฟล์ใหม่ให้อัตโนมัติ',
+                disableCashTitle: 'ปิดปรับปรุงปุ่ม "ซื้อและจ่ายเงินสด" (E-Service)',
+                disableCashSub: 'กดเปิดเพื่อระงับปุ่มนี้ชั่วคราวเมื่อพบปัญหา (มีผลทันที)',
                 lockQuickTitle: 'ซ่อนปุ่มเข้า Quick POS ชั่วคราว',
                 lockQuickSub: 'กรณีฉุกเฉินต้องการบังคับให้เข้าผ่านหน้าล็อกอินปกติเท่านั้น',
                 sec5Title: '5. ประวัติการสั่งงานล่าสุด',
@@ -917,6 +930,8 @@
                 verLabel: 'Current App Version',
                 forceReloadBtn: 'Force Clear Cache & Reload All',
                 verHint: 'Bumps version and saves immediately. Active devices clear PWA caches and reload fresh files automatically.',
+                disableCashTitle: 'Maintenance: "Buy & Pay Cash" Button (E-Service)',
+                disableCashSub: 'Temporarily disable this button if issues occur (applies immediately)',
                 lockQuickTitle: 'Temporarily Hide Quick POS Button',
                 lockQuickSub: 'Emergency override to require standard login only',
                 sec5Title: '5. Recent Control Activity',
@@ -1132,6 +1147,7 @@
                 document.getElementById('c-version').value = d.appVersion || '1.0.0';
                 document.getElementById('c-lock-quick').checked = Boolean(c.lockQuickPos);
                 document.getElementById('c-teacher-cash-pwd').value = c.teacherCashPassword || '';
+                document.getElementById('c-disable-teacher-cash').checked = Boolean(c.disableTeacherCash);
 
                 updateStatusStrip(d);
                 currentLogs = Array.isArray(d.logs) ? d.logs : [];
@@ -1203,7 +1219,8 @@
                 },
                 controls: {
                     lockQuickPos: document.getElementById('c-lock-quick').checked,
-                    teacherCashPassword: document.getElementById('c-teacher-cash-pwd').value.trim()
+                    teacherCashPassword: document.getElementById('c-teacher-cash-pwd').value.trim(),
+                    disableTeacherCash: document.getElementById('c-disable-teacher-cash').checked
                 },
                 logs: nextLogs,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp(),

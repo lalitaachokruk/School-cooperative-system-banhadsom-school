@@ -292,6 +292,15 @@
             display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 13px;
             background: var(--sub); border: 1px solid var(--border); border-radius: 11px; font-size: 0.84rem;
         }
+        .log-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .log-del-btn {
+            width: 26px; height: 26px; border-radius: 7px; border: 1px solid transparent;
+            background: transparent; color: var(--muted); cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; transition: 0.15s;
+        }
+        .log-del-btn:hover {
+            background: var(--crimson-soft); color: var(--crimson); border-color: var(--crimson-border);
+        }
 
         /* Sticky Save Bar */
         .save-bar {
@@ -728,7 +737,7 @@
                     </div>
                 </div>
 
-                <!-- 5. ประวัติการสั่งงานล่าสุด -->
+            <!-- 5. ประวัติการสั่งงานล่าสุด -->
                 <div class="card">
                     <div class="card-head">
                         <div class="card-head-left">
@@ -740,6 +749,10 @@
                                 <div class="card-desc" data-i18n="sec5Desc">เก็บ 10 รายการล่าสุดเพื่อตรวจสอบย้อนหลัง</div>
                             </div>
                         </div>
+                        <button type="button" id="btn-clear-logs" class="btn btn-crimson-soft" style="padding:7px 12px; font-size:0.8rem;" onclick="clearAllLogs()">
+                            <svg class="ico" style="width:15px; height:15px;" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                            <span data-i18n="clearLogsBtn">ล้างทั้งหมด</span>
+                        </button>
                     </div>
                     <div class="log-list" id="control-logs"></div>
                 </div>
@@ -862,6 +875,7 @@
                 sec5Desc: 'เก็บ 10 รายการล่าสุดเพื่อตรวจสอบย้อนหลัง',
                 noLogs: 'ยังไม่มีประวัติการสั่งงาน',
                 logBy: 'โดย',
+                clearLogsBtn: 'ล้างทั้งหมด',
                 saveHintClean: 'สถานะล่าสุดซิงค์กับระบบเรียบร้อยแล้ว (แก้ไขข้อความแล้วกดบันทึกด้านขวา)',
                 saveHintDirty: 'มีการแก้ไขที่ยังไม่ได้บันทึก — กด "บันทึกและเผยแพร่ทันที" เพื่อใช้งานจริง',
                 saveBtn: 'บันทึกและเผยแพร่ทันที',
@@ -957,6 +971,7 @@
                 sec5Desc: 'Last 10 control actions for audit tracking',
                 noLogs: 'No activity recorded yet',
                 logBy: 'By',
+                clearLogsBtn: 'Clear All',
                 saveHintClean: 'All settings are synced. Click Save after editing text fields.',
                 saveHintDirty: 'Unsaved changes — click "Save & Publish Now" to apply.',
                 saveBtn: 'Save & Publish Now',
@@ -1290,23 +1305,71 @@
             });
         }
 
-        function renderLogs() {
+                function renderLogs() {
             const box = document.getElementById('control-logs');
+            const clearBtn = document.getElementById('btn-clear-logs');
             if (!box) return;
+            if (clearBtn) clearBtn.style.display = currentLogs.length ? 'inline-flex' : 'none';
+
             if (!currentLogs.length) {
                 box.innerHTML = `<div style="text-align:center; color:var(--muted); padding:28px 12px; font-size:0.88rem;">${esc(t('noLogs'))}</div>`;
                 return;
             }
-            box.innerHTML = currentLogs.map(item => `
+            box.innerHTML = currentLogs.map((item, idx) => `
                 <div class="log-item">
                     <div style="min-width:0;">
                         <div style="font-weight:500;">${esc(item.summary)}</div>
                         <div style="font-size:0.75rem; color:var(--muted);">${esc(t('logBy'))} ${esc(item.by)}</div>
                     </div>
-                    <div style="font-size:0.75rem; color:var(--muted); white-space:nowrap;">${esc(item.at)}</div>
+                    <div class="log-right">
+                        <div style="font-size:0.75rem; color:var(--muted); white-space:nowrap;">${esc(item.at)}</div>
+                        <button type="button" class="log-del-btn" onclick="deleteLogItem(${idx})" title="ลบรายการนี้">
+                            <svg class="ico" style="width:15px; height:15px;" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
                 </div>
             `).join('');
         }
+
+        async function deleteLogItem(index) {
+            const nextLogs = currentLogs.filter((_, i) => i !== index);
+            try {
+                await DOC_REF.set({ logs: nextLogs }, { merge: true });
+                Swal.fire({
+                    icon: 'success',
+                    title: currentLang === 'en' ? 'Log deleted' : 'ลบรายการประวัติแล้ว',
+                    timer: 1000, showConfirmButton: false, toast: true, position: 'top-end'
+                });
+            } catch (err) {
+                console.error(err);
+                Swal.fire('Error', err.message, 'error');
+            }
+        }
+
+        async function clearAllLogs() {
+            if (!currentLogs.length) return;
+            const isEn = currentLang === 'en';
+            const res = await Swal.fire({
+                title: isEn ? 'Clear all activity logs?' : 'ล้างประวัติการสั่งงานทั้งหมด?',
+                text: isEn ? 'This will remove all recent log entries.' : 'ประวัติการสั่งงานทั้งหมดในกล่องนี้จะถูกลบออก',
+                icon: 'warning', showCancelButton: true,
+                confirmButtonText: t('confirmText'), cancelButtonText: t('cancelText'),
+                confirmButtonColor: '#DC2626'
+            });
+            if (!res.isConfirmed) return;
+            try {
+                await DOC_REF.set({ logs: [] }, { merge: true });
+                Swal.fire({
+                    icon: 'success',
+                    title: isEn ? 'All logs cleared' : 'ล้างประวัติทั้งหมดแล้ว',
+                    timer: 1200, showConfirmButton: false, toast: true, position: 'top-end'
+                });
+            } catch (err) {
+                console.error(err);
+                Swal.fire('Error', err.message, 'error');
+            }
+        }
+
 
         function buildPayload(customNote) {
             const posMaint = document.getElementById('m-pos').checked;

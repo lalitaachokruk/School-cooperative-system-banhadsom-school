@@ -496,7 +496,54 @@
             border-color: #1877F2; color: #1877F2; background: #f0f6ff;
         }
         .fb-contact-btn:active { transform: scale(0.97); }
-        .fb-contact-btn svg { width: 16px; height: 16px; fill: #1877F2; flex-shrink: 0; }
+                .fb-contact-btn svg { width: 16px; height: 16px; fill: #1877F2; flex-shrink: 0; }
+
+        /* ===== กล่องซื้อและจ่ายเงินสดทันที (เข้าชุดกับกล่อง PIN) ===== */
+        .cash-popup {
+            width: min(92vw, 390px) !important;
+            padding: 22px 20px 18px !important;
+            border-radius: var(--radius) !important;
+            border: 1px solid var(--line);
+            box-shadow: 0 10px 28px rgba(20,33,61,0.12) !important;
+        }
+        .cash-icon {
+            width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 13px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff;
+            display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
+            box-shadow: 0 6px 14px rgba(37,99,235,0.28);
+        }
+        .cash-title { font-size: 1.15rem; font-weight: 600; color: var(--navy); }
+        .cash-sub { font-size: 0.82rem; color: var(--muted); margin: 4px 0 14px; line-height: 1.45; }
+        .cash-field { text-align: left; margin-bottom: 11px; }
+        .cash-field label { display: block; font-size: 0.86rem; color: var(--navy); font-weight: 500; margin-bottom: 5px; }
+        .cash-input-wrap { position: relative; }
+        .cash-input {
+            width: 100%; padding: 11px 14px; font-size: 1.05rem;
+            border: 1.5px solid var(--line); border-radius: 11px;
+            background: var(--bg); color: var(--ink); outline: none;
+            transition: border-color 0.2s, background 0.2s; font-family: 'Kanit', sans-serif;
+        }
+        .cash-input:focus { border-color: #2563eb; background: var(--card); }
+        .cash-input.has-eye { padding-right: 46px; }
+        .cash-actions { display: flex !important; gap: 8px; width: 100%; margin: 14px 0 0 !important; }
+        .cash-confirm {
+            flex: 1.4; padding: 12px; background: #2563eb; color: #ffffff; border: none;
+            border-radius: 11px; font-size: 0.96rem; font-weight: 500; cursor: pointer; font-family: inherit;
+        }
+        .cash-confirm:active { background: #1d4ed8; }
+        .cash-cancel {
+            flex: 1; padding: 12px; background: var(--bg); color: var(--muted);
+            border: 1px solid var(--line); border-radius: 11px;
+            font-size: 0.94rem; font-weight: 500; cursor: pointer; font-family: inherit;
+        }
+        @media (max-width: 640px) {
+            .swal2-container.cash-container {
+                align-items: flex-start !important;
+                padding-top: 52px !important;
+            }
+            .cash-popup { padding: 18px 18px 16px !important; }
+            .cash-icon { width: 40px; height: 40px; font-size: 1.15rem; margin-bottom: 8px; }
+        }
     </style>
 </head>
 <body>
@@ -1176,42 +1223,64 @@ if (isTeacher) {
         // ==========================================
         // 💵 ซื้อและจ่ายเงินสดทันที (ต้องใส่รหัสผ่านอนุมัติจากแอดมิน)
         // ==========================================
-        window.selfBuyAndPay = async function() {
+                window.selfBuyAndPay = async function() {
             lockScroll();
             const isEn = currentLang === 'en';
             const { value: amount } = await appSwal.fire({
-                title: isEn ? 'Buy & Pay Cash' : 'ซื้อและจ่ายเงินสดทันที',
                 html: `
-                    <p style="font-size: 0.88rem; color: #4A5568; margin-bottom: 14px;">
-                        ${isEn ? 'Records as paid immediately (requires Admin approval password).' : 'ระบบจะบันทึกเป็น <b>"ชำระเงินแล้ว"</b> และบวกยอดซื้อสะสมทันที (ต้องใช้รหัสอนุมัติจากแอดมิน)'}
-                    </p>
-                    <div style="text-align: left; margin-bottom: 12px;">
-                        <label style="display: block; font-size: 0.95rem; color: #14213d; font-weight: 500; margin-bottom: 5px;">
-                            ${isEn ? 'Amount (THB):' : 'ระบุยอดเงินที่จ่ายสด (บาท):'}
-                        </label>
-                        <input id="self-cash-amount" type="number" placeholder="เช่น 20, 50" style="width: 100%; padding: 12px; border: 2px solid #1f3a63; border-radius: 8px; font-family: 'Kanit'; font-size: 1.15rem; outline: none; box-sizing: border-box;">
+                    <div class="cash-icon"><i data-lucide="badge-check"></i></div>
+                    <div class="cash-title">${isEn ? 'Buy & Pay Cash' : 'ซื้อและจ่ายเงินสดทันที'}</div>
+                    <div class="cash-sub">
+                        ${isEn ? 'Records as paid immediately (Admin password required)' : 'บันทึกเป็น "ชำระเงินแล้ว" และบวกยอดซื้อสะสมทันที'}
                     </div>
-                    <div style="text-align: left;">
-                        <label style="display: block; font-size: 0.95rem; color: #14213d; font-weight: 500; margin-bottom: 5px;">
-                            ${isEn ? 'Admin Approval Password:' : 'รหัสผ่านอนุมัติจากแอดมิน:'}
-                        </label>
-                        <input id="self-cash-pwd" type="password" autocomplete="off" placeholder="${isEn ? 'Enter approval password' : 'กรอกรหัสผ่านอนุมัติ'}" style="width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-family: 'Kanit'; font-size: 1.05rem; outline: none; box-sizing: border-box;">
+                    <div class="cash-field">
+                        <label for="self-cash-amount">${isEn ? 'Amount (THB)' : 'ระบุยอดเงินที่จ่ายสด (บาท)'}</label>
+                        <input id="self-cash-amount" class="cash-input" type="number" inputmode="decimal" placeholder="${isEn ? 'e.g. 20, 50' : 'เช่น 20, 50'}">
+                    </div>
+                    <div class="cash-field" style="margin-bottom: 0;">
+                        <label for="self-cash-pwd">${isEn ? 'Admin Approval Password' : 'รหัสผ่านอนุมัติจากแอดมิน'}</label>
+                        <div class="cash-input-wrap">
+                            <input id="self-cash-pwd" class="cash-input has-eye" type="password" autocomplete="off" placeholder="${isEn ? 'Enter approval password' : 'กรอกรหัสผ่านอนุมัติ'}">
+                            <button type="button" id="cash-pwd-eye" class="pin-eye" aria-label="แสดง/ซ่อนรหัสผ่าน">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
                     </div>
                 `,
-                icon: 'info',
                 showCancelButton: true,
                 showLoaderOnConfirm: true,
+                buttonsStyling: false,
+                focusConfirm: false,
                 allowOutsideClick: () => !Swal.isLoading(),
-                confirmButtonColor: '#1f3a63',
                 confirmButtonText: isEn ? 'Approve & Save' : 'อนุมัติและบันทึก',
                 cancelButtonText: isEn ? 'Cancel' : 'ยกเลิก',
+                customClass: {
+                    container: 'cash-container',
+                    popup: 'cash-popup',
+                    actions: 'cash-actions',
+                    confirmButton: 'cash-confirm',
+                    cancelButton: 'cash-cancel'
+                },
                 didOpen: () => {
+                    refreshIcons();
                     const amtEl = document.getElementById('self-cash-amount');
                     const pwdEl = document.getElementById('self-cash-pwd');
+                    const eye = document.getElementById('cash-pwd-eye');
                     if (amtEl) amtEl.focus();
                     if (amtEl && pwdEl) {
                         amtEl.addEventListener('keypress', e => { if (e.key === 'Enter') pwdEl.focus(); });
                         pwdEl.addEventListener('keypress', e => { if (e.key === 'Enter') Swal.clickConfirm(); });
+                    }
+                    if (eye && pwdEl) {
+                        eye.addEventListener('mousedown', e => e.preventDefault());
+                        eye.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+                        eye.addEventListener('click', () => {
+                            const show = pwdEl.type === 'password';
+                            pwdEl.type = show ? 'text' : 'password';
+                            eye.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}"></i>`;
+                            refreshIcons();
+                            pwdEl.focus();
+                        });
                     }
                 },
                 didClose: restoreScroll,

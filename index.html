@@ -9,6 +9,9 @@
     <link rel="apple-touch-icon" href="./icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="สหกรณ์โรงเรียน">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0B1120" media="(prefers-color-scheme: dark)">
     <meta name="description" content="ระบบบริหารจัดการสหกรณ์โรงเรียนบ้านหาดส้มแป้น ใช้งานง่ายด้วยระบบจุดขาย (POS) จัดการสมาชิก หุ้น เงินปันผล และบันทึกบัญชีรายรับ-รายจ่าย ครบจบในเว็บเดียว">
     <meta name="keywords" content="ระบบสหกรณ์โรงเรียน, POS สหกรณ์, สหกรณ์โรงเรียนบ้านหาดส้มแป้น, โปรแกรมจัดการสหกรณ์, ระบบบาร์โค้ดสหกรณ์">
     <meta name="robots" content="index, follow">
@@ -748,7 +751,7 @@
             bottom: 20px;
             left: 50%;
             transform: translateX(-50%) translateY(120px);
-            z-index: 950;
+            z-index: 1100;
             background: #1B2333;
             color: #FFFFFF;
             border-radius: 999px;
@@ -826,12 +829,339 @@
         }
         .pwa-btn-later:hover { color: #FFFFFF; }
 
-        @media (max-width: 520px) {
+                @media (max-width: 520px) {
             .pwa-install-pill { padding: 8px 12px 8px 8px; gap: 8px; }
             .pwa-pill-icon { width: 36px; height: 36px; }
             .pwa-pill-title { font-size: 0.86rem; }
             .pwa-pill-sub { font-size: 0.72rem; }
             .pwa-btn-install { padding: 7px 13px; font-size: 0.82rem; }
+        }
+
+        /* ==========================================
+           🌙 โหมดมืดอัตโนมัติ (อิงตามการตั้งค่าของอุปกรณ์)
+        ========================================== */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                color-scheme: dark;
+                --primary-blue: #93C5FD;
+                --secondary-blue: #60A5FA;
+                --accent-red: #F87171;
+                --bg-body: #0B1120;
+                --bg-white: #1E293B;
+                --text-main: #E2E8F0;
+                --text-muted: #94A3B8;
+                --border-color: #334155;
+
+                --ui-navy: #E2E8F0;
+                --ui-primary: #3B82F6;
+                --ui-primary-hover: #2563EB;
+                --ui-primary-soft: rgba(59, 130, 246, 0.16);
+                --ui-primary-border: rgba(96, 165, 250, 0.35);
+                --ui-green: #10B981;
+                --ui-green-hover: #059669;
+                --ui-green-soft: rgba(16, 185, 129, 0.16);
+                --ui-green-border: rgba(52, 211, 153, 0.35);
+                --ui-crimson: #EF4444;
+                --ui-crimson-hover: #DC2626;
+                --ui-crimson-soft: rgba(239, 68, 68, 0.16);
+                --ui-crimson-border: rgba(248, 113, 113, 0.35);
+                --ui-amber: #F59E0B;
+                --ui-amber-soft: rgba(245, 158, 11, 0.16);
+                --ui-amber-border: rgba(251, 191, 36, 0.35);
+                --ui-bg: #0B1120;
+                --ui-surface: #1E293B;
+                --ui-text: #F1F5F9;
+                --ui-muted: #94A3B8;
+                --ui-border: #334155;
+            }
+
+            /* 1. หน้าล็อกอิน + สวิตช์ภาษา + หน้าต่างยืนยัน Admin */
+            .login-screen {
+                background: linear-gradient(160deg, #090E1A 0%, #111827 100%);
+            }
+            .login-card-clean,
+            .modal-box {
+                background: #161F30;
+                border-color: #293548;
+                box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+            }
+            .login-field label { color: #CBD5E1; }
+            .login-input,
+            .modal-box input {
+                background: #0F172A;
+                border-color: #334155;
+                color: #F1F5F9;
+            }
+            .login-input:focus,
+            .modal-box input:focus {
+                background: #0F172A;
+                border-color: var(--ui-primary);
+            }
+            .login-divider::before,
+            .login-divider::after { background: #293548; }
+            .login-btn-quick,
+            .btn-google-auth,
+            .modal-box button.btn-google-auth {
+                background: #1E293B;
+                color: #E2E8F0;
+                border-color: #334155;
+            }
+            .login-btn-quick:hover,
+            .btn-google-auth:hover,
+            .modal-box button.btn-google-auth:hover {
+                background: #27354A;
+                border-color: #475569;
+                color: #FFFFFF;
+            }
+            .modal-box button:not(.btn-google-auth) {
+                background: #2563EB;
+                color: #FFFFFF;
+            }
+            .eye-icon svg { stroke: #94A3B8; }
+            .lang-pill {
+                background: #1E293B;
+                border-color: #334155;
+            }
+            .lang-btn.active {
+                background: #334155;
+                color: #FFFFFF;
+            }
+
+            /* 2. หน้า Classic POS */
+            .classic-navbar,
+            .classic-main-card,
+            .classic-side-card,
+            .quick-header-card,
+            .q-info-card,
+            .q-cart-panel,
+            .q-checkout-panel {
+                background: #161F30;
+                border-color: #293548;
+            }
+            .nav-pill-btn {
+                background: #1E293B;
+                color: #E2E8F0;
+                border-color: #334155;
+            }
+            .nav-pill-btn:hover {
+                background: #27354A;
+                border-color: #475569;
+                color: #FFFFFF;
+            }
+            .date-selector,
+            .classic-stat-tile,
+            .classic-recent-item {
+                background: #0F172A;
+                border-color: #293548;
+            }
+            .date-selector input,
+            .pos-input,
+            .q-search-input,
+            .q-date-input,
+            .q-scan-input,
+            .q-mode-select,
+            .q-total-mode-input {
+                background: #0F172A;
+                border-color: #334155;
+                color: #F1F5F9;
+            }
+            .pos-input:focus,
+            .q-search-input:focus,
+            .q-scan-input:focus {
+                background: #0F172A;
+                border-color: var(--ui-primary);
+            }
+            .pos-input:disabled,
+            .q-scan-input:disabled {
+                background: #111827;
+                border-color: #293548;
+                color: #64748B;
+            }
+            .member-alert {
+                background: rgba(59, 130, 246, 0.14);
+                color: #93C5FD;
+            }
+            .btn-cancel {
+                background: rgba(96, 165, 250, 0.18);
+                color: #BFDBFE;
+            }
+            .classic-main-card div:has(> .pos-table) {
+                background: #0F172A !important;
+                border-color: #334155 !important;
+            }
+            .pos-table thead,
+            .pos-table th,
+            .pos-table tfoot {
+                background: #1E293B !important;
+                color: #CBD5E1;
+                outline-color: #334155 !important;
+            }
+            .pos-table td { border-bottom-color: #293548; }
+
+            /* 3. หน้า Quick POS */
+            .q-btn {
+                background: #1E293B;
+                color: #E2E8F0;
+                border-color: #334155;
+            }
+            .q-btn:hover { background: #27354A; border-color: #475569; }
+            .q-btn.primary { background: var(--ui-primary); color: #FFFFFF; border-color: var(--ui-primary); }
+            .q-btn.amber { color: #FCD34D; }
+            .q-btn.amber:hover { background: rgba(245, 158, 11, 0.26); }
+            .q-btn-reset { background: #1E293B; color: #CBD5E1; }
+            .q-scan-header,
+            .q-table td { border-bottom-color: #293548; }
+            .q-table th {
+                background: #1E293B;
+                border-bottom-color: #334155;
+                color: #94A3B8;
+            }
+            .q-table tr:hover td { background: #1B273B; }
+            .q-stepper { background: #0F172A; border-color: #334155; }
+            .q-cart-footer {
+                background: #111A2B;
+                border-top-color: #293548;
+            }
+            .q-pay-segment { background: #0F172A; }
+            .q-io-box,
+            .q-denom {
+                background: #0F172A;
+                border-color: #334155;
+                color: #F1F5F9;
+            }
+            .q-credit-lock-note { color: #FDE68A; }
+            .q-credit-info { color: #FECDD3; }
+            .q-chip:disabled {
+                background: #1E293B;
+                border-color: #334155;
+                color: #64748B;
+            }
+
+            /* 4. หน้า Admin Dashboard */
+            .admin-sidebar,
+            .admin-topbar,
+            .admin-card,
+            .stat-box {
+                background: #161F30;
+                border-color: #293548;
+            }
+            .nav-item.active {
+                background: rgba(59, 130, 246, 0.16);
+                color: #93C5FD;
+                border-left-color: #60A5FA;
+            }
+            .nav-item:hover { background: #1E293B; }
+            .admin-topbar > div {
+                background: rgba(239, 68, 68, 0.15) !important;
+                border-color: rgba(248, 113, 113, 0.35) !important;
+                color: #FCA5A5 !important;
+            }
+            .admin-topbar > div span { border-color: rgba(248, 113, 113, 0.35) !important; }
+            #tab-dashboard > div:first-child {
+                background: #161F30 !important;
+                border-color: #293548 !important;
+            }
+            .admin-table th {
+                background: #1E293B;
+                color: #CBD5E1;
+                border-bottom-color: #334155;
+            }
+            .admin-table td { border-bottom-color: #293548; }
+            .form-row input,
+            .form-row select,
+            #search-member-input,
+            .swal-input {
+                background: #0F172A;
+                border-color: #334155 !important;
+                color: #F1F5F9;
+            }
+            .btn-blue:hover { background: #1D4ED8; }
+            .btn-red {
+                background: rgba(239, 68, 68, 0.12);
+                color: #FCA5A5;
+                border-color: rgba(248, 113, 113, 0.45);
+            }
+            .btn-red:hover { background: rgba(239, 68, 68, 0.24); }
+            .settings-subtabs { background: #0F172A; }
+            .settings-subtab-btn { color: #94A3B8; }
+            .settings-subtab-btn.active {
+                background: #1E293B;
+                color: #93C5FD;
+            }
+            .pos-set-card,
+            #settings-pane-general .admin-card > div > div {
+                background: #0F172A !important;
+                border-color: #293548 !important;
+            }
+            #settings-pane-general .admin-card div[style*="#FFF5F5"],
+            #tab-debts div[style*="#FFF5F5"] {
+                background: rgba(239, 68, 68, 0.14) !important;
+                border-color: rgba(248, 113, 113, 0.35) !important;
+                color: #FCA5A5 !important;
+            }
+            #settings-pane-general .admin-card div[style*="#FFF5F5"] p,
+            #settings-pane-general .admin-card div[style*="#FFF5F5"] label,
+            #settings-pane-general .admin-card div[style*="color: #4A5568"] {
+                color: #CBD5E1 !important;
+            }
+            .pos-set-card div[style*="background:#fff"],
+            .pos-opt-pill,
+            .pos-edit-tag,
+            #list-classes li {
+                background: #1E293B !important;
+                border-color: #334155 !important;
+                color: #CBD5E1 !important;
+            }
+            .pos-opt-pill.selected {
+                background: rgba(59, 130, 246, 0.22) !important;
+                border-color: #60A5FA !important;
+                color: #93C5FD !important;
+            }
+            .pos-opt-pill.selected-crimson {
+                background: rgba(239, 68, 68, 0.22) !important;
+                border-color: #F87171 !important;
+                color: #FCA5A5 !important;
+            }
+            #barcode-preview-container {
+                background: #0F172A !important;
+                border-color: #334155 !important;
+            }
+            /* คงสีตัวอักษรเข้มเฉพาะการ์ดพรีวิวบาร์โค้ดที่มีพื้นหลังสีขาวเพื่อให้สแกนได้ชัด */
+            #barcode-preview-container > div {
+                color: #1E293B;
+            }
+            #floating-manual-btn {
+                background: rgba(30, 41, 59, 0.94);
+                color: #E2E8F0;
+                border-color: #334155;
+            }
+            #floating-manual-btn:hover {
+                background: #3B82F6;
+                border-color: #3B82F6;
+            }
+            .pwa-install-pill {
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(148, 163, 184, 0.22);
+            }
+
+            /* 5. ป๊อปอัป SweetAlert2 ในโหมดมืด */
+            .swal2-popup {
+                background: #161F30 !important;
+                color: #E2E8F0 !important;
+                border: 1px solid #334155;
+            }
+            .swal2-title,
+            .swal2-html-container {
+                color: #E2E8F0 !important;
+            }
+            .swal2-input {
+                background: #0F172A !important;
+                color: #F1F5F9 !important;
+                border-color: #334155 !important;
+            }
+            .swal2-validation-message {
+                background: rgba(239, 68, 68, 0.16) !important;
+                color: #FCA5A5 !important;
+            }
         }
     </style>
 </head>

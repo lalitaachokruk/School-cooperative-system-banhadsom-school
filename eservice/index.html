@@ -1342,9 +1342,18 @@ if (isTeacher) {
                             Swal.showValidationMessage(isEn ? 'This feature is under maintenance' : 'ฟังก์ชันนี้ถูกปิดปรับปรุงชั่วคราวแล้วค่ะ');
                             return false;
                         }
-                        const adminPwd = String(ctrlData.teacherCashPassword || '').trim();
+                    const adminPwd = String(ctrlData.teacherCashPassword || '').trim();
                         if (!adminPwd) {
                             Swal.showValidationMessage(isEn ? 'Approval password not set by Admin yet' : 'แอดมินยังไม่ได้ตั้งรหัสผ่านอนุมัติในหน้า Control ค่ะ');
+                            return false;
+                        }
+                        const expiresAt = Number(ctrlData.teacherCashExpiresAt || 0);
+                        if (expiresAt > 0 && Date.now() > expiresAt) {
+                            Swal.showValidationMessage(
+                                isEn
+                                    ? 'Approval password has expired. Please ask Admin for a new one.'
+                                    : 'รหัสผ่านอนุมัติหมดอายุแล้ว กรุณาขอรหัสผ่านใหม่จากแอดมินค่ะ'
+                            );
                             return false;
                         }
                         if (pwd !== adminPwd) {

@@ -202,6 +202,14 @@
             grid-column: 1 / -1; flex-direction: row; justify-content: center;
             background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd;
         }
+        .btn-self-cash.is-maint {
+            background: #f1f5f9 !important; color: #64748b !important;
+            border: 1px dashed #cbd5e1 !important; opacity: 0.85;
+        }
+        .maint-mini-badge {
+            font-size: 0.72rem; font-weight: 500; padding: 2px 8px; border-radius: 999px;
+            background: #fef3c7; color: #b45309; border: 1px solid #fde68a;
+        }
 
         /* Shares & Dividend Card */
         .shares-card {
@@ -665,8 +673,10 @@
                     <button class="action-btn btn-self-pay" onclick="selfPayDebt()">
                         <span class="ic"><i data-lucide="banknote"></i></span> <span data-i18n="selfPayBtn">จ่ายเงินเคลียร์ยอด</span>
                     </button>
-                    <button class="action-btn btn-self-cash" onclick="selfBuyAndPay()">
-                        <span class="ic"><i data-lucide="badge-check"></i></span> <span data-i18n="selfCashBtn">ซื้อและจ่ายเงินสด</span>
+                    <button class="action-btn btn-self-cash" id="btn-self-cash" onclick="selfBuyAndPay()">
+                        <span class="ic"><i data-lucide="badge-check"></i></span>
+                        <span data-i18n="selfCashBtn">ซื้อและจ่ายเงินสด</span>
+                        <span id="cash-maint-badge" class="maint-mini-badge" style="display:none;" data-i18n="maintBadge">ปิดปรับปรุง</span>
                     </button>
                 </div>
             </div>
@@ -740,6 +750,21 @@
         // ⚡ โหลดล่วงหน้าตั้งแต่เปิดหน้าเว็บ (เฉพาะบิลค้างของครู + ค่าตั้งค่าระบบ)
         let preloadedUnpaidDocs = [];
         let isUnpaidPreloaded = false;
+        let isTeacherCashDisabled = false;
+
+        function updateTeacherCashBtnUI() {
+            const btn = document.getElementById('btn-self-cash');
+            const badge = document.getElementById('cash-maint-badge');
+            if (btn) btn.classList.toggle('is-maint', isTeacherCashDisabled);
+            if (badge) badge.style.display = isTeacherCashDisabled ? 'inline-block' : 'none';
+        }
+
+        // ดักฟังสถานะเปิด-ปิดปุ่ม "ซื้อและจ่ายเงินสด" แบบเรียลไทม์จากหน้า Control
+        db.collection("settings").doc("web_control").onSnapshot((doc) => {
+            const ctrl = (doc.exists && doc.data().controls) || {};
+            isTeacherCashDisabled = Boolean(ctrl.disableTeacherCash);
+            updateTeacherCashBtnUI();
+        }, () => {});
 
         function normalizeMemberId(val) {
             const s = String(val || '').trim().replace(/^0+/, '');
@@ -1223,9 +1248,21 @@ if (isTeacher) {
         // ==========================================
         // 💵 ซื้อและจ่ายเงินสดทันที (ต้องใส่รหัสผ่านอนุมัติจากแอดมิน)
         // ==========================================
-                window.selfBuyAndPay = async function() {
+         window.selfBuyAndPay = async function() {
             lockScroll();
             const isEn = currentLang === 'en';
+            if (isTeacherCashDisabled) {
+                return appSwal.fire({
+                    icon: 'warning',
+                    title: isEn ? 'Temporarily Unavailable' : 'ปุ่มนี้กำลังปิดปรับปรุงชั่วคราว',
+                    text: isEn
+                        ? 'Buy & Pay Cash is currently under maintenance. Please contact Admin or use another menu.'
+                        : 'ฟังก์ชัน "ซื้อและจ่ายเงินสด" กำลังปิดปรับปรุงชั่วคราว กรุณาติดต่อแอดมินหรือใช้เมนูอื่นแทนค่ะ',
+                    confirmButtonText: isEn ? 'OK' : 'รับทราบ',
+                    confirmButtonColor: '#14213d',
+                    didClose: restoreScroll
+                });
+            }
             const { value: amount } = await appSwal.fire({
                 html: `
                     <div class="cash-icon"><i data-lucide="badge-check"></i></div>
@@ -1298,7 +1335,14 @@ if (isTeacher) {
 
                     try {
                         const ctrlDoc = await db.collection('settings').doc('web_control').get();
-                        const adminPwd = String((ctrlDoc.exists && ctrlDoc.data().controls && ctrlDoc.data().controls.teacherCashPassword) || '').trim();
+                        const ctrlData = (ctrlDoc.exists && ctrlDoc.data().controls) || {};
+                        if (ctrlData.disableTeacherCash) {
+                            isTeacherCashDisabled = true;
+                            updateTeacherCashBtnUI();
+                            Swal.showValidationMessage(isEn ? 'This feature is under maintenance' : 'ฟังก์ชันนี้ถูกปิดปรับปรุงชั่วคราวแล้วค่ะ');
+                            return false;
+                        }
+                        const adminPwd = String(ctrlData.teacherCashPassword || '').trim();
                         if (!adminPwd) {
                             Swal.showValidationMessage(isEn ? 'Approval password not set by Admin yet' : 'แอดมินยังไม่ได้ตั้งรหัสผ่านอนุมัติในหน้า Control ค่ะ');
                             return false;
@@ -1645,6 +1689,7 @@ if (isTeacher) {
                 selfBuyBtn: 'ซื้อของ (แปะโป้ง)',
                 selfPayBtn: 'จ่ายเงินเคลียร์ยอด',
                 selfCashBtn: 'ซื้อและจ่ายเงินสด',
+                maintBadge: 'ปิดปรับปรุง',
                 tabUnpaid: 'ค้างชำระ',
                 tabPaid: 'ประวัติ',
                 filterAll: 'ทั้งหมด',
@@ -1669,6 +1714,7 @@ if (isTeacher) {
                 selfBuyBtn: 'Record Credit',
                 selfPayBtn: 'Pay Balance',
                 selfCashBtn: 'Buy & Pay Cash',
+                maintBadge: 'Maintenance',
                 tabUnpaid: 'Unpaid',
                 tabPaid: 'History',
                 filterAll: 'All',
